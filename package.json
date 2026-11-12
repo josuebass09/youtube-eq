@@ -1,0 +1,11 @@
+{
+  "name": "youtube-eq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Extensión de Chrome: ecualizador para YouTube",
+  "scripts": {
+    "test": "node --test tests/",
+    "icons": "node tools/make-icons.js",
+    "check": "for f in background.js src/*.js tools/*.js; do node --check \"$f\" || exit 1; done && node -e \"JSON.parse(require('fs').readFileSync('manifest.json','utf8'))\" && echo OK"
+  }
+}

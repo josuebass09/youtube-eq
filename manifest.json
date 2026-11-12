@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube EQ",
+  "short_name": "YT EQ",
+  "version": "0.1.0",
+  "description": "Ecualizador de 8/10/15/31 bandas para YouTube con presets, visualizador, preamp y limitador.",
+  "minimum_chrome_version": "124",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "YouTube EQ (Alt+Shift+E)",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Mostrar/ocultar el panel del EQ"
+    },
+    "toggle-bypass": {
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "Activar/desactivar el EQ (comparar A/B)"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+      "js": [
+        "src/bands.js",
+        "src/presets.js",
+        "src/storage.js",
+        "src/audio-engine.js",
+        "src/visualizer.js",
+        "src/panel.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["styles/panel.css"],
+      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"]
+    }
+  ]
+}
