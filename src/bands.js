@@ -30,6 +30,8 @@
   const GAIN_STEP = 0.5;
   const PREAMP_MIN = -24;
   const PREAMP_MAX = 6;
+  const BOOST_MIN = 0;
+  const BOOST_MAX = 12;
 
   /** Q de un filtro peaking cuyo ancho de banda es `n` octavas. */
   function qForOctaves(n) {
@@ -56,6 +58,27 @@
 
   const clampGain = (db) => snap(Number(db) || 0, GAIN_STEP, GAIN_MIN, GAIN_MAX);
   const clampPreamp = (db) => snap(Number(db) || 0, GAIN_STEP, PREAMP_MIN, PREAMP_MAX);
+  const clampBoost = (db) => snap(Number(db) || 0, GAIN_STEP, BOOST_MIN, BOOST_MAX);
+
+  // ---------- tono (transponer en semitonos) ----------
+
+  const PITCH_MIN = -12;
+  const PITCH_MAX = 12;
+  const clampPitch = (st) => snap(Number(st) || 0, 1, PITCH_MIN, PITCH_MAX);
+  const pitchRatio = (st) => Math.pow(2, st / 12);
+
+  /** "-3 semitonos (1 tono y medio abajo)" */
+  function describePitch(st) {
+    if (!st) return 'Tono original';
+    const n = Math.abs(st);
+    const whole = Math.floor(n / 2);
+    let tones;
+    if (n === 12) tones = '1 octava';
+    else if (whole === 0) tones = 'medio tono';
+    else tones = (whole === 1 ? '1 tono' : whole + ' tonos') + (n % 2 ? ' y medio' : '');
+    const semis = (st > 0 ? '+' : '-') + n + (n === 1 ? ' semitono' : ' semitonos');
+    return semis + ' (' + tones + (st > 0 ? ' arriba' : ' abajo') + ')';
+  }
 
   /**
    * Re-muestrea una curva (freqsA, gainsA) en las frecuencias freqsB.
@@ -181,12 +204,20 @@
     GAIN_STEP,
     PREAMP_MIN,
     PREAMP_MAX,
+    BOOST_MIN,
+    BOOST_MAX,
     qForOctaves,
     isValidMode,
     getMode,
     snap,
     clampGain,
     clampPreamp,
+    clampBoost,
+    PITCH_MIN,
+    PITCH_MAX,
+    clampPitch,
+    pitchRatio,
+    describePitch,
     remap,
     remapGains,
     peakingResponseDb,

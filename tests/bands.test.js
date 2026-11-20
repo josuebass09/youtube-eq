@@ -191,3 +191,37 @@ test('storage.sanitize: corrige datos inválidos', () => {
   assert.equal(ok.mode, 31);
   assert.ok(ok.gains.every((v) => v === 12));
 });
+
+test('clampBoost: 0 a +12 dB, paso 0.5, nunca negativo', () => {
+  assert.equal(B.clampBoost(-3), 0);
+  assert.equal(B.clampBoost(20), 12);
+  assert.equal(B.clampBoost(3.3), 3.5);
+  assert.equal(B.clampBoost(undefined), 0);
+});
+
+test('storage.sanitizeDevice: ganancia válida por computadora', () => {
+  assert.deepEqual({ ...S.sanitizeDevice(undefined) }, { boostDb: 0 });
+  assert.deepEqual({ ...S.sanitizeDevice({ boostDb: 6, _w: 'x' }) }, { boostDb: 6 });
+  assert.deepEqual({ ...S.sanitizeDevice({ boostDb: 99 }) }, { boostDb: 12 });
+});
+
+test('tono: clampPitch en semitonos enteros de -12 a +12', () => {
+  assert.equal(B.clampPitch(3), 3);
+  assert.equal(B.clampPitch(-1.4), -1);
+  assert.equal(B.clampPitch(40), 12);
+  assert.equal(B.clampPitch(-40), -12);
+  assert.ok(Object.is(B.clampPitch(-0.2), 0));
+  assert.equal(B.clampPitch('x'), 0);
+});
+
+test('tono: pitchRatio y describePitch', () => {
+  close(B.pitchRatio(12), 2, 1e-12);
+  close(B.pitchRatio(-12), 0.5, 1e-12);
+  close(B.pitchRatio(7), 1.4983, 1e-4);
+  assert.equal(B.describePitch(0), 'Tono original');
+  assert.equal(B.describePitch(1), '+1 semitono (medio tono arriba)');
+  assert.equal(B.describePitch(-2), '-2 semitonos (1 tono abajo)');
+  assert.equal(B.describePitch(-3), '-3 semitonos (1 tono y medio abajo)');
+  assert.equal(B.describePitch(5), '+5 semitonos (2 tonos y medio arriba)');
+  assert.equal(B.describePitch(-12), '-12 semitonos (1 octava abajo)');
+});

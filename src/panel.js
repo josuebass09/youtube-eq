@@ -31,7 +31,8 @@
   class Panel {
     /**
      * handlers: gain(i, db), mode(n), preset(id), savePreset(name), deletePreset(id),
-     * preamp(db), autoPreamp(), limiter(on), enabled(on), reset(), close(), moved(pos), interact()
+     * preamp(db), autoPreamp(), boost(db), limiter(on), enabled(on), pitch(st), reset(),
+     * close(), moved(pos), interact()
      */
     constructor(handlers) {
       this.on = handlers;
@@ -39,6 +40,7 @@
       this.open = false;
       this.pos = null;
       this.state = null;
+      this.pitch = 0;
       this.count = 0;
       this.bandEls = [];
       this.saving = false;
@@ -91,8 +93,8 @@
       this.statusEl.title = text || '';
     }
 
-    /** mode = { count, freqs, types } (ver bands.getMode) */
-    render(state, mode) {
+    /** mode = { count, freqs, types } (ver bands.getMode); device = { boostDb }; pitch en semitonos */
+    render(state, mode, device, pitch) {
       this.state = state;
       if (this.count !== mode.count) {
         this._buildBands(mode.freqs, mode.types);
@@ -101,6 +103,8 @@
       }
       this.bandEls.forEach((b, i) => this._setSlider(b, state.gains[i]));
       this._setSlider(this.preampEl, state.preampDb);
+      this._setSlider(this.boostEl, device ? device.boostDb : 0);
+      this._renderPitch(pitch || 0);
       this.limiterChk.checked = state.limiter;
       this.enabledBtn.textContent = state.enabled ? 'ON' : 'OFF';
       this.enabledBtn.classList.toggle('on', state.enabled);
@@ -194,13 +198,47 @@
         ondblclick: () => this.on.preamp(0),
       });
       this.preampEl = { input: preampInput, val: h('span', { class: 'val' }) };
+      const boostInput = h('input', {
+        type: 'range',
+        class: 'vslider',
+        min: B.BOOST_MIN,
+        max: B.BOOST_MAX,
+        step: B.GAIN_STEP,
+        title:
+          'Ganancia: sube el volumen total si a la computadora le falta. ' +
+          'Úsala con el limitador activo (doble click = 0 dB)',
+        oninput: (e) => this.on.boost(Number(e.target.value)),
+        ondblclick: () => this.on.boost(0),
+      });
+      this.boostEl = { input: boostInput, val: h('span', { class: 'val' }) };
       this.limiterChk = h('input', { type: 'checkbox', onchange: (e) => this.on.limiter(e.target.checked) });
+
+      this.pitchUp = h('button', {
+        class: 'step',
+        text: '▲',
+        title: 'Subir medio tono',
+        'aria-label': 'Subir medio tono',
+        onclick: () => this.on.pitch(this.pitch + 1),
+      });
+      this.pitchDown = h('button', {
+        class: 'step',
+        text: '▼',
+        title: 'Bajar medio tono',
+        'aria-label': 'Bajar medio tono',
+        onclick: () => this.on.pitch(this.pitch - 1),
+      });
+      this.pitchVal = h('span', { class: 'pitch-val', ondblclick: () => this.on.pitch(0) });
 
       const side = h('div', { class: 'side' }, [
         h('div', { class: 'band preamp' }, [
           this.preampEl.val,
           preampInput,
           h('span', { class: 'freq', text: 'Pre' }),
+        ]),
+        h('div', { class: 'band boost' }, [this.boostEl.val, boostInput, h('span', { class: 'freq', text: 'Gan' })]),
+        h('div', { class: 'band pitch' }, [
+          h('div', { class: 'pitch-ctrl' }, [this.pitchUp, this.pitchVal, this.pitchDown]),
+          h('span', { class: 'freq', text: 'Tono' }),
         ]),
         h('div', { class: 'side-ctrls' }, [
           h('button', {
@@ -222,7 +260,9 @@
         h('div', { class: 'body' }, [this.bandsEl, side]),
         h('div', {
           class: 'foot',
-          text: 'Alt+Shift+E panel · Alt+Shift+B comparar A/B · doble click en un slider = 0 dB',
+          text:
+            'Alt+Shift+E panel · Alt+Shift+B comparar A/B · doble click en un slider = 0 dB · ' +
+            'Tono: ▲▼ de a medio tono, doble click en el número = original',
         }),
       ]);
       return this.panelEl;
@@ -256,6 +296,17 @@
       b.val.textContent = B.formatDb(db);
       b.val.classList.toggle('pos', db > 0);
       b.val.classList.toggle('neg', db < 0);
+    }
+
+    _renderPitch(st) {
+      this.pitch = st;
+      this.pitchVal.textContent = B.formatDb(st);
+      this.pitchVal.classList.toggle('pos', st > 0);
+      this.pitchVal.classList.toggle('neg', st < 0);
+      this.pitchVal.title =
+        B.describePitch(st) + '. Cambia el tono sin cambiar la velocidad (doble click = tono original)';
+      this.pitchUp.disabled = st >= B.PITCH_MAX;
+      this.pitchDown.disabled = st <= B.PITCH_MIN;
     }
 
     _renderPresets(state) {

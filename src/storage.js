@@ -1,4 +1,8 @@
-/* Persistencia: ajustes en chrome.storage.sync, posición del panel en chrome.storage.local. */
+/*
+ * Persistencia:
+ * - chrome.storage.sync: curva, modo, presets… (te siguen entre computadoras con Chrome Sync).
+ * - chrome.storage.local: lo propio de ESTA computadora: ganancia de salida y posición del panel.
+ */
 (function (root) {
   'use strict';
   const YTEQ = (root.YTEQ = root.YTEQ || {});
@@ -7,9 +11,13 @@
   const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName', 'userPresets'];
   const WRITER = Math.random().toString(36).slice(2);
   const DEBOUNCE_MS = 600; // storage.sync limita las escrituras por minuto
+  const DEVICE_KEY = 'device';
+  const DEVICE_DEBOUNCE_MS = 300;
 
   let pending = {};
   let timer = null;
+  let devPending = null;
+  let devTimer = null;
 
   function defaults() {
     return {
@@ -59,6 +67,7 @@
   }
 
   function flush() {
+    flushDevice();
     clearTimeout(timer);
     timer = null;
     const data = pending;
@@ -89,6 +98,49 @@
     });
   }
 
+  // ---------- ajustes de esta computadora ----------
+
+  function sanitizeDevice(raw) {
+    return { boostDb: B.clampBoost((raw || {}).boostDb) };
+  }
+
+  async function loadDevice() {
+    try {
+      const r = await chrome.storage.local.get(DEVICE_KEY);
+      return sanitizeDevice(r[DEVICE_KEY]);
+    } catch {
+      return sanitizeDevice({});
+    }
+  }
+
+  function saveDevice(device) {
+    devPending = Object.assign({}, device);
+    clearTimeout(devTimer);
+    devTimer = setTimeout(flushDevice, DEVICE_DEBOUNCE_MS);
+  }
+
+  function flushDevice() {
+    clearTimeout(devTimer);
+    devTimer = null;
+    if (!devPending || !alive()) return;
+    const value = Object.assign({}, devPending, { _w: WRITER });
+    devPending = null;
+    try {
+      chrome.storage.local.set({ [DEVICE_KEY]: value }).catch(report);
+    } catch (e) {
+      report(e);
+    }
+  }
+
+  /** Avisa cuando otra pestaña de esta computadora cambia la ganancia. */
+  function onDeviceChange(cb) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes[DEVICE_KEY]) return;
+      const v = changes[DEVICE_KEY].newValue;
+      if (v && v._w !== WRITER) cb(sanitizeDevice(v));
+    });
+  }
+
   async function loadLocal(key, fallback) {
     try {
       const r = await chrome.storage.local.get(key);
@@ -107,6 +159,21 @@
     }
   }
 
-  const api = { SYNC_KEYS, defaults, sanitize, load, save, flush, onRemoteChange, loadLocal, saveLocal, onError: null };
+  const api = {
+    SYNC_KEYS,
+    defaults,
+    sanitize,
+    load,
+    save,
+    flush,
+    onRemoteChange,
+    sanitizeDevice,
+    loadDevice,
+    saveDevice,
+    onDeviceChange,
+    loadLocal,
+    saveLocal,
+    onError: null,
+  };
   YTEQ.storage = api;
 })(globalThis);

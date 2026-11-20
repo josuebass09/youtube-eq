@@ -7,15 +7,17 @@
 
   const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, toast } = YTEQ;
   const LOG = '[YouTube EQ]';
-  const engine = new AudioEngine();
+  const engine = new AudioEngine({ pitchModuleUrl: chrome.runtime.getURL('src/pitch-worklet.js') });
 
-  let state = null; // ajustes (ver storage.js)
-  let mode = null; // { count, freqs, q }
+  let state = null; // ajustes sincronizados (ver storage.js)
+  let device = { boostDb: 0 }; // ajustes de esta computadora
+  let pitch = 0; // semitonos. Solo esta pestaña y no se guarda: al recargar vuelve al tono original
+  let mode = null; // { count, freqs, q, types }
   let panelLocal = { open: false };
   let panel = null;
   let viz = null;
   let video = null;
-  let wantAudio = false; // enganchar el audio solo si el EQ está activo o el panel abierto
+  let wantAudio = false; // enganchar el audio solo si el EQ o el tono están activos, o el panel abierto
   let waitingGesture = false;
 
   // ---------- audio ----------
@@ -96,8 +98,20 @@
     updateStatus();
   };
 
+  engine.onPitchError = (e) => {
+    console.warn(LOG, 'no se pudo cambiar el tono', e);
+    if (!pitch) return;
+    pitch = 0;
+    engine.setPitch(0);
+    updateWant();
+    renderUI();
+    const msg = 'No se pudo cambiar el tono: ' + ((e && e.message) || e);
+    if (panel && panel.open) flash(msg, 'err');
+    else toast(msg);
+  };
+
   function updateWant() {
-    wantAudio = state.enabled || !!(panel && panel.open);
+    wantAudio = state.enabled || pitch !== 0 || !!(panel && panel.open);
     refreshAudio();
   }
 
@@ -109,6 +123,9 @@
       if (!video) [text, kind] = ['Esperando video…', 'warn'];
       else if (engine.state !== 'running') [text, kind] = ['Haz click en la página para activar el audio', 'warn'];
       else if (!engine.attached) [text, kind] = ['Esperando video…', 'warn'];
+    }
+    if (!text && device.boostDb > 0 && !state.limiter) {
+      [text, kind] = ['Ganancia sin limitador: puede saturar', 'warn'];
     }
     panel.setStatus(text, kind);
   }
@@ -132,7 +149,7 @@
   }
 
   function renderUI() {
-    if (panel) panel.render(state, mode);
+    if (panel) panel.render(state, mode, device, pitch);
     if (viz) viz.markDirty();
   }
 
@@ -144,7 +161,7 @@
       types: mode.types,
       gains: state.gains,
       q: mode.q,
-      preampDb: state.preampDb,
+      offsetDb: state.preampDb + device.boostDb, // la curva muestra la ganancia total
       enabled: state.enabled,
       playing: !!video && !video.paused && !video.ended,
     };
@@ -223,17 +240,37 @@
       actions.preamp(-Math.ceil(peak * 2) / 2);
     },
 
+    boost(db) {
+      db = B.clampBoost(db);
+      if (device.boostDb === db) return renderUI();
+      device = Object.assign({}, device, { boostDb: db });
+      engine.setBoost(db);
+      S.saveDevice(device);
+      renderUI();
+      updateStatus();
+    },
+
     limiter(on) {
       state.limiter = !!on;
       engine.setLimiter(state.limiter);
       S.save({ limiter: state.limiter });
       renderUI();
+      updateStatus();
     },
 
     enabled(on) {
       state.enabled = !!on;
       engine.setEnabled(state.enabled);
       S.save({ enabled: state.enabled });
+      updateWant();
+      renderUI();
+    },
+
+    pitch(st) {
+      st = B.clampPitch(st);
+      if (st === pitch) return renderUI();
+      pitch = st;
+      engine.setPitch(st);
       updateWant();
       renderUI();
     },
@@ -273,7 +310,7 @@
     }
     if (panel) {
       if (open) {
-        panel.render(state, mode);
+        panel.render(state, mode, device, pitch);
         panel.show();
       } else panel.hide();
     }
@@ -287,7 +324,9 @@
 
   async function init() {
     state = await S.load();
+    device = await S.loadDevice();
     panelLocal = await S.loadLocal('panel', { open: false });
+    engine.setBoost(device.boostDb);
     applyAll(null);
 
     S.onError = (e) => panel && panel.setStatus('No se pudo guardar: ' + (e && e.message), 'err');
@@ -296,6 +335,12 @@
       state = S.sanitize(Object.assign({}, state, partial));
       applyAll(prev);
       updateWant();
+    });
+    S.onDeviceChange((d) => {
+      device = d;
+      engine.setBoost(d.boostDb);
+      renderUI();
+      updateStatus();
     });
 
     chrome.runtime.onMessage.addListener((msg) => {
@@ -308,7 +353,11 @@
     });
 
     // YouTube es SPA: al navegar puede cambiar el <video>.
-    document.addEventListener('yt-navigate-finish', refreshAudio);
+    document.addEventListener('yt-navigate-finish', () => {
+      refreshAudio();
+      // El tono se mantiene entre videos: recordarlo para que no sorprenda.
+      if (pitch) toast('Tono: ' + B.describePitch(pitch));
+    });
     let moPending = false;
     new MutationObserver(() => {
       if (moPending) return;

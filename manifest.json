@@ -3,7 +3,7 @@
   "name": "YouTube EQ",
   "short_name": "YT EQ",
   "version": "0.1.0",
-  "description": "Ecualizador de 8/10/15/31 bandas para YouTube con presets, visualizador, preamp y limitador.",
+  "description": "Ecualizador de 8/10/15/31 bandas para YouTube con presets, visualizador, preamp, limitador y cambio de tono.",
   "minimum_chrome_version": "124",
   "permissions": ["storage"],
   "background": {
@@ -49,7 +49,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["styles/panel.css"],
+      "resources": ["styles/panel.css", "src/pitch-worklet.js"],
       "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"]
     }
   ]

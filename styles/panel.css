@@ -17,7 +17,7 @@
   --neg: #63b3ed;
 
   color-scheme: dark;
-  width: min(980px, calc(100vw - 32px));
+  width: min(1060px, calc(100vw - 32px)); /* 31 bandas × 26px + columna lateral */
   background: var(--bg);
   color: var(--fg);
   font: 12px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -213,12 +213,59 @@ input[type='text'] {
   border-left: 1px solid var(--line);
 }
 
-.preamp {
+.preamp,
+.boost {
   flex: 0 0 40px;
 }
 
 .preamp .vslider {
   accent-color: #a78bfa;
+}
+
+.boost .vslider {
+  accent-color: #6ee7a0;
+}
+
+.boost .val.pos {
+  color: #6ee7a0;
+}
+
+/* tono: ▲ valor ▼ a la altura de los sliders */
+.pitch {
+  flex: 0 0 44px;
+}
+
+.pitch-ctrl {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.step {
+  width: 34px;
+  padding: 5px 0;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.pitch-val {
+  min-width: 34px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: default;
+}
+
+.pitch-val.pos {
+  color: var(--pos);
+}
+.pitch-val.neg {
+  color: var(--neg);
 }
 
 .side-ctrls {

@@ -9,7 +9,15 @@ Extensión de Chrome (Manifest V3, sin build) que agrega un ecualizador a YouTub
 - Presets incluidos (Flat, Parlantes, Subwoofer, Bass Boost, Voz, Loudness, Agudos) y presets propios.
 - Visualizador de espectro con la curva de respuesta real del EQ.
 - Preamp con botón **Auto** y limitador para evitar distorsión.
+- **Ganancia** (slider "Gan", de 0 a +12 dB) para cuando a la computadora le falta volumen:
+  - Va antes del limitador, así los picos no saturan.
+  - Se guarda por computadora: no se sincroniza con Chrome Sync.
+  - "Flat" y "Auto" no la modifican.
 - Bypass A/B para comparar el sonido con y sin EQ.
+- **Tono** (botones ▲▼, de −12 a +12 semitonos): transpone la música de a medio tono sin cambiar la velocidad.
+  - Funciona con el EQ en ON u OFF (el A/B sigue comparando solo el EQ).
+  - Es por pestaña y no se guarda: al recargar vuelve al tono original. Se mantiene al pasar a otro video y aparece un aviso para recordarlo.
+  - Con el tono en 0 no se procesa nada. Distinto de 0 agrega ~85 ms de retraso al audio (se nota poco en música, algo en videos hablados).
 
 ## Instalar
 
@@ -26,6 +34,8 @@ Si cambias el código: vuelve a `chrome://extensions`, haz click en ⟳ en la ex
 | Abrir/cerrar panel | Click en el ícono, o `Alt+Shift+E` |
 | EQ ON/OFF (A/B) | Botón ON/OFF, o `Alt+Shift+B` |
 | Poner una banda en 0 dB | Doble click en el slider |
+| Subir/bajar el tono | ▲/▼ en la columna "Tono" (medio tono por click) |
+| Volver al tono original | Doble click en el número del tono |
 | Mover el panel | Arrastrar desde la barra superior |
 
 Los atajos se cambian en `chrome://extensions/shortcuts`.
@@ -46,6 +56,7 @@ npm run icons   # regenera icons/*.png
 | `src/presets.js` | Presets como puntos de control |
 | `src/storage.js` | `chrome.storage` con debounce y sync entre pestañas |
 | `src/audio-engine.js` | Grafo Web Audio |
+| `src/pitch-worklet.js` | Cambio de tono: phase vocoder + re-muestreo en un AudioWorklet |
 | `src/visualizer.js` | Canvas de espectro y curva |
 | `src/panel.js` | UI en Shadow DOM (sin `innerHTML` por Trusted Types) |
 | `src/content.js` | Arranque, detección del video, navegación SPA, pantalla completa |

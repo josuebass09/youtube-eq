@@ -18,7 +18,10 @@
   const GRID_DB = [-12, -6, 0, 6, 12];
 
   class Visualizer {
-    /** getModel() → { analyser, sampleRate, freqs, types, gains, q, preampDb, enabled, playing } */
+    /**
+     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, playing }
+     * offsetDb = preamp + ganancia de salida (desplaza la curva).
+     */
     constructor(canvas, getModel) {
       this.canvas = canvas;
       this.g = canvas.getContext('2d');
@@ -161,7 +164,7 @@
       if (this.curveDirty || !this.curve) {
         const n = Math.max(2, Math.round(this.w / 2));
         this.curveF = B.logspace(F_MIN, F_MAX, n);
-        this.curve = B.curveDb(this.curveF, m.freqs, m.gains, m.q, m.sampleRate, m.preampDb, m.types);
+        this.curve = B.curveDb(this.curveF, m.freqs, m.gains, m.q, m.sampleRate, m.offsetDb, m.types);
         this.curveDirty = false;
       }
       const y0 = this._yCurve(0);
