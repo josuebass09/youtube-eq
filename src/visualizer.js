@@ -1,4 +1,4 @@
-/* Canvas: espectro en tiempo real (barras de 1/6 de octava) + curva de respuesta real del EQ. */
+/* Canvas: real-time spectrum (1/6-octave bars) + the EQ's actual response curve. */
 (function (root) {
   'use strict';
   const YTEQ = (root.YTEQ = root.YTEQ || {});
@@ -6,11 +6,11 @@
 
   const F_MIN = 20;
   const F_MAX = 20000;
-  const BARS = 60; // ~1/6 de octava en 10 octavas
+  const BARS = 60; // ~1/6 octave over 10 octaves
   const SPEC_MIN = -100;
   const SPEC_MAX = -20;
-  const TILT_DB_PER_OCT = 3; // compensa la caída natural de agudos en música (solo visual)
-  const CURVE_RANGE = 15; // ±dB visibles para la curva
+  const TILT_DB_PER_OCT = 3; // compensates for the natural treble roll-off in music (visual only)
+  const CURVE_RANGE = 15; // ±dB visible for the curve
   const GRID_F = [
     [50, '50'], [100, '100'], [200, '200'], [500, '500'],
     [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k'],
@@ -20,7 +20,7 @@
   class Visualizer {
     /**
      * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, playing }
-     * offsetDb = preamp + ganancia de salida (desplaza la curva).
+     * offsetDb = preamp + output gain (shifts the curve).
      */
     constructor(canvas, getModel) {
       this.canvas = canvas;
@@ -53,7 +53,7 @@
       if (!this.running && this.visible) this.draw();
     }
 
-    /** Arranca/para el loop según visibilidad del panel, de la pestaña y si el video suena. */
+    /** Starts/stops the loop based on panel visibility, tab visibility, and whether the video is playing. */
     update() {
       const m = this.getModel();
       const should = this.visible && !document.hidden && m.playing && !!m.analyser;
