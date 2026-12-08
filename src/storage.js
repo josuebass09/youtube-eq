@@ -1,7 +1,7 @@
 /*
- * Persistencia:
- * - chrome.storage.sync: curva, modo, presets… (te siguen entre computadoras con Chrome Sync).
- * - chrome.storage.local: lo propio de ESTA computadora: ganancia de salida y posición del panel.
+ * Persistence:
+ * - chrome.storage.sync: curve, mode, presets… (follow you across computers with Chrome Sync).
+ * - chrome.storage.local: settings specific to THIS computer: output gain and panel position.
  */
 (function (root) {
   'use strict';
@@ -10,7 +10,7 @@
 
   const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName', 'userPresets'];
   const WRITER = Math.random().toString(36).slice(2);
-  const DEBOUNCE_MS = 600; // storage.sync limita las escrituras por minuto
+  const DEBOUNCE_MS = 600; // storage.sync limits writes per minute
   const DEVICE_KEY = 'device';
   const DEVICE_DEBOUNCE_MS = 300;
 
@@ -73,7 +73,7 @@
     const data = pending;
     pending = {};
     if (!Object.keys(data).length || !alive()) return;
-    data._rev = { w: WRITER, t: Date.now() }; // para ignorar el eco de nuestras propias escrituras
+    data._rev = { w: WRITER, t: Date.now() }; // ignore change events from our own writes
     try {
       chrome.storage.sync.set(data).catch(report);
     } catch (e) {
@@ -86,7 +86,7 @@
     if (api.onError) api.onError(e);
   }
 
-  /** Avisa cuando otra pestaña cambia la configuración. */
+  /** Notify when another tab changes the settings. */
   function onRemoteChange(cb) {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'sync') return;
@@ -98,7 +98,7 @@
     });
   }
 
-  // ---------- ajustes de esta computadora ----------
+  // ---------- settings for this computer ----------
 
   function sanitizeDevice(raw) {
     return { boostDb: B.clampBoost((raw || {}).boostDb) };
@@ -132,7 +132,7 @@
     }
   }
 
-  /** Avisa cuando otra pestaña de esta computadora cambia la ganancia. */
+  /** Notify when another tab on this computer changes the gain. */
   function onDeviceChange(cb) {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !changes[DEVICE_KEY]) return;
@@ -155,7 +155,7 @@
     try {
       chrome.storage.local.set({ [key]: value }).catch(() => {});
     } catch {
-      /* contexto de la extensión invalidado (se recargó): ignorar */
+      /* extension context invalidated (extension reloaded): ignore */
     }
   }
 
