@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Saving user presets no longer fails after about 20 presets. Each preset is now stored in its own Chrome Sync item instead of one shared list, which hit the 8 KB per-item limit ([#3](https://github.com/josuebass09/youtube-eq/issues/3)). Existing presets are migrated automatically the first time the new version loads.
+- When Chrome can't save a preset, the panel now says so and no longer shows the preset as saved until the next reload.
+
+### Changed
+
+- Up to 100 user presets, with a clear message when the limit (or Chrome Sync's storage) is full.
+
 ## [1.0.0] - 2026-12-07
 
 First public release.

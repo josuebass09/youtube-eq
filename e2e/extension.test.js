@@ -227,3 +227,88 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
     await browser.close();
   }
 });
+
+test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 bandas, borrar)', { timeout: 120000 }, async () => {
+  const { browser, page, worker, send, errors } = await launch('en');
+  const en = messages('en');
+  const syncAll = () => worker.evaluate(() => chrome.storage.sync.get(null));
+  const presetKeys = (all) => Object.keys(all).filter((k) => k.startsWith('preset:'));
+  const clickButton = (title, times = 1) =>
+    page.evaluate(
+      (title, times) => {
+        const r = document.querySelector('#yteq-host').shadowRoot;
+        const b = [...r.querySelectorAll('button')].find((el) => el.title === title);
+        for (let i = 0; i < times; i++) b.click();
+      },
+      title,
+      times,
+    );
+  try {
+    step('formato viejo');
+    // Lo que guardaba la 1.0.0: todos los presets en un solo item ("userPresets").
+    const legacy = { name: 'Legacy', points: [[60, 6], [1000, -3]], preampDb: -6 };
+    await worker.evaluate((p) => chrome.storage.sync.set({ mode: 31, presetName: 'u:Legacy', userPresets: [p] }), legacy);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const migrated = await waitFor(async () => {
+      const all = await syncAll();
+      return !('userPresets' in all) && all['preset:Legacy'] ? all : null;
+    }, 'migración a un item por preset');
+    assert.deepEqual(migrated['preset:Legacy'], legacy);
+
+    step('abrir panel');
+    await send('toggle-panel');
+    let s = await waitFor(async () => {
+      const st = await panelState(page);
+      return st && st.shown && st;
+    }, 'panel visible');
+    assert.equal(s.bands, 31);
+    assert.ok(s.presets.includes('Legacy'), 'el preset migrado aparece');
+
+    step('guardar 40 presets');
+    // Curva con ganancias distintas de 0 en las 31 bandas, y nombres largos: con una sola lista
+    // (el formato viejo) esto pasaba el límite de 8 KB por item a los ~20 presets.
+    await page.evaluate(() => {
+      const sel = document.querySelector('#yteq-host').shadowRoot.querySelector('select.preset');
+      sel.value = 'b:Loudness';
+      sel.dispatchEvent(new Event('change'));
+    });
+    const names = Array.from({ length: 40 }, (_, i) => `Living room curve number ${String(i).padStart(2, '0')}`);
+    for (const name of names) {
+      await clickButton(en.saveTitle.message); // pasa a modo "nombre"
+      await page.evaluate((name) => {
+        document.querySelector('#yteq-host').shadowRoot.querySelector('input.name').value = name;
+      }, name);
+      await clickButton(en.saveTitle.message); // OK
+      const saved = en.presetSaved.message.replace('$NAME$', name);
+      await waitFor(async () => (await panelState(page)).status === saved, `guardado "${name}"`);
+    }
+    const all = await syncAll();
+    assert.equal(presetKeys(all).length, names.length + 1);
+    const oneItem = JSON.stringify(presetKeys(all).map((k) => all[k])).length;
+    assert.ok(oneItem > 8192, `en un solo item serían ${oneItem} bytes (límite: 8192)`);
+    s = await panelState(page);
+    for (const n of names) assert.ok(s.presets.includes(n), `falta "${n}" en el panel`);
+
+    step('recargar');
+    const last = names.at(-1);
+    await waitFor(async () => (await syncAll()).presetName === `u:${last}`, 'preset seleccionado guardado');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    s = await waitFor(async () => {
+      const st = await panelState(page);
+      return st && st.shown && st; // el panel recuerda que estaba abierto
+    }, 'panel visible tras recargar');
+    for (const n of ['Legacy', ...names]) assert.ok(s.presets.includes(n), `"${n}" no sobrevivió la recarga`);
+
+    step('borrar');
+    await clickButton(en.deleteTitle.message, 2); // "Delete" + confirmar
+    const deleted = en.presetDeleted.message.replace('$NAME$', last);
+    await waitFor(async () => (await panelState(page)).status === deleted, 'borrado');
+    const after = await syncAll();
+    assert.equal(`preset:${last}` in after, false);
+    assert.equal(presetKeys(after).length, names.length);
+
+    assert.deepEqual(errors, [], 'errores en consola');
+  } finally {
+    await browser.close();
+  }
+});
