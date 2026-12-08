@@ -1,0 +1,378 @@
+{
+  "extName": {
+    "message": "Equalizer for YouTube™",
+    "description": "Extension name (Chrome Web Store, max 75 chars). Keep 'YouTube™' as is."
+  },
+  "extShortName": {
+    "message": "YT EQ",
+    "description": "Short name (max 12 chars)."
+  },
+  "extDescription": {
+    "message": "8/10/15/31-band equalizer for YouTube and YouTube Music with presets, visualizer, preamp, limiter and pitch shift.",
+    "description": "Store description (max 132 chars)."
+  },
+  "actionTitle": {
+    "message": "Equalizer for YouTube (Alt+Shift+E)",
+    "description": "Toolbar icon tooltip."
+  },
+  "cmdTogglePanel": {
+    "message": "Show/hide the EQ panel",
+    "description": "Keyboard shortcut description (chrome://extensions/shortcuts)."
+  },
+  "cmdToggleBypass": {
+    "message": "Turn the EQ on/off (A/B compare)",
+    "description": "Keyboard shortcut description (chrome://extensions/shortcuts)."
+  },
+  "langCode": {
+    "message": "en",
+    "description": "BCP 47 code of THIS translation. Used as the panel's lang attribute."
+  },
+  "toggleTitle": {
+    "message": "Turn the EQ on/off to compare (Alt+Shift+B)",
+    "description": "Tooltip of the ON/OFF button."
+  },
+  "modeTitle": {
+    "message": "Number of bands",
+    "description": "Tooltip of the band-count selector."
+  },
+  "modeOption": {
+    "message": "$COUNT$ bands",
+    "description": "Option in the band-count selector.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "presetsTitle": {
+    "message": "Presets",
+    "description": "Tooltip of the preset selector."
+  },
+  "presetNamePlaceholder": {
+    "message": "Preset name",
+    "description": "Placeholder of the preset-name input."
+  },
+  "save": {
+    "message": "Save",
+    "description": "Button: save current curve as a preset."
+  },
+  "saveTitle": {
+    "message": "Save the current curve as a preset",
+    "description": "Tooltip of the Save button."
+  },
+  "ok": {
+    "message": "OK",
+    "description": "Button label while typing a preset name."
+  },
+  "delete": {
+    "message": "Delete",
+    "description": "Button: delete a custom preset."
+  },
+  "deleteTitle": {
+    "message": "Delete this custom preset",
+    "description": "Tooltip of the Delete button."
+  },
+  "deleteConfirm": {
+    "message": "Sure?",
+    "description": "Delete button label asking for a second click. Keep it short."
+  },
+  "closeTitle": {
+    "message": "Close (Alt+Shift+E)",
+    "description": "Tooltip of the close (×) button."
+  },
+  "preampTitle": {
+    "message": "Preamp (double-click = 0 dB)",
+    "description": "Tooltip of the preamp slider."
+  },
+  "boostTitle": {
+    "message": "Gain: raises the overall volume when your computer is too quiet. Use it with the limiter on (double-click = 0 dB)",
+    "description": "Tooltip of the output gain slider."
+  },
+  "pitchUpTitle": {
+    "message": "Raise one semitone",
+    "description": "Tooltip/aria-label of the ▲ pitch button."
+  },
+  "pitchDownTitle": {
+    "message": "Lower one semitone",
+    "description": "Tooltip/aria-label of the ▼ pitch button."
+  },
+  "labelPreamp": {
+    "message": "Pre",
+    "description": "Column label under the preamp slider. Max ~4 chars."
+  },
+  "labelBoost": {
+    "message": "Gain",
+    "description": "Column label under the gain slider. Max ~4 chars."
+  },
+  "labelPitch": {
+    "message": "Pitch",
+    "description": "Column label under the pitch buttons. Max ~5 chars."
+  },
+  "auto": {
+    "message": "Auto",
+    "description": "Button: automatic preamp."
+  },
+  "autoTitle": {
+    "message": "Lower the preamp just enough so the curve stays below 0 dB",
+    "description": "Tooltip of the Auto button."
+  },
+  "limiter": {
+    "message": "Limiter",
+    "description": "Checkbox label."
+  },
+  "limiterTitle": {
+    "message": "Limiter: prevents distortion on peaks",
+    "description": "Tooltip of the limiter checkbox."
+  },
+  "flat": {
+    "message": "Flat",
+    "description": "Button: reset all bands to 0 dB."
+  },
+  "flatTitle": {
+    "message": "All bands and the preamp to 0 dB",
+    "description": "Tooltip of the Flat button."
+  },
+  "footer": {
+    "message": "Alt+Shift+E panel · Alt+Shift+B A/B compare · double-click a slider = 0 dB · Pitch: ▲▼ one semitone at a time, double-click the number = original",
+    "description": "Help line at the bottom of the panel."
+  },
+  "bandTitle": {
+    "message": "$FREQ$ Hz (double-click = 0 dB)",
+    "description": "Tooltip of a band slider.",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "1k"
+      }
+    }
+  },
+  "bandShelfTitle": {
+    "message": "$FREQ$ Hz and everything below down to 20 Hz (low-shelf) — double-click = 0 dB",
+    "description": "Tooltip of the lowest (low-shelf) band slider.",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "31"
+      }
+    }
+  },
+  "pitchValueTitle": {
+    "message": "$PITCH$. Changes the pitch without changing the speed (double-click = original pitch)",
+    "description": "Tooltip of the pitch number. $PITCH$ is the pitch description.",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "+3 semitones (1 and a half tones up)"
+      }
+    }
+  },
+  "presetCustom": {
+    "message": "— Custom —",
+    "description": "Preset selector entry when the curve was edited by hand."
+  },
+  "presetGroupBuiltin": {
+    "message": "Built-in",
+    "description": "Preset selector group: presets shipped with the extension."
+  },
+  "presetGroupUser": {
+    "message": "My presets",
+    "description": "Preset selector group: presets saved by the user."
+  },
+  "presetFlat": {
+    "message": "Flat",
+    "description": "Built-in preset name."
+  },
+  "presetSpeakers": {
+    "message": "Speakers",
+    "description": "Built-in preset name: small laptop/desktop speakers."
+  },
+  "presetSubwoofer": {
+    "message": "Subwoofer",
+    "description": "Built-in preset name."
+  },
+  "presetBassBoost": {
+    "message": "Bass Boost",
+    "description": "Built-in preset name."
+  },
+  "presetVoice": {
+    "message": "Voice",
+    "description": "Built-in preset name: speech clarity."
+  },
+  "presetLoudness": {
+    "message": "Loudness",
+    "description": "Built-in preset name."
+  },
+  "presetTreble": {
+    "message": "Treble",
+    "description": "Built-in preset name."
+  },
+  "statusWaitingVideo": {
+    "message": "Waiting for video…",
+    "description": "Status in the panel header."
+  },
+  "statusClickToActivate": {
+    "message": "Click the page to enable audio",
+    "description": "Status: Chrome needs a user gesture before audio processing can start."
+  },
+  "statusBoostNoLimiter": {
+    "message": "Gain without limiter: may clip",
+    "description": "Status warning."
+  },
+  "errAttach": {
+    "message": "Couldn't hook the audio: $ERROR$",
+    "description": "Error status.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "InvalidStateError"
+      }
+    }
+  },
+  "errPitch": {
+    "message": "Couldn't change the pitch: $ERROR$",
+    "description": "Error status/toast.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "AbortError"
+      }
+    }
+  },
+  "errSave": {
+    "message": "Couldn't save: $ERROR$",
+    "description": "Error status when chrome.storage fails.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "presetSaved": {
+    "message": "Preset \"$NAME$\" saved",
+    "description": "Confirmation status.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "presetDeleted": {
+    "message": "Preset \"$NAME$\" deleted",
+    "description": "Confirmation status.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "toastEqOn": {
+    "message": "EQ: ON",
+    "description": "On-screen notice after the A/B shortcut."
+  },
+  "toastEqOff": {
+    "message": "EQ: OFF (bypass)",
+    "description": "On-screen notice after the A/B shortcut."
+  },
+  "toastPitch": {
+    "message": "Pitch: $PITCH$",
+    "description": "On-screen reminder after navigating to another video with the pitch shifted.",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "-2 semitones (1 tone down)"
+      }
+    }
+  },
+  "pitchOriginal": {
+    "message": "Original pitch",
+    "description": "Pitch description when not shifted."
+  },
+  "pitchSemitone": {
+    "message": "$VALUE$ semitone",
+    "description": "Singular. $VALUE$ includes the sign.",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "+1"
+      }
+    }
+  },
+  "pitchSemitones": {
+    "message": "$VALUE$ semitones",
+    "description": "Plural. $VALUE$ includes the sign.",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "-3"
+      }
+    }
+  },
+  "pitchHalfTone": {
+    "message": "half a tone",
+    "description": "Interval of 1 semitone."
+  },
+  "pitchOneTone": {
+    "message": "1 tone",
+    "description": "Interval of 2 semitones."
+  },
+  "pitchOneToneHalf": {
+    "message": "1 and a half tones",
+    "description": "Interval of 3 semitones."
+  },
+  "pitchTones": {
+    "message": "$COUNT$ tones",
+    "description": "Interval of an even number of semitones.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchTonesHalf": {
+    "message": "$COUNT$ and a half tones",
+    "description": "Interval of an odd number of semitones.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchOctave": {
+    "message": "1 octave",
+    "description": "Interval of 12 semitones."
+  },
+  "pitchUp": {
+    "message": "$SEMITONES$ ($INTERVAL$ up)",
+    "description": "Full pitch description, shifted up.",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "+3 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 and a half tones"
+      }
+    }
+  },
+  "pitchDown": {
+    "message": "$SEMITONES$ ($INTERVAL$ down)",
+    "description": "Full pitch description, shifted down.",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "-2 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 tone"
+      }
+    }
+  }
+}

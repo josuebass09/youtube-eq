@@ -7,6 +7,7 @@
   const YTEQ = (root.YTEQ = root.YTEQ || {});
   const B = YTEQ.bands;
   const P = YTEQ.presets;
+  const t = YTEQ.t;
 
   function h(tag, props, children) {
     const el = document.createElement(tag);
@@ -134,23 +135,23 @@
     _build() {
       this.enabledBtn = h('button', {
         class: 'toggle',
-        title: 'Activar/desactivar EQ para comparar (Alt+Shift+B)',
+        title: t('toggleTitle'),
         onclick: () => this.on.enabled(!this.state.enabled),
       });
       this.modeSel = h(
         'select',
-        { title: 'Cantidad de bandas', onchange: (e) => this.on.mode(Number(e.target.value)) },
-        B.MODE_LIST.map((n) => h('option', { value: n, text: n + ' bandas' })),
+        { title: t('modeTitle'), onchange: (e) => this.on.mode(Number(e.target.value)) },
+        B.MODE_LIST.map((n) => h('option', { value: n, text: t('modeOption', [n]) })),
       );
       this.presetSel = h('select', {
         class: 'preset',
-        title: 'Presets',
+        title: t('presetsTitle'),
         onchange: (e) => e.target.value && this.on.preset(e.target.value),
       });
       this.nameInput = h('input', {
         class: 'name',
         type: 'text',
-        placeholder: 'Nombre del preset',
+        placeholder: t('presetNamePlaceholder'),
         maxlength: 40,
         hidden: true,
         onkeydown: (e) => {
@@ -159,13 +160,13 @@
         },
       });
       this.saveBtn = h('button', {
-        text: 'Guardar',
-        title: 'Guardar la curva actual como preset',
+        text: t('save'),
+        title: t('saveTitle'),
         onclick: () => (this.saving ? this._commitSave() : this._startSave()),
       });
       this.delBtn = h('button', {
-        text: 'Borrar',
-        title: 'Borrar este preset propio',
+        text: t('delete'),
+        title: t('deleteTitle'),
         onclick: () => this._deleteClick(),
       });
       this.statusEl = h('span', { class: 'status' });
@@ -180,7 +181,7 @@
         this.delBtn,
         h('span', { class: 'spacer' }),
         this.statusEl,
-        h('button', { class: 'close', title: 'Cerrar (Alt+Shift+E)', text: '×', onclick: () => this.on.close() }),
+        h('button', { class: 'close', title: t('closeTitle'), text: '×', onclick: () => this.on.close() }),
       ]);
       this._initDrag(header);
 
@@ -193,7 +194,7 @@
         min: B.PREAMP_MIN,
         max: B.PREAMP_MAX,
         step: B.GAIN_STEP,
-        title: 'Preamp (doble click = 0 dB)',
+        title: t('preampTitle'),
         oninput: (e) => this.on.preamp(Number(e.target.value)),
         ondblclick: () => this.on.preamp(0),
       });
@@ -204,9 +205,7 @@
         min: B.BOOST_MIN,
         max: B.BOOST_MAX,
         step: B.GAIN_STEP,
-        title:
-          'Ganancia: sube el volumen total si a la computadora le falta. ' +
-          'Úsala con el limitador activo (doble click = 0 dB)',
+        title: t('boostTitle'),
         oninput: (e) => this.on.boost(Number(e.target.value)),
         ondblclick: () => this.on.boost(0),
       });
@@ -216,15 +215,15 @@
       this.pitchUp = h('button', {
         class: 'step',
         text: '▲',
-        title: 'Subir medio tono',
-        'aria-label': 'Subir medio tono',
+        title: t('pitchUpTitle'),
+        'aria-label': t('pitchUpTitle'),
         onclick: () => this.on.pitch(this.pitch + 1),
       });
       this.pitchDown = h('button', {
         class: 'step',
         text: '▼',
-        title: 'Bajar medio tono',
-        'aria-label': 'Bajar medio tono',
+        title: t('pitchDownTitle'),
+        'aria-label': t('pitchDownTitle'),
         onclick: () => this.on.pitch(this.pitch - 1),
       });
       this.pitchVal = h('span', { class: 'pitch-val', ondblclick: () => this.on.pitch(0) });
@@ -233,37 +232,29 @@
         h('div', { class: 'band preamp' }, [
           this.preampEl.val,
           preampInput,
-          h('span', { class: 'freq', text: 'Pre' }),
+          h('span', { class: 'freq', text: t('labelPreamp') }),
         ]),
-        h('div', { class: 'band boost' }, [this.boostEl.val, boostInput, h('span', { class: 'freq', text: 'Gan' })]),
+        h('div', { class: 'band boost' }, [this.boostEl.val, boostInput, h('span', { class: 'freq', text: t('labelBoost') })]),
         h('div', { class: 'band pitch' }, [
           h('div', { class: 'pitch-ctrl' }, [this.pitchUp, this.pitchVal, this.pitchDown]),
-          h('span', { class: 'freq', text: 'Tono' }),
+          h('span', { class: 'freq', text: t('labelPitch') }),
         ]),
         h('div', { class: 'side-ctrls' }, [
           h('button', {
-            text: 'Auto',
-            title: 'Bajar el preamp lo justo para que la curva no supere 0 dB',
+            text: t('auto'),
+            title: t('autoTitle'),
             onclick: () => this.on.autoPreamp(),
           }),
-          h('label', { class: 'chk', title: 'Limitador: evita distorsión en los picos' }, [
-            this.limiterChk,
-            'Limitador',
-          ]),
-          h('button', { text: 'Flat', title: 'Todas las bandas y el preamp a 0 dB', onclick: () => this.on.reset() }),
+          h('label', { class: 'chk', title: t('limiterTitle') }, [this.limiterChk, t('limiter')]),
+          h('button', { text: t('flat'), title: t('flatTitle'), onclick: () => this.on.reset() }),
         ]),
       ]);
 
-      this.panelEl = h('div', { class: 'panel' }, [
+      this.panelEl = h('div', { class: 'panel', lang: t('langCode') }, [
         header,
         this.canvas,
         h('div', { class: 'body' }, [this.bandsEl, side]),
-        h('div', {
-          class: 'foot',
-          text:
-            'Alt+Shift+E panel · Alt+Shift+B comparar A/B · doble click en un slider = 0 dB · ' +
-            'Tono: ▲▼ de a medio tono, doble click en el número = original',
-        }),
+        h('div', { class: 'foot', text: t('footer') }),
       ]);
       return this.panelEl;
     }
@@ -278,9 +269,7 @@
           min: B.GAIN_MIN,
           max: B.GAIN_MAX,
           step: B.GAIN_STEP,
-          title: shelf
-            ? label + ' Hz y todo lo de abajo hasta 20 Hz (low-shelf) — doble click = 0 dB'
-            : label + ' Hz (doble click = 0 dB)',
+          title: t(shelf ? 'bandShelfTitle' : 'bandTitle', [label]),
           oninput: (e) => this.on.gain(i, Number(e.target.value)),
           ondblclick: () => this.on.gain(i, 0),
         });
@@ -303,8 +292,7 @@
       this.pitchVal.textContent = B.formatDb(st);
       this.pitchVal.classList.toggle('pos', st > 0);
       this.pitchVal.classList.toggle('neg', st < 0);
-      this.pitchVal.title =
-        B.describePitch(st) + '. Cambia el tono sin cambiar la velocidad (doble click = tono original)';
+      this.pitchVal.title = t('pitchValueTitle', [B.describePitch(st, t)]);
       this.pitchUp.disabled = st >= B.PITCH_MAX;
       this.pitchDown.disabled = st <= B.PITCH_MIN;
     }
@@ -314,15 +302,15 @@
       if (key === this._presetKey) return;
       this._presetKey = key;
       const opts = [];
-      if (!state.presetName) opts.push(h('option', { value: '', text: '— Personalizado —' }));
+      if (!state.presetName) opts.push(h('option', { value: '', text: t('presetCustom') }));
       opts.push(
-        h('optgroup', { label: 'Incluidos' }, P.BUILTIN.map((p) => h('option', { value: 'b:' + p.name, text: p.name }))),
+        h('optgroup', { label: t('presetGroupBuiltin') }, P.BUILTIN.map((p) => h('option', { value: 'b:' + p.name, text: t(p.msg) }))),
       );
       if (state.userPresets.length) {
         opts.push(
           h(
             'optgroup',
-            { label: 'Mis presets' },
+            { label: t('presetGroupUser') },
             state.userPresets.map((p) => h('option', { value: 'u:' + p.name, text: p.name })),
           ),
         );
@@ -341,7 +329,7 @@
       this.nameInput.hidden = false;
       const cur = this.state.presetName;
       this.nameInput.value = cur.startsWith('u:') ? cur.slice(2) : '';
-      this.saveBtn.textContent = 'OK';
+      this.saveBtn.textContent = t('ok');
       this.nameInput.focus();
     }
 
@@ -357,7 +345,7 @@
       this.presetSel.hidden = false;
       this.delBtn.hidden = false;
       this.nameInput.hidden = true;
-      this.saveBtn.textContent = 'Guardar';
+      this.saveBtn.textContent = t('save');
     }
 
     _deleteClick() {
@@ -366,14 +354,14 @@
       if (this._confirmDel) {
         clearTimeout(this._confirmDel);
         this._confirmDel = null;
-        this.delBtn.textContent = 'Borrar';
+        this.delBtn.textContent = t('delete');
         this.on.deletePreset(id);
         return;
       }
-      this.delBtn.textContent = '¿Seguro?';
+      this.delBtn.textContent = t('deleteConfirm');
       this._confirmDel = setTimeout(() => {
         this._confirmDel = null;
-        this.delBtn.textContent = 'Borrar';
+        this.delBtn.textContent = t('delete');
       }, 3000);
     }
 

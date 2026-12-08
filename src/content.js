@@ -5,7 +5,7 @@
   if (!YTEQ || YTEQ.started) return;
   YTEQ.started = true;
 
-  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, toast } = YTEQ;
+  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, toast, t } = YTEQ;
   const LOG = '[YouTube EQ]';
   const engine = new AudioEngine({ pitchModuleUrl: chrome.runtime.getURL('src/pitch-worklet.js') });
 
@@ -72,7 +72,7 @@
       engine.attach(video);
     } catch (e) {
       console.warn(LOG, 'no se pudo enganchar el audio', e);
-      if (panel) panel.setStatus('No se pudo enganchar el audio: ' + e.message, 'err');
+      if (panel) panel.setStatus(t('errAttach', [e.message]), 'err');
       return;
     }
     updateStatus();
@@ -105,7 +105,7 @@
     engine.setPitch(0);
     updateWant();
     renderUI();
-    const msg = 'No se pudo cambiar el tono: ' + ((e && e.message) || e);
+    const msg = t('errPitch', [(e && e.message) || e]);
     if (panel && panel.open) flash(msg, 'err');
     else toast(msg);
   };
@@ -120,12 +120,12 @@
     let text = '';
     let kind = '';
     if (wantAudio) {
-      if (!video) [text, kind] = ['Esperando video…', 'warn'];
-      else if (engine.state !== 'running') [text, kind] = ['Haz click en la página para activar el audio', 'warn'];
-      else if (!engine.attached) [text, kind] = ['Esperando video…', 'warn'];
+      if (!video) [text, kind] = [t('statusWaitingVideo'), 'warn'];
+      else if (engine.state !== 'running') [text, kind] = [t('statusClickToActivate'), 'warn'];
+      else if (!engine.attached) [text, kind] = [t('statusWaitingVideo'), 'warn'];
     }
     if (!text && device.boostDb > 0 && !state.limiter) {
-      [text, kind] = ['Ganancia sin limitador: puede saturar', 'warn'];
+      [text, kind] = [t('statusBoostNoLimiter'), 'warn'];
     }
     panel.setStatus(text, kind);
   }
@@ -211,7 +211,7 @@
       state.presetName = 'u:' + name;
       S.save({ userPresets: list, presetName: state.presetName });
       renderUI();
-      flash('Preset "' + name + '" guardado', 'ok');
+      flash(t('presetSaved', [name]), 'ok');
     },
 
     deletePreset(id) {
@@ -220,7 +220,7 @@
       if (state.presetName === id) state.presetName = '';
       S.save({ userPresets: state.userPresets, presetName: state.presetName });
       renderUI();
-      flash('Preset "' + name + '" borrado', 'ok');
+      flash(t('presetDeleted', [name]), 'ok');
     },
 
     preamp(db) {
@@ -329,7 +329,7 @@
     engine.setBoost(device.boostDb);
     applyAll(null);
 
-    S.onError = (e) => panel && panel.setStatus('No se pudo guardar: ' + (e && e.message), 'err');
+    S.onError = (e) => panel && panel.setStatus(t('errSave', [e && e.message]), 'err');
     S.onRemoteChange((partial) => {
       const prev = state.mode;
       state = S.sanitize(Object.assign({}, state, partial));
@@ -348,7 +348,7 @@
       if (msg.type === 'toggle-panel') setPanelOpen(!(panel && panel.open));
       else if (msg.type === 'toggle-bypass') {
         actions.enabled(!state.enabled);
-        toast(state.enabled ? 'EQ: ON' : 'EQ: OFF (bypass)');
+        toast(t(state.enabled ? 'toastEqOn' : 'toastEqOff'));
       }
     });
 
@@ -356,7 +356,7 @@
     document.addEventListener('yt-navigate-finish', () => {
       refreshAudio();
       // El tono se mantiene entre videos: recordarlo para que no sorprenda.
-      if (pitch) toast('Tono: ' + B.describePitch(pitch));
+      if (pitch) toast(t('toastPitch', [B.describePitch(pitch, t)]));
     });
     let moPending = false;
     new MutationObserver(() => {

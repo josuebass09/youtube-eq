@@ -44,7 +44,7 @@
   }
 
   function getMode(count) {
-    if (!isValidMode(count)) throw new Error('Modo de bandas inválido: ' + count);
+    if (!isValidMode(count)) throw new Error('Invalid band mode: ' + count);
     const m = MODES[count];
     const types = m.freqs.map((_, i) => (i === 0 && m.lowShelf ? 'lowshelf' : 'peaking'));
     return { count: Number(count), freqs: m.freqs.slice(), q: qForOctaves(m.octaves), types };
@@ -67,17 +67,22 @@
   const clampPitch = (st) => snap(Number(st) || 0, 1, PITCH_MIN, PITCH_MAX);
   const pitchRatio = (st) => Math.pow(2, st / 12);
 
-  /** "-3 semitonos (1 tono y medio abajo)" */
-  function describePitch(st) {
-    if (!st) return 'Tono original';
+  /**
+   * Texto del tono, p. ej. "-3 semitonos (1 tono y medio abajo)".
+   * t = función de traducción (YTEQ.t): bands.js no depende de Chrome y se puede testear en Node.
+   */
+  function describePitch(st, t) {
+    if (!st) return t('pitchOriginal');
     const n = Math.abs(st);
     const whole = Math.floor(n / 2);
+    const half = n % 2 === 1;
     let tones;
-    if (n === 12) tones = '1 octava';
-    else if (whole === 0) tones = 'medio tono';
-    else tones = (whole === 1 ? '1 tono' : whole + ' tonos') + (n % 2 ? ' y medio' : '');
-    const semis = (st > 0 ? '+' : '-') + n + (n === 1 ? ' semitono' : ' semitonos');
-    return semis + ' (' + tones + (st > 0 ? ' arriba' : ' abajo') + ')';
+    if (n === 12) tones = t('pitchOctave');
+    else if (whole === 0) tones = t('pitchHalfTone');
+    else if (whole === 1) tones = t(half ? 'pitchOneToneHalf' : 'pitchOneTone');
+    else tones = t(half ? 'pitchTonesHalf' : 'pitchTones', [whole]);
+    const semis = t(n === 1 ? 'pitchSemitone' : 'pitchSemitones', [(st > 0 ? '+' : '-') + n]);
+    return t(st > 0 ? 'pitchUp' : 'pitchDown', [semis, tones]);
   }
 
   /**

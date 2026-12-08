@@ -1,0 +1,310 @@
+{
+  "extName": {
+    "message": "Ecualizador para YouTube™"
+  },
+  "extShortName": {
+    "message": "YT EQ"
+  },
+  "extDescription": {
+    "message": "Ecualizador de 8/10/15/31 bandas para YouTube y YouTube Music con presets, visualizador, preamp, limitador y tono."
+  },
+  "actionTitle": {
+    "message": "Ecualizador para YouTube (Alt+Shift+E)"
+  },
+  "cmdTogglePanel": {
+    "message": "Mostrar/ocultar el panel del EQ"
+  },
+  "cmdToggleBypass": {
+    "message": "Activar/desactivar el EQ (comparar A/B)"
+  },
+  "langCode": {
+    "message": "es"
+  },
+  "toggleTitle": {
+    "message": "Activar/desactivar EQ para comparar (Alt+Shift+B)"
+  },
+  "modeTitle": {
+    "message": "Cantidad de bandas"
+  },
+  "modeOption": {
+    "message": "$COUNT$ bandas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "presetsTitle": {
+    "message": "Presets"
+  },
+  "presetNamePlaceholder": {
+    "message": "Nombre del preset"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "saveTitle": {
+    "message": "Guardar la curva actual como preset"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "delete": {
+    "message": "Borrar"
+  },
+  "deleteTitle": {
+    "message": "Borrar este preset propio"
+  },
+  "deleteConfirm": {
+    "message": "¿Seguro?"
+  },
+  "closeTitle": {
+    "message": "Cerrar (Alt+Shift+E)"
+  },
+  "preampTitle": {
+    "message": "Preamp (doble click = 0 dB)"
+  },
+  "boostTitle": {
+    "message": "Ganancia: sube el volumen total si a la computadora le falta. Úsala con el limitador activo (doble click = 0 dB)"
+  },
+  "pitchUpTitle": {
+    "message": "Subir medio tono"
+  },
+  "pitchDownTitle": {
+    "message": "Bajar medio tono"
+  },
+  "labelPreamp": {
+    "message": "Pre"
+  },
+  "labelBoost": {
+    "message": "Gan"
+  },
+  "labelPitch": {
+    "message": "Tono"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "autoTitle": {
+    "message": "Bajar el preamp lo justo para que la curva no supere 0 dB"
+  },
+  "limiter": {
+    "message": "Limitador"
+  },
+  "limiterTitle": {
+    "message": "Limitador: evita distorsión en los picos"
+  },
+  "flat": {
+    "message": "Flat"
+  },
+  "flatTitle": {
+    "message": "Todas las bandas y el preamp a 0 dB"
+  },
+  "footer": {
+    "message": "Alt+Shift+E panel · Alt+Shift+B comparar A/B · doble click en un slider = 0 dB · Tono: ▲▼ de a medio tono, doble click en el número = original"
+  },
+  "bandTitle": {
+    "message": "$FREQ$ Hz (doble click = 0 dB)",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "1k"
+      }
+    }
+  },
+  "bandShelfTitle": {
+    "message": "$FREQ$ Hz y todo lo de abajo hasta 20 Hz (low-shelf) — doble click = 0 dB",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "31"
+      }
+    }
+  },
+  "pitchValueTitle": {
+    "message": "$PITCH$. Cambia el tono sin cambiar la velocidad (doble click = tono original)",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "+3 semitones (1 and a half tones up)"
+      }
+    }
+  },
+  "presetCustom": {
+    "message": "— Personalizado —"
+  },
+  "presetGroupBuiltin": {
+    "message": "Incluidos"
+  },
+  "presetGroupUser": {
+    "message": "Mis presets"
+  },
+  "presetFlat": {
+    "message": "Flat"
+  },
+  "presetSpeakers": {
+    "message": "Parlantes"
+  },
+  "presetSubwoofer": {
+    "message": "Subwoofer"
+  },
+  "presetBassBoost": {
+    "message": "Bass Boost"
+  },
+  "presetVoice": {
+    "message": "Voz"
+  },
+  "presetLoudness": {
+    "message": "Loudness"
+  },
+  "presetTreble": {
+    "message": "Agudos"
+  },
+  "statusWaitingVideo": {
+    "message": "Esperando video…"
+  },
+  "statusClickToActivate": {
+    "message": "Haz click en la página para activar el audio"
+  },
+  "statusBoostNoLimiter": {
+    "message": "Ganancia sin limitador: puede saturar"
+  },
+  "errAttach": {
+    "message": "No se pudo enganchar el audio: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "InvalidStateError"
+      }
+    }
+  },
+  "errPitch": {
+    "message": "No se pudo cambiar el tono: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "AbortError"
+      }
+    }
+  },
+  "errSave": {
+    "message": "No se pudo guardar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "presetSaved": {
+    "message": "Preset \"$NAME$\" guardado",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "presetDeleted": {
+    "message": "Preset \"$NAME$\" borrado",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "toastEqOn": {
+    "message": "EQ: ON"
+  },
+  "toastEqOff": {
+    "message": "EQ: OFF (bypass)"
+  },
+  "toastPitch": {
+    "message": "Tono: $PITCH$",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "-2 semitones (1 tone down)"
+      }
+    }
+  },
+  "pitchOriginal": {
+    "message": "Tono original"
+  },
+  "pitchSemitone": {
+    "message": "$VALUE$ semitono",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "+1"
+      }
+    }
+  },
+  "pitchSemitones": {
+    "message": "$VALUE$ semitonos",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "-3"
+      }
+    }
+  },
+  "pitchHalfTone": {
+    "message": "medio tono"
+  },
+  "pitchOneTone": {
+    "message": "1 tono"
+  },
+  "pitchOneToneHalf": {
+    "message": "1 tono y medio"
+  },
+  "pitchTones": {
+    "message": "$COUNT$ tonos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchTonesHalf": {
+    "message": "$COUNT$ tonos y medio",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchOctave": {
+    "message": "1 octava"
+  },
+  "pitchUp": {
+    "message": "$SEMITONES$ ($INTERVAL$ arriba)",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "+3 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 and a half tones"
+      }
+    }
+  },
+  "pitchDown": {
+    "message": "$SEMITONES$ ($INTERVAL$ abajo)",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "-2 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 tone"
+      }
+    }
+  }
+}
