@@ -14,7 +14,6 @@ Want to propose something? Open a [Discussion](https://github.com/josuebass09/yo
 ## Later
 
 - **Per-channel or per-device presets** (e.g. "Speakers" automatically on one computer, "Subwoofer" on another).
-- **Automated Chrome Web Store publishing** from the release workflow (opt-in, using repository secrets).
 - **Firefox and Safari ports** — the audio code is standard Web Audio; the work is mostly packaging and API differences.
 - **Parametric mode** with draggable points on the curve (frequency, gain and Q per point).
 
