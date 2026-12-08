@@ -1,0 +1,229 @@
+'use strict';
+/*
+ * E2E: carga la extensión en Chrome for Testing y prueba el panel de punta a punta.
+ * Las peticiones a youtube.com se interceptan y se responde con una página mínima con un <video>
+ * que reproduce un tono generado: no hace falta internet y no se rompe si YouTube cambia su HTML.
+ *
+ * Uso: npm run test:e2e   (la primera vez descarga Chrome for Testing a ~/.cache/puppeteer)
+ * EXTENSION_PATH=dist/unpacked npm run test:e2e   → prueba otra carpeta (por defecto, la raíz del repo).
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const puppeteer = require('puppeteer');
+
+const ROOT = path.join(__dirname, '..');
+const EXT = path.resolve(process.env.EXTENSION_PATH || ROOT);
+const messages = (lang) => require(path.join(ROOT, '_locales', lang, 'messages.json'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const T0 = Date.now();
+const step = (msg) => process.env.E2E_DEBUG && console.log(`  · ${((Date.now() - T0) / 1000).toFixed(1)}s ${msg}`); // E2E_DEBUG=1 para ver el avance
+
+/** WAV mono 16 bit: graves (60 Hz) + agudos (3 kHz), para que el analizador tenga algo que mostrar. */
+function toneWav(seconds = 3, rate = 44100) {
+  const n = seconds * rate;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + n * 2, 4);
+  buf.write('WAVEfmt ', 8);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); // PCM
+  buf.writeUInt16LE(1, 22); // mono
+  buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) {
+    const t = i / rate;
+    const s = 0.4 * Math.sin(2 * Math.PI * 60 * t) + 0.2 * Math.sin(2 * Math.PI * 3000 * t);
+    buf.writeInt16LE(Math.round(s * 32767), 44 + i * 2);
+  }
+  return buf;
+}
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Fake YouTube</title></head>
+<body style="margin:0;background:#0f0f0f">
+<video class="html5-main-video" src="https://www.youtube.com/__e2e/tone.wav" loop playsinline width="640" height="360"></video>
+</body></html>`;
+
+async function launch(lang) {
+  step(`launch ${lang}`);
+  const browser = await puppeteer.launch({
+    headless: true,
+    pipe: true, // necesario para enableExtensions
+    enableExtensions: [EXT],
+    args: [
+      `--lang=${lang}`,
+      '--autoplay-policy=no-user-gesture-required',
+      '--mute-audio',
+      ...(process.env.CI ? ['--no-sandbox'] : []),
+    ],
+    env: { ...process.env, LANGUAGE: lang },
+  });
+  const errors = [];
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' || /YouTube EQ/.test(m.text())) errors.push(`${m.type()}: ${m.text()}`);
+  });
+  await page.setRequestInterception(true);
+  const wav = toneWav();
+  page.on('request', (req) => {
+    const url = req.url();
+    if (url.endsWith('/__e2e/tone.wav')) return req.respond({ status: 200, contentType: 'audio/wav', body: wav });
+    if (url.startsWith('https://www.youtube.com/')) return req.respond({ status: 200, contentType: 'text/html', body: PAGE });
+    if (url.startsWith('chrome-extension://') || url.startsWith('data:')) return req.continue();
+    return req.abort(); // nada de red real
+  });
+  step('goto');
+  await page.goto('https://www.youtube.com/watch?v=e2e', { waitUntil: 'domcontentloaded' });
+  step('service worker');
+
+  const swTarget = await browser.waitForTarget(
+    (t) => t.type() === 'service_worker' && t.url().startsWith('chrome-extension://'),
+    { timeout: 15000 },
+  );
+  const worker = await swTarget.worker();
+  /**
+   * Simula el click en el ícono / los atajos (el service worker reenvía el mensaje a la pestaña).
+   * Reintenta mientras el content script todavía no cargó (corre en document_idle).
+   */
+  const send = (type) =>
+    waitFor(
+      () =>
+        worker.evaluate(async (type) => {
+          const tabs = await chrome.tabs.query({});
+          const ok = await Promise.all(
+            tabs.map((t) => chrome.tabs.sendMessage(t.id, { type }).then(() => 1, () => 0)),
+          );
+          return ok.some(Boolean);
+        }, type),
+      `una pestaña que reciba "${type}"`,
+      30000,
+    );
+
+  return { browser, page, worker, send, errors };
+}
+
+/** Lee el estado visible del panel (Shadow DOM). */
+function panelState(page) {
+  return page.evaluate(() => {
+    const host = document.querySelector('#yteq-host');
+    if (!host) return null;
+    const r = host.shadowRoot;
+    const sliders = [...r.querySelectorAll('.bands input[type=range]')];
+    return {
+      shown: host.style.display !== 'none' && getComputedStyle(host).visibility === 'visible',
+      lang: r.querySelector('.panel').getAttribute('lang'),
+      status: r.querySelector('.status').textContent,
+      toggle: r.querySelector('button.toggle').textContent,
+      bands: sliders.length,
+      gains: sliders.map((s) => Number(s.value)),
+      presets: [...r.querySelectorAll('select.preset option')].map((o) => o.textContent),
+      pitch: r.querySelector('.pitch-val').textContent,
+      footer: r.querySelector('.foot').textContent,
+      texts: [...r.querySelectorAll('*')].flatMap((e) => [
+        e.children.length ? '' : e.textContent,
+        e.getAttribute('title') || '',
+        e.getAttribute('placeholder') || '',
+        e.getAttribute('aria-label') || '',
+      ]),
+    };
+  });
+}
+
+async function waitFor(fn, what, timeout = 8000) {
+  const end = Date.now() + timeout;
+  let last;
+  while (Date.now() < end) {
+    last = await fn();
+    if (last) return last;
+    await sleep(150);
+  }
+  throw new Error(`timeout esperando: ${what}`);
+}
+
+test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, async () => {
+  const { browser, page, worker, send, errors } = await launch('en');
+  const en = messages('en');
+  try {
+    const name = await worker.evaluate(() => chrome.runtime.getManifest().name);
+    assert.equal(name, en.extName.message);
+
+    step('abrir panel');
+    await send('toggle-panel');
+    let s = await waitFor(async () => {
+      const st = await panelState(page);
+      return st && st.shown && st;
+    }, 'panel visible');
+    assert.equal(s.lang, 'en');
+    assert.equal(s.bands, 10);
+    assert.equal(s.footer, en.footer.message);
+    assert.ok(s.presets.includes(en.presetSpeakers.message), 'nombres de presets traducidos');
+    const unresolved = s.texts.filter((t) => /^[a-z]+[A-Z]\w*$/.test(t) || /\$\w+\$/.test(t));
+    assert.deepEqual(unresolved, [], 'textos sin traducir (clave en vez de texto)');
+
+    step('reproducir');
+    // Reproducir: con el panel abierto el audio se engancha y el estado queda vacío (sin avisos).
+    await page.mouse.click(20, 20); // gesto del usuario (esquina del video, fuera del panel)
+    await page.evaluate(() => document.querySelector('video').play());
+    await waitFor(async () => (await panelState(page)).status === '', 'audio enganchado (status vacío)');
+
+    step('modo 31 + preset');
+    // Modo de 31 bandas y preset Subwoofer: graves arriba.
+    await page.evaluate(() => {
+      const r = document.querySelector('#yteq-host').shadowRoot;
+      const pick = (sel, v) => {
+        const el = r.querySelector(sel);
+        el.value = v;
+        el.dispatchEvent(new Event('change'));
+      };
+      pick('select:not(.preset)', '31');
+      pick('select.preset', 'b:Subwoofer');
+    });
+    s = await panelState(page);
+    assert.equal(s.bands, 31);
+    assert.ok(s.gains[0] > 0, `20 Hz debería subir con Subwoofer (gains: ${s.gains.slice(0, 4)})`);
+
+    step('A/B');
+    // A/B con el atajo.
+    await send('toggle-bypass');
+    await waitFor(async () => (await panelState(page)).toggle === 'OFF', 'bypass OFF');
+    await send('toggle-bypass');
+    await waitFor(async () => (await panelState(page)).toggle === 'ON', 'bypass ON');
+
+    step('tono');
+    // Tono +1 semitono.
+    await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.pitch button.step').click());
+    await waitFor(async () => (await panelState(page)).pitch === '+1', 'tono +1');
+
+    step('cerrar');
+    // Cerrar.
+    await send('toggle-panel');
+    await waitFor(async () => !(await panelState(page)).shown, 'panel oculto');
+
+    assert.deepEqual(errors, [], 'errores en consola');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
+  const { browser, page, send, errors } = await launch('es');
+  const es = messages('es');
+  try {
+    await send('toggle-panel');
+    const s = await waitFor(async () => {
+      const st = await panelState(page);
+      return st && st.shown && st;
+    }, 'panel visible');
+    assert.equal(s.lang, 'es');
+    assert.equal(s.footer, es.footer.message);
+    assert.ok(s.presets.includes(es.presetSpeakers.message));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

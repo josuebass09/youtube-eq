@@ -1,0 +1,82 @@
+'use strict';
+// Traducciones completas y consistentes. Si agregas un idioma en _locales/, estos tests lo cubren solos.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { ROOT, readJson, readText, load, locales, makeT } = require('./helpers');
+
+const DEFAULT = readJson('manifest.json').default_locale;
+const base = readJson(`_locales/${DEFAULT}/messages.json`);
+const placeholdersOf = (entry) => Object.keys(entry.placeholders || {}).sort();
+
+/** Claves usadas en el código: t('clave'), t(cond ? 'a' : 'b', ...), msg: 'clave' y __MSG_clave__. */
+function usedKeys() {
+  const keys = new Set();
+  for (const f of fs.readdirSync(path.join(ROOT, 'src'))) {
+    const code = readText('src/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const m of code.matchAll(/\bt\(([^,)]*)/g)) {
+      for (const k of m[1].matchAll(/'(\w+)'/g)) keys.add(k[1]);
+    }
+    for (const m of code.matchAll(/\bmsg:\s*'(\w+)'/g)) keys.add(m[1]);
+  }
+  for (const m of readText('manifest.json').matchAll(/__MSG_(\w+)__/g)) keys.add(m[1]);
+  return keys;
+}
+
+test('i18n: cada clave usada en el código existe en el idioma por defecto', () => {
+  const used = usedKeys();
+  assert.ok(used.size > 40, 'el extractor de claves no encontró casi nada');
+  for (const k of used) assert.ok(base[k], `falta "${k}" en _locales/${DEFAULT}/messages.json`);
+});
+
+test('i18n: no hay claves sin usar en el idioma por defecto', () => {
+  const used = usedKeys();
+  for (const k of Object.keys(base)) assert.ok(used.has(k), `"${k}" no se usa en el código: bórrala`);
+});
+
+for (const lang of locales()) {
+  test(`i18n [${lang}]: mismas claves y placeholders que "${DEFAULT}", sin textos vacíos`, () => {
+    const msgs = readJson(`_locales/${lang}/messages.json`);
+    for (const [k, entry] of Object.entries(base)) {
+      assert.ok(msgs[k], `[${lang}] falta "${k}"`);
+      assert.ok(String(msgs[k].message || '').trim(), `[${lang}] "${k}" está vacío`);
+      assert.deepEqual(placeholdersOf(msgs[k]), placeholdersOf(entry), `[${lang}] placeholders de "${k}"`);
+      for (const name of placeholdersOf(entry)) {
+        assert.match(msgs[k].message, new RegExp(`\\$${name}\\$`, 'i'), `[${lang}] "${k}" no usa $${name}$`);
+      }
+    }
+    for (const k of Object.keys(msgs)) assert.ok(base[k], `[${lang}] "${k}" sobra (no existe en "${DEFAULT}")`);
+    assert.equal(msgs.langCode.message, lang.replace('_', '-'), `[${lang}] langCode debe ser "${lang}"`);
+  });
+}
+
+test('i18n: describePitch arma el texto con las traducciones', () => {
+  const { bands: B } = load(['bands.js']);
+  const es = makeT('es');
+  const en = makeT('en');
+  assert.equal(B.describePitch(0, es), 'Tono original');
+  assert.equal(B.describePitch(1, es), '+1 semitono (medio tono arriba)');
+  assert.equal(B.describePitch(-2, es), '-2 semitonos (1 tono abajo)');
+  assert.equal(B.describePitch(-3, es), '-3 semitonos (1 tono y medio abajo)');
+  assert.equal(B.describePitch(4, es), '+4 semitonos (2 tonos arriba)');
+  assert.equal(B.describePitch(-5, es), '-5 semitonos (2 tonos y medio abajo)');
+  assert.equal(B.describePitch(12, es), '+12 semitonos (1 octava arriba)');
+  assert.equal(B.describePitch(2, en), '+2 semitones (1 tone up)');
+  assert.equal(B.describePitch(-12, en), '-12 semitones (1 octave down)');
+  for (let st = -12; st <= 12; st++) {
+    for (const lang of locales()) {
+      const text = B.describePitch(st, makeT(lang));
+      assert.doesNotMatch(text, /pitch[A-Z]|\$/, `[${lang}] ${st}: clave o placeholder sin resolver: ${text}`);
+    }
+  }
+});
+
+test('i18n: src/i18n.js usa chrome.i18n y cae a la clave si falta el texto', () => {
+  const getMessage = (key, subs) => (key === 'hello' ? `Hola ${subs[0]}` : '');
+  const { t } = load(['i18n.js'], { chrome: { i18n: { getMessage } } });
+  assert.equal(t('hello', ['mundo']), 'Hola mundo');
+  assert.equal(t('hello', 5), 'Hola 5');
+  assert.equal(t('missing'), 'missing');
+  assert.equal(load(['i18n.js']).t('noChrome'), 'noChrome');
+});

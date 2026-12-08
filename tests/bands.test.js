@@ -214,14 +214,9 @@ test('tono: clampPitch en semitonos enteros de -12 a +12', () => {
   assert.equal(B.clampPitch('x'), 0);
 });
 
-test('tono: pitchRatio y describePitch', () => {
+test('tono: pitchRatio', () => {
   close(B.pitchRatio(12), 2, 1e-12);
   close(B.pitchRatio(-12), 0.5, 1e-12);
   close(B.pitchRatio(7), 1.4983, 1e-4);
-  assert.equal(B.describePitch(0), 'Tono original');
-  assert.equal(B.describePitch(1), '+1 semitono (medio tono arriba)');
-  assert.equal(B.describePitch(-2), '-2 semitonos (1 tono abajo)');
-  assert.equal(B.describePitch(-3), '-3 semitonos (1 tono y medio abajo)');
-  assert.equal(B.describePitch(5), '+5 semitonos (2 tonos y medio arriba)');
-  assert.equal(B.describePitch(-12), '-12 semitonos (1 octava abajo)');
+  // describePitch (textos traducidos) se prueba en i18n.test.js.
 });
