@@ -1,6 +1,12 @@
 ## What does this PR do?
 
-<!-- A short description. Link the issue it closes, e.g. "Closes #12". -->
+<!-- A short description. -->
+
+<!--
+Link the issue:
+- "Closes #12" if this PR finishes the issue. GitHub closes it when the PR is merged.
+- "Part of #12" if it covers only part of the issue (e.g. one file of a multi-file task), so it stays open.
+-->
 
 Closes #
 
