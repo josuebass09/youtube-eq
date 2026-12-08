@@ -197,6 +197,18 @@
       }
     }
   },
+  "errSyncFull": {
+    "message": "El almacenamiento de Chrome Sync está lleno. Borra algunos presets y vuelve a intentar."
+  },
+  "presetLimit": {
+    "message": "Puedes guardar hasta $COUNT$ presets. Borra uno para guardar otro.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
   "presetSaved": {
     "message": "Preset \"$NAME$\" guardado",
     "placeholders": {

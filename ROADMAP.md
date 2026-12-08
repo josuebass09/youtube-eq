@@ -8,7 +8,6 @@ Want to propose something? Open a [Discussion](https://github.com/josuebass09/yo
 
 - **Publish on the Chrome Web Store** (maintainer) — listing copy and checklist in [docs/CHROME_WEB_STORE.md](docs/CHROME_WEB_STORE.md).
 - **More languages** — Portuguese, French, German, Italian… ([how to translate](CONTRIBUTING.md#translations)). `good first issue`
-- **Store user presets without hitting Chrome Sync's 8 KB-per-item limit** — e.g. one storage key per preset, with migration from the current format. `help wanted`
 - **Export / import presets as JSON** so people can share curves in Discussions. `help wanted`
 - **Keyboard and screen-reader accessibility** for the panel: arrow-key fine-tuning on sliders, focus order, ARIA labels for every control. `help wanted`
 

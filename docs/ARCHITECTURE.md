@@ -38,7 +38,7 @@ flowchart LR
 | `src/i18n.js` | `t(key, subs)` over `chrome.i18n.getMessage`, falls back to the key | Optional |
 | `src/bands.js` | Band modes, Q from octave spacing, clamping, curve remapping between modes, biquad magnitude response, pitch description | No (unit-tested) |
 | `src/presets.js` | Built-in presets as `[frequency, dB]` control points, converted to any band mode | No (unit-tested) |
-| `src/storage.js` | Load/sanitize/save settings, debounce writes, cross-tab sync | `sanitize` is pure (unit-tested) |
+| `src/storage.js` | Load/sanitize/save settings and presets (one item per preset, migration from the old format), debounce writes, cross-tab sync | Yes, against a fake `storage.sync` with Chrome's quotas |
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
 | `src/visualizer.js` | Draws the spectrum (from the `AnalyserNode`) and the response curve | DOM |
@@ -79,12 +79,15 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 
 | State | Stored in | Notes |
 |---|---|---|
-| `state`: enabled, mode, gains, preamp, limiter, selected preset, user presets | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
+| `state`: enabled, mode, gains, preamp, limiter, selected preset | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
+| `state.userPresets` | `chrome.storage.sync`, one item per preset (`preset:<name>`) | `storage.sync` allows 8 KB per item and 100 KB in total, so a single list filled up at ~20 presets. Saved and deleted right away (no debounce); up to `MAX_PRESETS` (100). |
 | `device`: output gain | `chrome.storage.local` | Per computer, on purpose. |
 | `panelLocal`: open, position | `chrome.storage.local` | Per computer. |
 | `pitch` | not stored | Per tab; reset on reload. |
 
-- Everything read from storage goes through `storage.sanitize()`: data may come from an older version or be corrupted.
+- Everything read from storage goes through `storage.sanitize()` / `sanitizePreset()`: data may come from an older version or be corrupted.
+- Up to 1.0.0 all user presets lived in one `userPresets` item. `storage.load()` moves them to one item per preset and removes the old key; if a preset already has its own item (migrated on another computer), the item wins.
+- Saving or deleting a preset updates the panel right away and reverts it if Chrome rejects the write, so the list never shows a preset that isn't stored.
 - Changes made in one tab reach the others through `chrome.storage.onChanged`. Each tab tags its writes with a random writer id so it ignores its own echoes.
 - Preset ids are stored as `b:<name>` (built-in) or `u:<name>` (user). The built-in `name` is a stable id, while the label shown to the user comes from `_locales` (`msg` field).
 
@@ -111,5 +114,6 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 | Layer | Where | How |
 |---|---|---|
 | Pure logic and DSP | `tests/bands.test.js`, `tests/pitch.test.js` | `node --test`, files loaded in a `vm` context like content scripts |
+| Storage | `tests/storage.test.js` | Same, with an in-memory `chrome.storage.sync` that enforces the real quotas (8 KB per item, 100 KB total, 512 items) |
 | Translations and manifest/store rules | `tests/i18n.test.js`, `tests/manifest.test.js` | Static checks |
 | Whole extension | `e2e/extension.test.js` | Puppeteer loads the extension into Chrome for Testing; requests to youtube.com are intercepted and answered with a minimal page whose `<video>` plays a generated tone, so the test is offline and independent of YouTube's markup |

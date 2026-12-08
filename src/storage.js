@@ -1,6 +1,8 @@
 /*
  * Persistence:
  * - chrome.storage.sync: curve, mode, presets… (follow you across computers with Chrome Sync).
+ *   Each user preset has its own item ("preset:<name>"): storage.sync limits each item to 8 KB
+ *   and the total to 100 KB, so a single list of all presets used to fill up at about 20 presets.
  * - chrome.storage.local: settings specific to THIS computer: output gain and panel position.
  */
 (function (root) {
@@ -8,7 +10,11 @@
   const YTEQ = (root.YTEQ = root.YTEQ || {});
   const B = YTEQ.bands;
 
-  const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName', 'userPresets'];
+  const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName'];
+  const PRESET_PREFIX = 'preset:';
+  const LEGACY_PRESETS_KEY = 'userPresets'; // up to 1.0.0: all presets in one item
+  const MAX_PRESETS = 100; // ~50 KB with 31 bands and long names: always fits within 100 KB
+  const NAME_MAX = 40;
   const WRITER = Math.random().toString(36).slice(2);
   const DEBOUNCE_MS = 600; // storage.sync limits writes per minute
   const DEVICE_KEY = 'device';
@@ -43,21 +49,120 @@
     out.enabled = s.enabled !== false;
     out.limiter = s.limiter !== false;
     out.presetName = typeof s.presetName === 'string' ? s.presetName : '';
-    out.userPresets = Array.isArray(s.userPresets)
-      ? s.userPresets.filter((p) => p && typeof p.name === 'string' && Array.isArray(p.points))
-      : [];
+    out.userPresets = applyPresetChanges([], Array.isArray(s.userPresets) ? s.userPresets : []);
     return out;
   }
 
+  // ---------- user presets ----------
+
+  const presetKey = (name) => PRESET_PREFIX + name;
+
+  /** A valid preset ({ name, points: [[hz, dB], …], preampDb }) or null. Never trust stored data. */
+  function sanitizePreset(p) {
+    if (!p || typeof p.name !== 'string' || !p.name || p.name.length > NAME_MAX) return null;
+    if (!Array.isArray(p.points)) return null;
+    const points = p.points
+      .filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && pt[0] > 0 && Number.isFinite(pt[1]))
+      .map((pt) => [pt[0], B.clampGain(pt[1])]);
+    if (!points.length) return null;
+    return { name: p.name, points, preampDb: B.clampPreamp(p.preampDb) };
+  }
+
+  /**
+   * New list (sorted by name) after applying changes. `changes` can be:
+   * - an array of presets (added or replaced by name), or
+   * - an object { name: preset | null } (null or undefined = delete it).
+   */
+  function applyPresetChanges(list, changes) {
+    const byName = new Map();
+    for (const p of list) byName.set(p.name, p);
+    const entries = Array.isArray(changes)
+      ? changes.map((p) => [p && p.name, p])
+      : Object.keys(changes).map((name) => [name, changes[name] && Object.assign({}, changes[name], { name })]);
+    for (const [name, value] of entries) {
+      const p = sanitizePreset(value);
+      if (p) byName.set(p.name, p);
+      else if (!Array.isArray(changes)) byName.delete(name);
+    }
+    return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** State from everything in storage.sync: settings + one item per preset (+ legacy format). */
+  function fromStorage(all) {
+    all = all || {};
+    const raw = {};
+    for (const k of SYNC_KEYS) if (k in all) raw[k] = all[k];
+    const legacy = Array.isArray(all[LEGACY_PRESETS_KEY]) ? all[LEGACY_PRESETS_KEY] : [];
+    const items = {};
+    for (const k of Object.keys(all)) if (k.startsWith(PRESET_PREFIX)) items[k.slice(PRESET_PREFIX.length)] = all[k];
+    raw.userPresets = applyPresetChanges(applyPresetChanges([], legacy), items);
+    return sanitize(raw);
+  }
+
+  /**
+   * What to write to migrate from the legacy format (array in "userPresets") to one item per preset,
+   * or null if there is nothing to migrate. If a preset already has its own item (migrated by another
+   * computer), that item takes precedence.
+   */
+  function migration(all) {
+    if (!all || !(LEGACY_PRESETS_KEY in all)) return null;
+    const set = {};
+    for (const p of applyPresetChanges([], Array.isArray(all[LEGACY_PRESETS_KEY]) ? all[LEGACY_PRESETS_KEY] : [])) {
+      if (!(presetKey(p.name) in all)) set[presetKey(p.name)] = p;
+    }
+    return { set, remove: [LEGACY_PRESETS_KEY] };
+  }
+
   const alive = () => !!(root.chrome && chrome.runtime && chrome.runtime.id);
+  const stamp = () => ({ w: WRITER, t: Date.now() }); // ignore change events from our own writes
 
   async function load() {
+    let all;
     try {
-      return sanitize(await chrome.storage.sync.get(SYNC_KEYS));
+      all = (await chrome.storage.sync.get(null)) || {};
     } catch (e) {
       console.warn('[YouTube EQ] no se pudo leer la configuración', e);
       return sanitize({});
     }
+    const plan = migration(all);
+    if (plan) {
+      try {
+        if (Object.keys(plan.set).length) await chrome.storage.sync.set(plan.set);
+        await chrome.storage.sync.remove(plan.remove);
+        all = Object.assign({}, all, plan.set);
+        delete all[LEGACY_PRESETS_KEY];
+      } catch (e) {
+        // Presets are still read from the legacy format; retry migration on the next load.
+        console.warn('[YouTube EQ] no se pudieron migrar los presets', e);
+      }
+    }
+    return fromStorage(all);
+  }
+
+  /** Run a storage write and return a promise that rejects if Chrome did not save it. */
+  function write(fn) {
+    if (!alive()) return Promise.reject(new Error('extension context invalidated'));
+    try {
+      return Promise.resolve(fn());
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+
+  /** Save (or replace) a preset in its own item without waiting for the debounce. */
+  function savePreset(preset) {
+    const p = sanitizePreset(preset);
+    if (!p) return Promise.reject(new Error('invalid preset'));
+    return write(() => chrome.storage.sync.set({ [presetKey(p.name)]: p, _rev: stamp() }));
+  }
+
+  function deletePreset(name) {
+    return write(() => chrome.storage.sync.remove(presetKey(name)));
+  }
+
+  /** Is storage.sync full (rather than just hitting the writes-per-minute limit)? */
+  function isQuotaError(e) {
+    return /QUOTA_BYTES|MAX_ITEMS/.test(String(e && e.message));
   }
 
   function save(partial) {
@@ -73,7 +178,7 @@
     const data = pending;
     pending = {};
     if (!Object.keys(data).length || !alive()) return;
-    data._rev = { w: WRITER, t: Date.now() }; // ignore change events from our own writes
+    data._rev = stamp();
     try {
       chrome.storage.sync.set(data).catch(report);
     } catch (e) {
@@ -86,7 +191,10 @@
     if (api.onError) api.onError(e);
   }
 
-  /** Notify when another tab changes the settings. */
+  /**
+   * Notify when another tab or computer changes the settings. `partial` contains the changed
+   * settings and, if any preset changed, `presetChanges` = { name: preset | null }.
+   */
   function onRemoteChange(cb) {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'sync') return;
@@ -94,8 +202,21 @@
       if (rev && rev.w === WRITER) return;
       const partial = {};
       for (const k of SYNC_KEYS) if (k in changes) partial[k] = changes[k].newValue;
+      for (const k of Object.keys(changes)) {
+        if (!k.startsWith(PRESET_PREFIX)) continue;
+        partial.presetChanges = partial.presetChanges || {};
+        partial.presetChanges[k.slice(PRESET_PREFIX.length)] = changes[k].newValue || null;
+      }
       if (Object.keys(partial).length) cb(partial);
     });
+  }
+
+  /** New state after a remote change (see onRemoteChange). */
+  function applyRemote(state, partial) {
+    const next = Object.assign({}, state, partial);
+    delete next.presetChanges;
+    if (partial.presetChanges) next.userPresets = applyPresetChanges(state.userPresets, partial.presetChanges);
+    return sanitize(next);
   }
 
   // ---------- settings for this computer ----------
@@ -161,12 +282,23 @@
 
   const api = {
     SYNC_KEYS,
+    PRESET_PREFIX,
+    MAX_PRESETS,
+    NAME_MAX,
     defaults,
     sanitize,
+    sanitizePreset,
+    applyPresetChanges,
+    fromStorage,
+    migration,
     load,
     save,
     flush,
+    savePreset,
+    deletePreset,
+    isQuotaError,
     onRemoteChange,
+    applyRemote,
     sanitizeDevice,
     loadDevice,
     saveDevice,
