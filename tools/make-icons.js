@@ -1,21 +1,10 @@
 'use strict';
-// Genera icons/16.png, 48.png y 128.png sin dependencias (PNG escrito a mano con zlib).
+// Genera icons/16.png, 32.png, 48.png y 128.png sin dependencias (PNG escrito a mano con zlib).
 // Uso: npm run icons
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-
-const CRC_TABLE = new Uint32Array(256).map((_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
+const { crc32 } = require('./lib');
 
 function chunk(type, data) {
   const len = Buffer.alloc(4);
@@ -99,7 +88,7 @@ function render(size) {
 
 const dir = path.join(__dirname, '..', 'icons');
 fs.mkdirSync(dir, { recursive: true });
-for (const size of [16, 48, 128]) {
+for (const size of [16, 32, 48, 128]) {
   fs.writeFileSync(path.join(dir, size + '.png'), png(size, render(size)));
   console.log('icons/' + size + '.png');
 }

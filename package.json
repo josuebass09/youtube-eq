@@ -1,11 +1,45 @@
 {
   "name": "youtube-eq",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Extensión de Chrome: ecualizador para YouTube",
+  "description": "Chrome extension (Manifest V3): 8/10/15/31-band equalizer, pitch shift and limiter for YouTube and YouTube Music.",
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "equalizer",
+    "youtube",
+    "web-audio-api",
+    "audioworklet",
+    "pitch-shift"
+  ],
+  "homepage": "https://github.com/josuebass09/youtube-eq#readme",
+  "bugs": {
+    "url": "https://github.com/josuebass09/youtube-eq/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/josuebass09/youtube-eq.git"
+  },
+  "license": "MIT",
+  "author": "josuebass09 (https://github.com/josuebass09)",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test tests/",
+    "test:e2e": "node --test e2e/",
+    "pretest:e2e": "puppeteer browsers install chrome",
+    "lint": "eslint .",
+    "check": "node tools/check.js",
+    "build": "node tools/build.js",
     "icons": "node tools/make-icons.js",
-    "check": "for f in background.js src/*.js tools/*.js; do node --check \"$f\" || exit 1; done && node -e \"JSON.parse(require('fs').readFileSync('manifest.json','utf8'))\" && echo OK"
+    "verify": "npm run check && npm run lint && npm test && npm run build",
+    "version": "node tools/sync-version.js && git add manifest.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "puppeteer": "^26.0.0"
   }
 }
