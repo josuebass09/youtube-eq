@@ -26,8 +26,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/",
-    "test:e2e": "node --test e2e/",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:e2e": "node --test \"e2e/*.test.js\"",
     "pretest:e2e": "puppeteer browsers install chrome",
     "lint": "eslint .",
     "check": "node tools/check.js",
