@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-08
+
 ### Added
 
 - Optional automated publishing to the Chrome Web Store from the release workflow (Chrome Web Store API v2). See docs/RELEASING.md.
@@ -15,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Short name is now "EQ" instead of "YT EQ", so the extension doesn't use YouTube trademarks outside the "… for YouTube™" name.
 - The 128×128 icon now has 16 px of transparent padding per side (96×96 artwork), as the Chrome Web Store recommends. The toolbar icons are unchanged.
+- Code comments are now in English (thanks @wynx1123 and @chenxiaokeng666-prog).
 
 ## [1.0.1] - 2026-12-08
 
@@ -50,6 +53,7 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/josuebass09/youtube-eq/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/josuebass09/youtube-eq/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/josuebass09/youtube-eq/releases/tag/v1.0.0
