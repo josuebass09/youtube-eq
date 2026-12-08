@@ -37,3 +37,32 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --notes-file release-notes.md \
             --verify-tag
+
+  # Opt-in: uploads the zip to the Chrome Web Store and submits it for review.
+  # Skipped unless the repository variable CWS_PUBLISH is "true", so forks never run it.
+  # Setup (secrets, first manual upload): docs/RELEASING.md.
+  chrome-web-store:
+    needs: release
+    if: vars.CWS_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Download the zip from the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --pattern 'youtube-eq-*.zip' --dir dist
+      - name: Upload to the Chrome Web Store and submit for review
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_PUBLISH_TYPE: ${{ vars.CWS_PUBLISH_TYPE }}
+        run: node tools/cws-publish.js dist/youtube-eq-*.zip

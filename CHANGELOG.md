@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional automated publishing to the Chrome Web Store from the release workflow (Chrome Web Store API v2). See docs/RELEASING.md.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed

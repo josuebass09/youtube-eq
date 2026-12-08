@@ -116,4 +116,5 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 | Pure logic and DSP | `tests/bands.test.js`, `tests/pitch.test.js` | `node --test`, files loaded in a `vm` context like content scripts |
 | Storage | `tests/storage.test.js` | Same, with an in-memory `chrome.storage.sync` that enforces the real quotas (8 KB per item, 100 KB total, 512 items) |
 | Translations and manifest/store rules | `tests/i18n.test.js`, `tests/manifest.test.js` | Static checks |
+| Chrome Web Store publishing | `tests/cws-publish.test.js` | `tools/cws-publish.js` against a fake API: token, upload and polling, publish, error handling |
 | Whole extension | `e2e/extension.test.js` | Puppeteer loads the extension into Chrome for Testing; requests to youtube.com are intercepted and answered with a minimal page whose `<video>` plays a generated tone, so the test is offline and independent of YouTube's markup |
