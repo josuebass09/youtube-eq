@@ -1,9 +1,9 @@
 /*
- * Persistencia:
- * - chrome.storage.sync: curva, modo, presets… (te siguen entre computadoras con Chrome Sync).
- *   Cada preset del usuario va en su propio item ("preset:<nombre>"): storage.sync limita cada
- *   item a 8 KB y el total a 100 KB, así que una sola lista con todos se llenaba con ~20 presets.
- * - chrome.storage.local: lo propio de ESTA computadora: ganancia de salida y posición del panel.
+ * Persistence:
+ * - chrome.storage.sync: curve, mode, presets… (follow you across computers with Chrome Sync).
+ *   Each user preset has its own item ("preset:<name>"): storage.sync limits each item to 8 KB
+ *   and the total to 100 KB, so a single list of all presets used to fill up at about 20 presets.
+ * - chrome.storage.local: settings specific to THIS computer: output gain and panel position.
  */
 (function (root) {
   'use strict';
@@ -12,11 +12,11 @@
 
   const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName'];
   const PRESET_PREFIX = 'preset:';
-  const LEGACY_PRESETS_KEY = 'userPresets'; // hasta 1.0.0: todos los presets en un solo item
-  const MAX_PRESETS = 100; // ~50 KB con 31 bandas y nombres largos: siempre entra en los 100 KB
+  const LEGACY_PRESETS_KEY = 'userPresets'; // up to 1.0.0: all presets in one item
+  const MAX_PRESETS = 100; // ~50 KB with 31 bands and long names: always fits within 100 KB
   const NAME_MAX = 40;
   const WRITER = Math.random().toString(36).slice(2);
-  const DEBOUNCE_MS = 600; // storage.sync limita las escrituras por minuto
+  const DEBOUNCE_MS = 600; // storage.sync limits writes per minute
   const DEVICE_KEY = 'device';
   const DEVICE_DEBOUNCE_MS = 300;
 
@@ -53,11 +53,11 @@
     return out;
   }
 
-  // ---------- presets del usuario ----------
+  // ---------- user presets ----------
 
   const presetKey = (name) => PRESET_PREFIX + name;
 
-  /** Preset válido ({ name, points: [[hz, dB], …], preampDb }) o null. Nunca confiar en lo guardado. */
+  /** A valid preset ({ name, points: [[hz, dB], …], preampDb }) or null. Never trust stored data. */
   function sanitizePreset(p) {
     if (!p || typeof p.name !== 'string' || !p.name || p.name.length > NAME_MAX) return null;
     if (!Array.isArray(p.points)) return null;
@@ -69,9 +69,9 @@
   }
 
   /**
-   * Lista nueva (ordenada por nombre) tras aplicar cambios. `changes` puede ser:
-   * - un array de presets (se agregan o reemplazan por nombre), o
-   * - un objeto { nombre: preset | null } (null o undefined = borrarlo).
+   * New list (sorted by name) after applying changes. `changes` can be:
+   * - an array of presets (added or replaced by name), or
+   * - an object { name: preset | null } (null or undefined = delete it).
    */
   function applyPresetChanges(list, changes) {
     const byName = new Map();
@@ -87,7 +87,7 @@
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  /** Estado a partir de todo lo que hay en storage.sync: ajustes + un item por preset (+ formato viejo). */
+  /** State from everything in storage.sync: settings + one item per preset (+ legacy format). */
   function fromStorage(all) {
     all = all || {};
     const raw = {};
@@ -100,8 +100,9 @@
   }
 
   /**
-   * Qué escribir para pasar del formato viejo (array en "userPresets") a un item por preset, o null
-   * si no hay nada que migrar. Si un preset ya tiene su item (lo migró otra computadora), gana el item.
+   * What to write to migrate from the legacy format (array in "userPresets") to one item per preset,
+   * or null if there is nothing to migrate. If a preset already has its own item (migrated by another
+   * computer), that item takes precedence.
    */
   function migration(all) {
     if (!all || !(LEGACY_PRESETS_KEY in all)) return null;
@@ -113,7 +114,7 @@
   }
 
   const alive = () => !!(root.chrome && chrome.runtime && chrome.runtime.id);
-  const stamp = () => ({ w: WRITER, t: Date.now() }); // para ignorar el eco de nuestras propias escrituras
+  const stamp = () => ({ w: WRITER, t: Date.now() }); // ignore change events from our own writes
 
   async function load() {
     let all;
@@ -131,14 +132,14 @@
         all = Object.assign({}, all, plan.set);
         delete all[LEGACY_PRESETS_KEY];
       } catch (e) {
-        // Los presets se siguen leyendo del formato viejo; se reintenta en la próxima carga.
+        // Presets are still read from the legacy format; retry migration on the next load.
         console.warn('[YouTube EQ] no se pudieron migrar los presets', e);
       }
     }
     return fromStorage(all);
   }
 
-  /** Corre una escritura de storage y devuelve una promesa que rechaza si Chrome no guardó. */
+  /** Run a storage write and return a promise that rejects if Chrome did not save it. */
   function write(fn) {
     if (!alive()) return Promise.reject(new Error('extension context invalidated'));
     try {
@@ -148,7 +149,7 @@
     }
   }
 
-  /** Guarda (o reemplaza) un preset en su propio item, sin esperar al debounce. */
+  /** Save (or replace) a preset in its own item without waiting for the debounce. */
   function savePreset(preset) {
     const p = sanitizePreset(preset);
     if (!p) return Promise.reject(new Error('invalid preset'));
@@ -159,7 +160,7 @@
     return write(() => chrome.storage.sync.remove(presetKey(name)));
   }
 
-  /** ¿storage.sync está lleno? (y no es solo el límite de escrituras por minuto). */
+  /** Is storage.sync full (rather than just hitting the writes-per-minute limit)? */
   function isQuotaError(e) {
     return /QUOTA_BYTES|MAX_ITEMS/.test(String(e && e.message));
   }
@@ -191,8 +192,8 @@
   }
 
   /**
-   * Avisa cuando otra pestaña u otra computadora cambia la configuración. `partial` trae los ajustes
-   * que cambiaron y, si cambió algún preset, `presetChanges` = { nombre: preset | null }.
+   * Notify when another tab or computer changes the settings. `partial` contains the changed
+   * settings and, if any preset changed, `presetChanges` = { name: preset | null }.
    */
   function onRemoteChange(cb) {
     chrome.storage.onChanged.addListener((changes, area) => {
@@ -210,7 +211,7 @@
     });
   }
 
-  /** Estado nuevo tras un cambio remoto (ver onRemoteChange). */
+  /** New state after a remote change (see onRemoteChange). */
   function applyRemote(state, partial) {
     const next = Object.assign({}, state, partial);
     delete next.presetChanges;
@@ -218,7 +219,7 @@
     return sanitize(next);
   }
 
-  // ---------- ajustes de esta computadora ----------
+  // ---------- settings for this computer ----------
 
   function sanitizeDevice(raw) {
     return { boostDb: B.clampBoost((raw || {}).boostDb) };
@@ -252,7 +253,7 @@
     }
   }
 
-  /** Avisa cuando otra pestaña de esta computadora cambia la ganancia. */
+  /** Notify when another tab on this computer changes the gain. */
   function onDeviceChange(cb) {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !changes[DEVICE_KEY]) return;
@@ -275,7 +276,7 @@
     try {
       chrome.storage.local.set({ [key]: value }).catch(() => {});
     } catch {
-      /* contexto de la extensión invalidado (se recargó): ignorar */
+      /* extension context invalidated (extension reloaded): ignore */
     }
   }
 
