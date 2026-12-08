@@ -1,16 +1,16 @@
-/* Presets como puntos de control [frecuencia, dB]: se adaptan a cualquier modo de bandas. */
+/* Presets as control points [frequency, dB]: they adapt to any band mode. */
 (function (root) {
   'use strict';
   const YTEQ = (root.YTEQ = root.YTEQ || {});
   const B = YTEQ.bands;
 
-  // Valores iniciales aproximados: afinar escuchando.
-  // name = id estable (se guarda como "b:<name>", no traducir); msg = clave del nombre visible en _locales.
+  // Approximate starting values: fine-tune by ear.
+  // name = stable id (saved as "b:<name>", don't translate); msg = key of the display name in _locales.
   const BUILTIN = [
     { name: 'Flat', msg: 'presetFlat', points: [[1000, 0]], preampDb: 0 },
     {
-      // Parlantes chicos no reproducen sub-bajo: se recorta <40 Hz y se refuerza 80–150 Hz,
-      // donde sí se percibe el bajo, sin gastar potencia en lo que el cono no puede mover.
+      // Small speakers can't reproduce sub-bass: cut <40 Hz and boost 80–150 Hz,
+      // where bass is actually perceived, without wasting power on what the cone can't move.
       name: 'Parlantes',
       msg: 'presetSpeakers',
       points: [
@@ -20,8 +20,8 @@
       preampDb: -5,
     },
     {
-      // Para subwoofer que llega a 20 Hz: refuerza el sub-bajo (20–60 Hz) y limpia un poco
-      // la zona 200–400 Hz, que con mucho bajo suena "embarrada".
+      // For subwoofers that reach 20 Hz: boosts sub-bass (20–60 Hz) and cleans up the 200–400 Hz
+      // range a little, which sounds "muddy" with a lot of bass.
       name: 'Subwoofer',
       msg: 'presetSubwoofer',
       points: [
@@ -67,7 +67,7 @@
     return { name, points: freqs.map((f, i) => [f, gains[i]]), preampDb };
   }
 
-  /** id = "b:<nombre>" (incluido) o "u:<nombre>" (del usuario). */
+  /** id = "b:<name>" (built-in) or "u:<name>" (user). */
   function find(id, userPresets) {
     if (typeof id !== 'string') return null;
     const name = id.slice(2);

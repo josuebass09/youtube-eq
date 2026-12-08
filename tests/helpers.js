@@ -1,5 +1,5 @@
 'use strict';
-// Utilidades compartidas por los tests (sin Chrome).
+// Utilities shared by the tests (no Chrome).
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const readText = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-/** Carga archivos de src/ en un contexto aislado (como content scripts) y devuelve globalThis.YTEQ. */
+/** Loads src/ files in an isolated context (like content scripts) and returns globalThis.YTEQ. */
 function load(files, globals = {}) {
   const ctx = vm.createContext({ console, ...globals });
   for (const f of files) {
@@ -18,12 +18,12 @@ function load(files, globals = {}) {
   return ctx.YTEQ;
 }
 
-/** Idiomas presentes en _locales/. */
+/** Languages present in _locales/. */
 const locales = () => fs.readdirSync(path.join(ROOT, '_locales')).sort();
 
 /**
- * Imita chrome.i18n.getMessage para un messages.json: placeholders con nombre ($NAME$) cuyo
- * "content" usa $1..$9, y "$$" = "$". Devuelve '' si la clave no existe (igual que Chrome).
+ * Mimics chrome.i18n.getMessage for a messages.json: named placeholders ($NAME$) whose
+ * "content" uses $1..$9, and "$$" = "$". Returns '' if the key doesn't exist (same as Chrome).
  */
 function makeGetMessage(messages) {
   return (key, subs) => {
@@ -41,7 +41,7 @@ function makeGetMessage(messages) {
   };
 }
 
-/** Función t() equivalente a src/i18n.js, pero leyendo _locales/<lang>/messages.json. */
+/** t() function equivalent to src/i18n.js, but reading _locales/<lang>/messages.json. */
 function makeT(lang) {
   const get = makeGetMessage(readJson(`_locales/${lang}/messages.json`));
   return (key, subs) => get(key, subs) || key;

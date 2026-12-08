@@ -79,7 +79,7 @@ These keep the extension safe, fast and easy to approve in the Chrome Web Store.
 7. **Audio changes must be click-free.** Structural changes to the graph use short fades (see the comments at the top of `audio-engine.js`).
 8. **No dependencies at runtime.** Dev dependencies (ESLint, Puppeteer) are fine.
 
-Code style: 2-space indentation, single quotes, semicolons, ≤ 120 columns (see `.editorconfig`; `npm run lint` catches the rest). Many existing comments are in Spanish; new comments may be in English or Spanish.
+Code style: 2-space indentation, single quotes, semicolons, ≤ 120 columns (see `.editorconfig`; `npm run lint` catches the rest). Code comments are in English.
 
 ## Translations
 

@@ -1,6 +1,6 @@
 'use strict';
-// Genera icons/16.png, 32.png, 48.png y 128.png sin dependencias (PNG escrito a mano con zlib).
-// Uso: npm run icons
+// Generates icons/16.png, 32.png, 48.png and 128.png with no dependencies (PNG written by hand with zlib).
+// Usage: npm run icons
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -23,7 +23,7 @@ function png(size, rgba) {
   ihdr[9] = 6; // RGBA
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0; // filtro "none"
+    raw[y * (size * 4 + 1)] = 0; // "none" filter
     rgba.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
   }
   return Buffer.concat([
@@ -39,12 +39,12 @@ const BAR = [62, 166, 255];
 const PEAK = [246, 173, 85];
 const HEIGHTS = [0.45, 0.7, 0.9, 0.6, 0.75];
 
-/** Color del punto (u, v) en [0,1]² o null si es transparente. */
+/** Color of point (u, v) in [0,1]², or null if transparent. */
 function sample(u, v) {
   const r = 0.22;
   const cx = Math.min(Math.max(u, r), 1 - r);
   const cy = Math.min(Math.max(v, r), 1 - r);
-  if ((u - cx) ** 2 + (v - cy) ** 2 > r * r) return null; // fuera del cuadrado redondeado
+  if ((u - cx) ** 2 + (v - cy) ** 2 > r * r) return null; // outside the rounded square
   const n = HEIGHTS.length;
   const left = 0.16;
   const slot = (1 - 2 * left) / n;
@@ -59,7 +59,7 @@ function sample(u, v) {
 }
 
 function render(size) {
-  const SS = 4; // supersampling para bordes suaves
+  const SS = 4; // supersampling for smooth edges
   const out = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

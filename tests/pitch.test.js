@@ -1,5 +1,5 @@
 'use strict';
-// Tests del cambio de tono (DSP de src/pitch-worklet.js, sin Web Audio).
+// Pitch shifting tests (DSP in src/pitch-worklet.js, no Web Audio).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,7 +14,7 @@ const { PitchShifter, fftSizeFor } = ctx.YTEQ_PITCH;
 const SR = 48000;
 const N = fftSizeFor(SR);
 
-/** Pasa `x` por el shifter en bloques de 128 (como el AudioWorklet). ratio puede ser función del bloque. */
+/** Runs `x` through the shifter in blocks of 128 (like the AudioWorklet). ratio can be a function of the block. */
 function run(x, ratio) {
   const sh = new PitchShifter(N);
   const y = new Float32Array(x.length);
@@ -35,7 +35,7 @@ function sines(freqs, amp, secs) {
   return x;
 }
 
-/** Amplitud de la componente `f` en sig[start, start+n) (Goertzel). */
+/** Amplitude of component `f` in sig[start, start+n) (Goertzel). */
 function amp(sig, f, start, n) {
   let s1 = 0;
   let s2 = 0;
@@ -59,7 +59,7 @@ test('mueve la nota a la frecuencia correcta sin perder volumen', () => {
   for (const st of [-12, -5, -1, 1, 2, 7, 12]) {
     const y = run(x, Math.pow(2, st / 12));
     const target = 440 * Math.pow(2, st / 12);
-    // ventanas de 100 ms: volumen estable, sin batidos
+    // 100 ms windows: steady volume, no beating
     for (let s = 24000; s + 4800 <= y.length; s += 4800) {
       const a = amp(y, target, s, 4800);
       assert.ok(Math.abs(a - 0.3) < 0.01, `${st} st: amplitud ${a.toFixed(4)} en ${s}`);
@@ -78,7 +78,7 @@ test('bajos: notas graves del bajo (E1) bajan 1 tono limpias', () => {
 });
 
 test('al subir no genera aliasing audible', () => {
-  // 20 kHz subido 5 semitonos queda fuera de banda: no debe volver como 21.3 kHz espejado
+  // 20 kHz shifted up 5 semitones is out of band: it must not come back mirrored as 21.3 kHz
   const r = Math.pow(2, 5 / 12);
   const y = run(sines([20000], 0.3, 1), r);
   assert.ok(amp(y, SR - 20000 * r, 24000, 24000) < 0.01);
@@ -86,7 +86,7 @@ test('al subir no genera aliasing audible', () => {
 
 test('silencio, cambios de tono en vivo y reset: sin NaN ni saltos', () => {
   const x = sines([220, 660], 0.3, 2);
-  x.fill(0, 0, 20000); // arranca en silencio
+  x.fill(0, 0, 20000); // starts in silence
   const steps = [1, 1.0595, 0.5, 2, 0.749, 1.335];
   const y = run(x, (b) => steps[Math.floor(b / 60) % steps.length]);
   let peak = 0;

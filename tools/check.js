@@ -1,7 +1,7 @@
 'use strict';
-// Chequeo rápido y multiplataforma: sintaxis de todos los .js y JSON válidos.
-// Las reglas del manifest y de las traducciones están en tests/manifest.test.js.
-// Uso: npm run check
+// Quick cross-platform check: syntax of every .js file and valid JSON.
+// Manifest and translation rules live in tests/manifest.test.js and tests/i18n.test.js.
+// Usage: npm run check
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');

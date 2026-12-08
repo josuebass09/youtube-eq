@@ -1,6 +1,6 @@
 'use strict';
-// Copia la versión de package.json a manifest.json. Lo corre `npm version <patch|minor|major>`
-// (script "version" de package.json) antes de crear el commit y el tag.
+// Copies the version from package.json to manifest.json. Run by `npm version <patch|minor|major>`
+// (the "version" script in package.json) before it creates the commit and the tag.
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT, readJson } = require('./lib');

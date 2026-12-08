@@ -1,8 +1,8 @@
-// Service worker: reenvía el click en el ícono y los atajos de teclado a la pestaña de YouTube.
+// Service worker: forwards toolbar icon clicks and keyboard shortcuts to the YouTube tab.
 
 function send(tabId, type) {
   if (tabId == null) return;
-  // Si la pestaña no es YouTube (o se abrió antes de instalar la extensión) no hay receptor: se ignora.
+  // If the tab isn't YouTube (or was opened before the extension was installed) there's no receiver: ignore.
   chrome.tabs.sendMessage(tabId, { type }).catch(() => {});
 }
 

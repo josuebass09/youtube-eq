@@ -1,32 +1,33 @@
 /*
- * Cambio de tono (transponer) sin cambiar la velocidad.
+ * Pitch shifting (transposition) without changing speed.
  *
- * Por canal, en dos pasos:
- *  1. Estirar el audio en el tiempo ×r con un phase vocoder (ventanas Hann de N muestras,
- *     salto de análisis Ha = N/4, salto de síntesis Hs = Ha·r) con "phase locking" por picos
- *     (Laroche & Dolson, 1999): cada pico del espectro arrastra a su región (los bins hasta el
- *     mínimo con el pico vecino) con la misma rotación de fase, así se conserva la forma de
- *     cada parcial y no hay batidos ni pérdida de volumen.
- *  2. Re-muestrear ese audio estirado leyéndolo a velocidad r (sinc con ventana, filtrado para
- *     no generar aliasing al subir): vuelve a durar lo mismo y todo suena r veces más agudo.
+ * Per channel, in two steps:
+ *  1. Stretch the audio in time ×r with a phase vocoder (Hann windows of N samples,
+ *     analysis hop Ha = N/4, synthesis hop Hs = Ha·r) with peak "phase locking"
+ *     (Laroche & Dolson, 1999): each spectral peak carries its region (the bins up to the
+ *     minimum shared with the neighboring peak) with the same phase rotation, which preserves
+ *     the shape of each partial with no beating or loss of volume.
+ *  2. Resample the stretched audio by reading it at speed r (windowed sinc, filtered so that
+ *     raising the pitch doesn't alias): it lasts the original length again and everything
+ *     sounds r times higher.
  *
- * r = Hs/Ha con Hs entero: error de afinación < 1 cent.
- * Latencia ≈ N − Ha muestras (≈64 ms a 48 kHz); por eso el motor saca este nodo del grafo
- * cuando el tono es 0.
+ * r = Hs/Ha with integer Hs: tuning error < 1 cent.
+ * Latency ≈ N − Ha samples (≈64 ms at 48 kHz); that's why the engine takes this node out of the
+ * graph when the pitch is 0.
  *
- * Este archivo se carga como módulo de AudioWorklet (registra 'yteq-pitch') y también desde
- * los tests en Node (expone PitchShifter).
+ * This file is loaded as an AudioWorklet module (registers 'yteq-pitch') and also by the
+ * Node tests (exposes PitchShifter).
  */
 (function (root) {
   'use strict';
 
   const TWO_PI = 2 * Math.PI;
-  const MIN_RATIO = 0.5; // −12 semitonos
-  const MAX_RATIO = 2; // +12 semitonos
-  const TAPS = 8; // sinc: muestras a cada lado
-  const PHASES = 512; // resolución de la tabla del sinc
+  const MIN_RATIO = 0.5; // −12 semitones
+  const MAX_RATIO = 2; // +12 semitones
+  const TAPS = 8; // sinc: samples on each side
+  const PHASES = 512; // sinc table resolution
 
-  /** Tamaño de ventana ≈85 ms redondeado a potencia de 2 (4096 a 44.1/48 kHz). */
+  /** Window size ≈85 ms rounded to a power of 2 (4096 at 44.1/48 kHz). */
   function fftSizeFor(sampleRate) {
     return Math.pow(2, Math.round(Math.log2(sampleRate * 0.085)));
   }
@@ -49,7 +50,7 @@
       }
     }
 
-    /** In-place, sin normalizar. inverse = true usa e^{+i}. */
+    /** In place, unnormalized. inverse = true uses e^{+i}. */
     run(re, im, inverse) {
       const { n, rev, cos, sin } = this;
       for (let i = 0; i < n; i++) {
@@ -106,12 +107,12 @@
       this.prevIm = new Float64Array(bins);
       this.power = new Float64Array(bins);
       this.peaks = new Int32Array(bins);
-      this.rot = new Float64Array(bins); // rotación de fase acumulada por bin (síntesis − análisis)
+      this.rot = new Float64Array(bins); // accumulated phase rotation per bin (synthesis − analysis)
       this.rotNext = new Float64Array(bins);
       this.acc = new Float64Array(n); // overlap-add
-      this.wacc = new Float64Array(n); // suma de ventanas² para normalizar
+      this.wacc = new Float64Array(n); // sum of window² for normalization
 
-      // re-muestreo del audio estirado
+      // resampling of the stretched audio
       this.sbuf = new Float64Array(n + 2 * TAPS + 2);
       this.kernel = new Float64Array((PHASES + 1) * 2 * TAPS);
       this.kernelHs = 0;
@@ -126,11 +127,11 @@
 
     _resetStretch() {
       this.sbuf.fill(0);
-      this.sLen = 2 * TAPS; // ceros iniciales para que el sinc tenga muestras a ambos lados
-      this.pos = TAPS * this.ha; // posición de lectura, en unidades de 1/Ha (exacto)
+      this.sLen = 2 * TAPS; // leading zeros so the sinc has samples on both sides
+      this.pos = TAPS * this.ha; // read position, in units of 1/Ha (exact)
     }
 
-    /** Procesa input → output (mismo largo). ratio > 1 sube el tono. */
+    /** Processes input → output (same length). ratio > 1 raises the pitch. */
     process(input, output, ratio) {
       const { latency, n } = this;
       for (let i = 0; i < input.length; i++) {
@@ -151,7 +152,7 @@
       this.inFifo.copyWithin(0, this.ha);
     }
 
-    /** Analiza la ventana actual y suma una ventana sintetizada; deja hs muestras listas en sbuf. */
+    /** Analyzes the current window and adds a synthesized window; leaves hs samples ready in sbuf. */
     _stretch(hs) {
       const { n, half, ha, re, im, win, power, peaks, prevRe, prevIm, acc, wacc } = this;
 
@@ -161,7 +162,7 @@
       }
       this.fft.run(re, im, false);
 
-      // Picos: máximos locales en ±2 bins.
+      // Peaks: local maxima within ±2 bins.
       let maxP = 0;
       for (let k = 0; k <= half; k++) {
         power[k] = re[k] * re[k] + im[k] * im[k];
@@ -176,14 +177,14 @@
         }
       }
 
-      const expct = (TWO_PI * ha) / n; // giro de fase esperado por bin entre ventanas
+      const expct = (TWO_PI * ha) / n; // expected phase advance per bin between windows
       const rot = this.rot;
       const rotNext = this.rotNext;
       rotNext.fill(0);
       let lo = 0;
       for (let i = 0; i < np; i++) {
         const kp = peaks[i];
-        // Región del pico: hasta el mínimo entre este pico y el siguiente.
+        // Peak region: up to the minimum between this peak and the next one.
         let hi = half;
         if (i + 1 < np) {
           hi = kp;
@@ -191,14 +192,14 @@
           if (hi === kp) hi = peaks[i + 1] - 1;
         }
 
-        // Frecuencia real del pico (en bins) por cuánto giró su fase desde la ventana anterior.
+        // True frequency of the peak (in bins), from how far its phase rotated since the previous window.
         const dr = re[kp] * prevRe[kp] + im[kp] * prevIm[kp];
         const di = im[kp] * prevRe[kp] - re[kp] * prevIm[kp];
         let d = Math.atan2(di, dr) - kp * expct;
         d -= TWO_PI * Math.round(d / TWO_PI);
         const freq = kp + (d * n) / (TWO_PI * ha);
 
-        // Rotación para que la fase avance según el salto de síntesis (hs) y no el de análisis.
+        // Rotation so the phase advances by the synthesis hop (hs) instead of the analysis hop.
         let theta = rot[kp] + (TWO_PI * freq * (hs - ha)) / n;
         theta -= TWO_PI * Math.round(theta / TWO_PI);
         const c = Math.cos(theta);
@@ -214,14 +215,14 @@
         lo = hi + 1;
       }
       for (let k = lo; k <= half; k++) {
-        // Sin picos (silencio): igual hay que recordar el espectro.
+        // No peaks (silence): the spectrum still has to be remembered.
         prevRe[k] = re[k];
         prevIm[k] = im[k];
       }
       this.rot = rotNext;
       this.rotNext = rot;
 
-      // IFFT de la mitad positiva: DC y Nyquist van una sola vez.
+      // IFFT of the positive half: DC and Nyquist are counted only once.
       re[0] *= 0.5;
       im[0] *= 0.5;
       re[half] *= 0.5;
@@ -234,7 +235,7 @@
         acc[i] += win[i] * re[i] * scale;
         wacc[i] += win[i] * win[i];
       }
-      // Las primeras hs muestras ya no reciben más ventanas: normalizar y pasarlas a sbuf.
+      // The first hs samples won't get any more windows: normalize them and move them to sbuf.
       const sbuf = this.sbuf;
       let j = this.sLen;
       for (let i = 0; i < hs; i++) sbuf[j++] = acc[i] / Math.max(wacc[i], 0.25);
@@ -245,7 +246,7 @@
       wacc.fill(0, n - hs);
     }
 
-    /** Lee Ha muestras de sbuf avanzando hs/Ha por muestra → outFifo. */
+    /** Reads Ha samples from sbuf, advancing hs/Ha per sample → outFifo. */
     _resample(hs) {
       const { ha, sbuf, outFifo } = this;
       if (hs !== this.kernelHs) this._makeKernel(hs);
@@ -268,7 +269,7 @@
       this.pos = pos - drop * ha;
     }
 
-    /** Tabla de sinc con ventana Blackman; al subir el tono corta en Nyquist/r (anti-aliasing). */
+    /** Sinc table with a Blackman window; when raising the pitch it cuts off at Nyquist/r (anti-aliasing). */
     _makeKernel(hs) {
       this.kernelHs = hs;
       const fc = 0.95 * Math.min(1, this.ha / hs);
@@ -277,7 +278,7 @@
         const frac = p / PHASES;
         let sum = 0;
         for (let t = 0; t < w; t++) {
-          const x = t - TAPS + 1 - frac; // distancia de la muestra a la posición de lectura
+          const x = t - TAPS + 1 - frac; // distance from the sample to the read position
           const sinc = x === 0 ? 1 : Math.sin(Math.PI * fc * x) / (Math.PI * fc * x);
           const win = 0.42 + 0.5 * Math.cos((Math.PI * x) / TAPS) + 0.08 * Math.cos((TWO_PI * x) / TAPS);
           const v = Math.abs(x) >= TAPS ? 0 : sinc * win;
@@ -297,7 +298,7 @@
 
       constructor() {
         super();
-        this.size = fftSizeFor(sampleRate); // global del AudioWorkletGlobalScope
+        this.size = fftSizeFor(sampleRate); // AudioWorkletGlobalScope global
         this.shifters = [];
         this.idle = true;
       }
@@ -306,7 +307,7 @@
         const input = inputs[0];
         const output = outputs[0];
         if (!input || !input.length) {
-          // Desconectado: vaciar para que al volver no salga audio viejo.
+          // Disconnected: flush so stale audio doesn't play when it reconnects.
           if (!this.idle) this.shifters.forEach((s) => s.reset());
           this.idle = true;
           return true;

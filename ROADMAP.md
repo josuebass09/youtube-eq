@@ -17,7 +17,6 @@ Want to propose something? Open a [Discussion](https://github.com/josuebass09/yo
 - **Automated Chrome Web Store publishing** from the release workflow (opt-in, using repository secrets).
 - **Firefox and Safari ports** — the audio code is standard Web Audio; the work is mostly packaging and API differences.
 - **Parametric mode** with draggable points on the curve (frequency, gain and Q per point).
-- **Translate code comments to English** to make the codebase friendlier to more contributors. `good first issue`
 
 ## Out of scope
 

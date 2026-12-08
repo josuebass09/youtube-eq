@@ -1,11 +1,11 @@
 'use strict';
-// Helpers compartidos por los scripts de tools/ (sin dependencias).
+// Helpers shared by the tools/ scripts (no dependencies).
 const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 
-/** Archivos y carpetas que forman la extensión (lo que va en el .zip de la Chrome Web Store). */
+/** Files and folders that make up the extension (what goes into the Chrome Web Store .zip). */
 const EXTENSION_ENTRIES = ['manifest.json', 'background.js', 'src', 'styles', 'icons', '_locales'];
 
 const CRC_TABLE = new Uint32Array(256).map((_, n) => {
@@ -20,7 +20,7 @@ function crc32(buf) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** Lista recursiva de archivos (rutas relativas a ROOT con "/"), ordenada para builds reproducibles. */
+/** Recursive file list (paths relative to ROOT, with "/"), sorted for reproducible builds. */
 function listFiles(entries = EXTENSION_ENTRIES) {
   const out = [];
   const walk = (rel) => {
