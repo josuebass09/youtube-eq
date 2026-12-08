@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Optional automated publishing to the Chrome Web Store from the release workflow (Chrome Web Store API v2). See docs/RELEASING.md.
 
+### Changed
+
+- Short name is now "EQ" instead of "YT EQ", so the extension doesn't use YouTube trademarks outside the "… for YouTube™" name.
+- The 128×128 icon now has 16 px of transparent padding per side (96×96 artwork), as the Chrome Web Store recommends. The toolbar icons are unchanged.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed

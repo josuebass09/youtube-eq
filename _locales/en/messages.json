@@ -4,8 +4,8 @@
     "description": "Extension name (Chrome Web Store, max 75 chars). Keep 'YouTube™' as is."
   },
   "extShortName": {
-    "message": "YT EQ",
-    "description": "Short name (max 12 chars)."
+    "message": "EQ",
+    "description": "Short name (max 12 chars). Don't use \"YT\" or other YouTube trademarks here."
   },
   "extDescription": {
     "message": "8/10/15/31-band equalizer for YouTube and YouTube Music with presets, visualizer, preamp, limiter and pitch shift.",

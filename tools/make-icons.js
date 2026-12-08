@@ -58,15 +58,23 @@ function sample(u, v) {
   return BG;
 }
 
+// Transparent margin per side. The Chrome Web Store asks for 96x96 artwork inside the 128x128 store icon;
+// the toolbar sizes use the whole canvas so they stay legible.
+const PADDING = { 128: 16 };
+
 function render(size) {
   const SS = 4; // supersampling for smooth edges
+  const pad = PADDING[size] || 0;
+  const art = size - 2 * pad;
   const out = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let r = 0, g = 0, b = 0, a = 0;
       for (let sy = 0; sy < SS; sy++) {
         for (let sx = 0; sx < SS; sx++) {
-          const c = sample((x + (sx + 0.5) / SS) / size, (y + (sy + 0.5) / SS) / size);
+          const u = (x - pad + (sx + 0.5) / SS) / art;
+          const v = (y - pad + (sy + 0.5) / SS) / art;
+          const c = u >= 0 && u <= 1 && v >= 0 && v <= 1 ? sample(u, v) : null;
           if (!c) continue;
           r += c[0];
           g += c[1];
