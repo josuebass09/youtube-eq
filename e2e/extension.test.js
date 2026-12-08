@@ -1,11 +1,11 @@
 'use strict';
 /*
- * E2E: carga la extensión en Chrome for Testing y prueba el panel de punta a punta.
- * Las peticiones a youtube.com se interceptan y se responde con una página mínima con un <video>
- * que reproduce un tono generado: no hace falta internet y no se rompe si YouTube cambia su HTML.
+ * E2E: loads the extension in Chrome for Testing and tests the panel end to end.
+ * Requests to youtube.com are intercepted and answered with a minimal page containing a <video>
+ * that plays a generated tone: no internet needed, and nothing breaks if YouTube changes its HTML.
  *
- * Uso: npm run test:e2e   (la primera vez descarga Chrome for Testing a ~/.cache/puppeteer)
- * EXTENSION_PATH=dist/unpacked npm run test:e2e   → prueba otra carpeta (por defecto, la raíz del repo).
+ * Usage: npm run test:e2e   (the first run downloads Chrome for Testing to ~/.cache/puppeteer)
+ * EXTENSION_PATH=dist/unpacked npm run test:e2e   → tests another folder (default: the repo root).
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,9 +17,9 @@ const EXT = path.resolve(process.env.EXTENSION_PATH || ROOT);
 const messages = (lang) => require(path.join(ROOT, '_locales', lang, 'messages.json'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T0 = Date.now();
-const step = (msg) => process.env.E2E_DEBUG && console.log(`  · ${((Date.now() - T0) / 1000).toFixed(1)}s ${msg}`); // E2E_DEBUG=1 para ver el avance
+const step = (msg) => process.env.E2E_DEBUG && console.log(`  · ${((Date.now() - T0) / 1000).toFixed(1)}s ${msg}`); // E2E_DEBUG=1 to see progress
 
-/** WAV mono 16 bit: graves (60 Hz) + agudos (3 kHz), para que el analizador tenga algo que mostrar. */
+/** Mono 16-bit WAV: bass (60 Hz) + treble (3 kHz), so the analyser has something to show. */
 function toneWav(seconds = 3, rate = 44100) {
   const n = seconds * rate;
   const buf = Buffer.alloc(44 + n * 2);
@@ -52,7 +52,7 @@ async function launch(lang) {
   step(`launch ${lang}`);
   const browser = await puppeteer.launch({
     headless: true,
-    pipe: true, // necesario para enableExtensions
+    pipe: true, // required for enableExtensions
     enableExtensions: [EXT],
     args: [
       `--lang=${lang}`,
@@ -75,7 +75,7 @@ async function launch(lang) {
     if (url.endsWith('/__e2e/tone.wav')) return req.respond({ status: 200, contentType: 'audio/wav', body: wav });
     if (url.startsWith('https://www.youtube.com/')) return req.respond({ status: 200, contentType: 'text/html', body: PAGE });
     if (url.startsWith('chrome-extension://') || url.startsWith('data:')) return req.continue();
-    return req.abort(); // nada de red real
+    return req.abort(); // no real network access
   });
   step('goto');
   await page.goto('https://www.youtube.com/watch?v=e2e', { waitUntil: 'domcontentloaded' });
@@ -87,8 +87,8 @@ async function launch(lang) {
   );
   const worker = await swTarget.worker();
   /**
-   * Simula el click en el ícono / los atajos (el service worker reenvía el mensaje a la pestaña).
-   * Reintenta mientras el content script todavía no cargó (corre en document_idle).
+   * Simulates the icon click / shortcuts (the service worker forwards the message to the tab).
+   * Retries while the content script hasn't loaded yet (it runs at document_idle).
    */
   const send = (type) =>
     waitFor(
@@ -107,7 +107,7 @@ async function launch(lang) {
   return { browser, page, worker, send, errors };
 }
 
-/** Lee el estado visible del panel (Shadow DOM). */
+/** Reads the panel's visible state (Shadow DOM). */
 function panelState(page) {
   return page.evaluate(() => {
     const host = document.querySelector('#yteq-host');
@@ -166,13 +166,13 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     assert.deepEqual(unresolved, [], 'textos sin traducir (clave en vez de texto)');
 
     step('reproducir');
-    // Reproducir: con el panel abierto el audio se engancha y el estado queda vacío (sin avisos).
-    await page.mouse.click(20, 20); // gesto del usuario (esquina del video, fuera del panel)
+    // Play: with the panel open the audio gets hooked up and the status stays empty (no warnings).
+    await page.mouse.click(20, 20); // user gesture (corner of the video, outside the panel)
     await page.evaluate(() => document.querySelector('video').play());
     await waitFor(async () => (await panelState(page)).status === '', 'audio enganchado (status vacío)');
 
     step('modo 31 + preset');
-    // Modo de 31 bandas y preset Subwoofer: graves arriba.
+    // 31-band mode and Subwoofer preset: bass boosted.
     await page.evaluate(() => {
       const r = document.querySelector('#yteq-host').shadowRoot;
       const pick = (sel, v) => {
@@ -188,19 +188,19 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     assert.ok(s.gains[0] > 0, `20 Hz debería subir con Subwoofer (gains: ${s.gains.slice(0, 4)})`);
 
     step('A/B');
-    // A/B con el atajo.
+    // A/B with the shortcut.
     await send('toggle-bypass');
     await waitFor(async () => (await panelState(page)).toggle === 'OFF', 'bypass OFF');
     await send('toggle-bypass');
     await waitFor(async () => (await panelState(page)).toggle === 'ON', 'bypass ON');
 
     step('tono');
-    // Tono +1 semitono.
+    // Pitch +1 semitone.
     await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.pitch button.step').click());
     await waitFor(async () => (await panelState(page)).pitch === '+1', 'tono +1');
 
     step('cerrar');
-    // Cerrar.
+    // Close.
     await send('toggle-panel');
     await waitFor(async () => !(await panelState(page)).shown, 'panel oculto');
 
@@ -245,7 +245,7 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
     );
   try {
     step('formato viejo');
-    // Lo que guardaba la 1.0.0: todos los presets en un solo item ("userPresets").
+    // What 1.0.0 stored: all presets in a single item ("userPresets").
     const legacy = { name: 'Legacy', points: [[60, 6], [1000, -3]], preampDb: -6 };
     await worker.evaluate((p) => chrome.storage.sync.set({ mode: 31, presetName: 'u:Legacy', userPresets: [p] }), legacy);
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -265,8 +265,8 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
     assert.ok(s.presets.includes('Legacy'), 'el preset migrado aparece');
 
     step('guardar 40 presets');
-    // Curva con ganancias distintas de 0 en las 31 bandas, y nombres largos: con una sola lista
-    // (el formato viejo) esto pasaba el límite de 8 KB por item a los ~20 presets.
+    // Curve with non-zero gains in all 31 bands, and long names: as a single list
+    // (the old format) this went over the 8 KB per-item limit at about 20 presets.
     await page.evaluate(() => {
       const sel = document.querySelector('#yteq-host').shadowRoot.querySelector('select.preset');
       sel.value = 'b:Loudness';
@@ -274,7 +274,7 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
     });
     const names = Array.from({ length: 40 }, (_, i) => `Living room curve number ${String(i).padStart(2, '0')}`);
     for (const name of names) {
-      await clickButton(en.saveTitle.message); // pasa a modo "nombre"
+      await clickButton(en.saveTitle.message); // switches to "name" mode
       await page.evaluate((name) => {
         document.querySelector('#yteq-host').shadowRoot.querySelector('input.name').value = name;
       }, name);
@@ -295,12 +295,12 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
     await page.reload({ waitUntil: 'domcontentloaded' });
     s = await waitFor(async () => {
       const st = await panelState(page);
-      return st && st.shown && st; // el panel recuerda que estaba abierto
+      return st && st.shown && st; // the panel remembers it was open
     }, 'panel visible tras recargar');
     for (const n of ['Legacy', ...names]) assert.ok(s.presets.includes(n), `"${n}" no sobrevivió la recarga`);
 
     step('borrar');
-    await clickButton(en.deleteTitle.message, 2); // "Delete" + confirmar
+    await clickButton(en.deleteTitle.message, 2); // "Delete" + confirm
     const deleted = en.presetDeleted.message.replace('$NAME$', last);
     await waitFor(async () => (await panelState(page)).status === deleted, 'borrado');
     const after = await syncAll();

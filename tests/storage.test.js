@@ -1,5 +1,5 @@
 'use strict';
-// Tests de src/storage.js contra un chrome.storage.sync falso con las mismas cuotas que Chrome.
+// Tests for src/storage.js against a fake chrome.storage.sync with the same quotas as Chrome.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./helpers');
@@ -14,9 +14,9 @@ const FREQS_31 = [
 
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const itemBytes = (k, v) => Buffer.byteLength(k) + Buffer.byteLength(JSON.stringify(v));
-const plain = (v) => clone(v); // los objetos del vm son de otro realm
+const plain = (v) => clone(v); // the vm's objects come from another realm
 
-/** chrome.storage.sync en memoria. Como Chrome: cuotas por item, total y cantidad; onChanged. */
+/** In-memory chrome.storage.sync. Like Chrome: per-item, total and item-count quotas; onChanged. */
 function fakeChrome(initial = {}) {
   let data = new Map(Object.entries(clone(initial)));
   const listeners = [];
@@ -77,12 +77,12 @@ function fakeChrome(initial = {}) {
   };
 }
 
-/** Una instancia nueva de los módulos (como una pestaña) sobre el storage dado. */
+/** A fresh instance of the modules (like a tab) on top of the given storage. */
 function tab(fake, globals = {}) {
   return load(['bands.js', 'presets.js', 'storage.js'], { chrome: fake.chrome, setTimeout, clearTimeout, ...globals });
 }
 
-/** Preset de 31 bandas "peor caso": nombre de 40 caracteres y ganancias con decimales. */
+/** "Worst case" 31-band preset: 40-character name and gains with decimals. */
 function bigPreset(P, i) {
   const name = `Preset ${String(i).padStart(3, '0')} `.padEnd(40, 'x');
   const gains = FREQS_31.map((_, j) => -11.5 + ((i * 7 + j * 3) % 47) * 0.5);
@@ -100,9 +100,9 @@ test('storage: un item por preset, 100 presets de 31 bandas entran (con una sola
     all.push(p);
     await S.savePreset(p);
   }
-  // El formato viejo (todos en un item) no entraba ni con una cuarta parte.
+  // The old format (all in one item) didn't fit even a quarter of them.
   assert.ok(itemBytes('userPresets', all.slice(0, 25)) > QUOTA_BYTES_PER_ITEM);
-  // MAX_PRESETS deja margen de sobra en los 100 KB totales.
+  // MAX_PRESETS leaves plenty of headroom within the 100 KB total.
   assert.ok(fake.bytes() < QUOTA_BYTES * 0.6, `usa ${fake.bytes()} bytes`);
 
   const state = await tab(fake).storage.load();
@@ -160,7 +160,7 @@ test('storage: si la migración falla, los presets se leen igual y se reintenta 
 });
 
 test('storage: savePreset rechaza si storage.sync está lleno, e isQuotaError lo reconoce', async () => {
-  // Otros datos hasta dejar solo 200 bytes libres de los 100 KB.
+  // Other data until only 200 bytes of the 100 KB are left free.
   const relleno = {};
   for (let i = 0; i < 12; i++) relleno[`x${i}`] = 'x'.repeat(8000);
   const used = Object.entries(relleno).reduce((s, [k, v]) => s + itemBytes(k, v), 0);
@@ -239,7 +239,7 @@ test('storage: sanitizePreset y applyPresetChanges validan, ordenan, reemplazan 
   const b = { name: 'A', points: [[100, 2]], preampDb: 0 };
   let list = S.applyPresetChanges([], [a, b, null, { name: 'roto' }]);
   assert.deepEqual(plain(list.map((p) => p.name)), ['A', 'b']);
-  list = S.applyPresetChanges(list, { b: { points: [[100, 5]], preampDb: -3 } }); // el nombre sale de la clave
+  list = S.applyPresetChanges(list, { b: { points: [[100, 5]], preampDb: -3 } }); // the name comes from the key
   assert.equal(list.find((p) => p.name === 'b').points[0][1], 5);
   list = S.applyPresetChanges(list, { A: null, noExiste: null });
   assert.deepEqual(plain(list.map((p) => p.name)), ['b']);

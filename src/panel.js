@@ -1,6 +1,6 @@
 /*
- * Panel flotante en Shadow DOM.
- * YouTube aplica Trusted Types: NUNCA usar innerHTML. Todo se construye con h().
+ * Floating panel in a Shadow DOM.
+ * YouTube enforces Trusted Types: NEVER use innerHTML. Everything is built with h().
  */
 (function (root) {
   'use strict';
@@ -22,8 +22,8 @@
     return el;
   }
 
-  // Que YouTube no reciba teclas/clicks del panel (p. ej. flechas = adelantar video,
-  // click dentro del reproductor en pantalla completa = pausar).
+  // Keep YouTube from receiving keys/clicks from the panel (e.g. arrows = seek the video,
+  // click inside the player in fullscreen = pause).
   const STOP_EVENTS = [
     'keydown', 'keyup', 'keypress', 'click', 'dblclick', 'mousedown', 'mouseup',
     'pointerdown', 'pointerup', 'wheel', 'contextmenu',
@@ -94,7 +94,7 @@
       this.statusEl.title = text || '';
     }
 
-    /** mode = { count, freqs, types } (ver bands.getMode); device = { boostDb }; pitch en semitonos */
+    /** mode = { count, freqs, types } (see bands.getMode); device = { boostDb }; pitch in semitones */
     render(state, mode, device, pitch) {
       this.state = state;
       if (this.count !== mode.count) {
@@ -114,7 +114,7 @@
       this._renderPresets(state);
     }
 
-    /** Mantiene el panel dentro de la ventana; sin posición guardada va abajo a la derecha. */
+    /** Keeps the panel inside the window; with no saved position it goes to the bottom right. */
     clamp() {
       if (!this.host || !this.open || !this.cssReady) return;
       const w = this.host.offsetWidth;
@@ -130,7 +130,7 @@
       this.host.style.top = this.pos.y + 'px';
     }
 
-    // ---------- construcción ----------
+    // ---------- UI construction ----------
 
     _build() {
       this.enabledBtn = h('button', {
@@ -320,7 +320,7 @@
       this.delBtn.disabled = !state.presetName.startsWith('u:');
     }
 
-    // ---------- guardar / borrar presets ----------
+    // ---------- save / delete presets ----------
 
     _startSave() {
       this.saving = true;
@@ -365,7 +365,7 @@
       }, 3000);
     }
 
-    // ---------- arrastrar ----------
+    // ---------- dragging ----------
 
     _initDrag(handle) {
       handle.addEventListener('pointerdown', (e) => {
@@ -391,7 +391,7 @@
     }
   }
 
-  // Aviso breve en pantalla (para el atajo A/B con el panel cerrado).
+  // Brief on-screen notice (for the A/B shortcut while the panel is closed).
   let toastEl = null;
   let toastTimer = null;
   function toast(text) {

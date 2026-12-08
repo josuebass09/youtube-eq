@@ -1,5 +1,5 @@
 'use strict';
-// Requisitos de la Chrome Web Store y reglas del proyecto que se pueden verificar sin navegador.
+// Chrome Web Store requirements and project rules that can be checked without a browser.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const manifest = readJson('manifest.json');
 const pkg = readJson('package.json');
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
-/** Resuelve "__MSG_clave__" con el messages.json de un idioma. */
+/** Resolves "__MSG_key__" with a language's messages.json. */
 function resolve(value, lang) {
   const get = makeGetMessage(readJson(`_locales/${lang}/messages.json`));
   return value.replace(/__MSG_(\w+)__/g, (_, k) => get(k));
@@ -66,8 +66,8 @@ test('manifest: textos traducidos y dentro de los límites de la Web Store', () 
     assert.ok(name && name.length <= 75, `[${lang}] name vacío o > 75: "${name}"`);
     assert.ok(short && short.length <= 12, `[${lang}] short_name vacío o > 12: "${short}"`);
     assert.ok(desc && desc.length <= 132, `[${lang}] description vacía o > 132 (${desc.length})`);
-    // Política de marcas: el nombre no puede empezar con la marca de otro ("YouTube EQ" se rechaza;
-    // "... for YouTube™" está permitido).
+    // Trademark policy: the name can't start with someone else's brand ("YouTube EQ" is rejected;
+    // "... for YouTube™" is allowed).
     assert.ok(!/^youtube/i.test(name), `[${lang}] el nombre no debe empezar con "YouTube"`);
     for (const cmd of Object.values(manifest.commands)) assert.ok(resolve(cmd.description, lang));
     assert.ok(resolve(manifest.action.default_title, lang));

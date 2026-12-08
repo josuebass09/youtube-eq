@@ -1,25 +1,24 @@
 /*
- * Grafo Web Audio:
+ * Web Audio graph:
  *
- *   source → input → [pitch] → eqIn ─┬─ preamp → [N bandas] → wet ─┐
+ *   source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ──┐
  *                                    └──────────── dry ─────────────┴→ mix → boost → limiter → master → analyser → destination
  *
- * - Bypass A/B = crossfade wet/dry. La ganancia (boost) y el limitador quedan después de la
- *   mezcla: suben el volumen en ambos caminos, así el A/B compara solo el EQ.
- * - El cambio de tono (AudioWorklet, ver pitch-worklet.js) va antes de la división: aplica con
- *   el EQ en ON u OFF. Con tono 0 el nodo sale del grafo (no suma latencia ni CPU). El módulo
- *   se carga recién la primera vez que se cambia el tono.
- * - Cambios de estructura (modo de bandas, limitador on/off, tono on/off) se hacen con fade
- *   corto para que no haga click: `wet` para las bandas, `master` para la salida, `eqIn` para
- *   el tono.
+ * - A/B bypass = wet/dry crossfade. Output gain (boost) and the limiter come after the
+ *   mix: they raise the volume on both paths, so A/B compares only the EQ.
+ * - Pitch shifting (AudioWorklet, see pitch-worklet.js) comes before the split: it applies with
+ *   the EQ ON or OFF. At pitch 0 the node leaves the graph (no added latency or CPU). The module
+ *   is loaded only the first time the pitch is changed.
+ * - Structural changes (band mode, limiter on/off, pitch on/off) use a short fade so they
+ *   don't click: `wet` for the bands, `master` for the output, `eqIn` for the pitch.
  */
 (function (root) {
   'use strict';
   const YTEQ = (root.YTEQ = root.YTEQ || {});
 
   const dbToGain = (db) => Math.pow(10, db / 20);
-  const SMOOTH = 0.01; // constante de tiempo para cambios de ganancia (s)
-  const XFADE = 0.005; // ~15 ms hasta asentarse
+  const SMOOTH = 0.01; // time constant for gain changes (s)
+  const XFADE = 0.005; // ~15 ms to settle
   const REWIRE_MS = 25;
 
   async function addWorklet(ctx, url) {
@@ -27,7 +26,7 @@
     try {
       await ctx.audioWorklet.addModule(url);
     } catch (e) {
-      // Por si la página bloquea la URL de la extensión: reintentar desde un blob.
+      // In case the page blocks the extension URL: retry from a blob.
       const code = await (await fetch(url)).text();
       const blobUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
       try {
@@ -39,11 +38,11 @@
   }
 
   class AudioEngine {
-    /** opts.pitchModuleUrl: URL de src/pitch-worklet.js (chrome.runtime.getURL). */
+    /** opts.pitchModuleUrl: URL of src/pitch-worklet.js (chrome.runtime.getURL). */
     constructor(opts = {}) {
       this.pitchModuleUrl = opts.pitchModuleUrl || null;
       this.ctx = null;
-      this.sources = new WeakMap(); // createMediaElementSource solo se puede llamar 1 vez por elemento
+      this.sources = new WeakMap(); // createMediaElementSource can only be called once per element
       this.source = null;
       this.media = null;
       this.filters = [];
@@ -56,7 +55,7 @@
         boostDb: 0,
         limiter: true,
         enabled: true,
-        pitch: 0, // semitonos
+        pitch: 0, // semitones
       };
       this.onStateChange = null;
       this.onPitchError = null;
@@ -126,13 +125,13 @@
       return Promise.resolve();
     }
 
-    /** Conecta un <video>/<audio>. Si ya había otro, lo desconecta. */
+    /** Connects a <video>/<audio>. If another one was connected, disconnects it. */
     attach(media) {
       this.ensureContext();
       if (this.media === media) return;
       let src = this.sources.get(media);
       if (!src) {
-        src = this.ctx.createMediaElementSource(media); // puede lanzar si otro contexto ya lo tomó
+        src = this.ctx.createMediaElementSource(media); // may throw if another context already took it
         this.sources.set(media, src);
       }
       if (this.source) this.source.disconnect();
@@ -164,7 +163,7 @@
       if (this.ctx) this._smooth(this.preamp.gain, dbToGain(db));
     }
 
-    /** Ganancia de salida (dB ≥ 0) para cuando a la computadora le falta volumen. */
+    /** Output gain (dB ≥ 0) for when the computer's volume isn't loud enough. */
     setBoost(db) {
       this.cfg.boostDb = db;
       if (this.ctx) this._smooth(this.boost.gain, dbToGain(db));
@@ -185,8 +184,8 @@
     }
 
     /**
-     * Transponer en semitonos sin cambiar la velocidad (0 = original).
-     * Si el módulo no carga, avisa por onPitchError(e).
+     * Transposes by semitones without changing speed (0 = original).
+     * If the module fails to load, reports it through onPitchError(e).
      */
     setPitch(st) {
       this.cfg.pitch = st;
@@ -202,7 +201,7 @@
         );
         return;
       }
-      // Al volver a 0 no se toca el ratio: el nodo sale del grafo con fade.
+      // When going back to 0 the ratio isn't touched: the node leaves the graph with a fade.
       if (st) this.pitchNode.parameters.get('ratio').setValueAtTime(Math.pow(2, st / 12), this.ctx.currentTime);
       const on = !!st && !!this.pitchNode;
       if (on === this._pitchWired) return;
@@ -223,7 +222,7 @@
             channelInterpretation: 'speakers',
           });
         });
-        this._pitchLoad.catch(() => (this._pitchLoad = null)); // permitir reintentar
+        this._pitchLoad.catch(() => (this._pitchLoad = null)); // allow retrying
       }
       return this._pitchLoad;
     }
@@ -232,7 +231,7 @@
       if (this.ctx) param.setTargetAtTime(value, this.ctx.currentTime, SMOOTH);
     }
 
-    /** Baja `param` a 0, ejecuta fn (recablear) y lo vuelve a subir a target(). */
+    /** Ramps `param` down to 0, runs fn (rewiring) and ramps it back up to target(). */
     _withFade(key, param, target, fn) {
       param.setTargetAtTime(0, this.ctx.currentTime, 0.003);
       clearTimeout(this._timers[key]);
@@ -246,7 +245,7 @@
       const old = this.filters;
       this.filters = this.cfg.freqs.map((f, i) => {
         const b = this.ctx.createBiquadFilter();
-        b.type = this.cfg.types[i] || 'peaking'; // 'lowshelf' ignora Q
+        b.type = this.cfg.types[i] || 'peaking'; // 'lowshelf' ignores Q
         b.frequency.value = f;
         b.Q.value = this.cfg.q;
         b.gain.value = this.cfg.gains[i] || 0;

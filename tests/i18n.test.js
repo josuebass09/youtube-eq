@@ -1,5 +1,5 @@
 'use strict';
-// Traducciones completas y consistentes. Si agregas un idioma en _locales/, estos tests lo cubren solos.
+// Complete and consistent translations. If you add a language in _locales/, these tests cover it automatically.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,7 @@ const DEFAULT = readJson('manifest.json').default_locale;
 const base = readJson(`_locales/${DEFAULT}/messages.json`);
 const placeholdersOf = (entry) => Object.keys(entry.placeholders || {}).sort();
 
-/** Claves usadas en el código: t('clave'), t(cond ? 'a' : 'b', ...), msg: 'clave' y __MSG_clave__. */
+/** Keys used in the code: t('key'), t(cond ? 'a' : 'b', ...), msg: 'key' and __MSG_key__. */
 function usedKeys() {
   const keys = new Set();
   for (const f of fs.readdirSync(path.join(ROOT, 'src'))) {

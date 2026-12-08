@@ -1,5 +1,5 @@
 'use strict';
-// Tests de la lógica pura (sin Chrome). Ejecutar: npm test  (o node --test tests/)
+// Tests for the pure logic (no Chrome). Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -16,7 +16,7 @@ function load(...files) {
 }
 
 const { bands: B, presets: P, storage: S } = load('bands.js', 'presets.js', 'storage.js');
-const arr = (a) => Array.from(a); // los arrays del vm son de otro realm
+const arr = (a) => Array.from(a); // the vm's arrays come from another realm
 const close = (a, b, eps, msg = '') => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} ≉ ${b} (±${eps})`);
 
 test('modos: cantidad de bandas y orden ascendente', () => {
@@ -129,7 +129,7 @@ test('20 Hz: banda más baja en +12 llega a 20 Hz en todos los modos', () => {
     const m = B.getMode(n);
     const g = m.freqs.map((_, i) => (i === 0 ? 12 : 0));
     const at20 = B.curveDb([20], m.freqs, g, m.q, 48000, 0, m.types)[0];
-    // Con peaking (antes del low-shelf) 8/10/15 daban solo 4.5–6.2 dB en 20 Hz.
+    // With peaking (before the low-shelf), modes 8/10/15 only reached 4.5–6.2 dB at 20 Hz.
     assert.ok(at20 >= 8, `modo ${n}: ${at20.toFixed(1)} dB en 20 Hz`);
     if (n === 31) close(at20, 12, 1e-3, 'modo 31 exacto');
   }
@@ -218,5 +218,5 @@ test('tono: pitchRatio', () => {
   close(B.pitchRatio(12), 2, 1e-12);
   close(B.pitchRatio(-12), 0.5, 1e-12);
   close(B.pitchRatio(7), 1.4983, 1e-4);
-  // describePitch (textos traducidos) se prueba en i18n.test.js.
+  // describePitch (translated text) is tested in i18n.test.js.
 });

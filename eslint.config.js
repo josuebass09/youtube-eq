@@ -1,5 +1,5 @@
 'use strict';
-// ESLint (flat config). Uso: npm run lint
+// ESLint (flat config). Usage: npm run lint
 const js = require('@eslint/js');
 const globals = require('globals');
 
@@ -7,7 +7,7 @@ module.exports = [
   { ignores: ['dist/', 'node_modules/'] },
   js.configs.recommended,
   {
-    // Código de la extensión: scripts clásicos (sin módulos ni build) que comparten globalThis.YTEQ.
+    // Extension code: classic scripts (no modules, no build step) that share globalThis.YTEQ.
     files: ['background.js', 'src/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
@@ -31,7 +31,7 @@ module.exports = [
     },
   },
   {
-    // El AudioWorklet corre en su propio scope global.
+    // The AudioWorklet runs in its own global scope.
     files: ['src/pitch-worklet.js'],
     languageOptions: {
       globals: { ...globals.audioWorklet },
@@ -46,7 +46,7 @@ module.exports = [
     },
   },
   {
-    // Los tests E2E pasan funciones a page.evaluate()/worker.evaluate(), que corren en el navegador.
+    // The E2E tests pass functions to page.evaluate()/worker.evaluate(), which run in the browser.
     files: ['e2e/**/*.js'],
     languageOptions: {
       globals: { ...globals.browser, ...globals.webextensions },

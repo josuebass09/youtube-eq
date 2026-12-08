@@ -1,12 +1,12 @@
-/* Bandas, frecuencias y matemática del EQ. Sin DOM ni APIs de Chrome: se puede testear en Node. */
+/* Bands, frequencies and EQ math. No DOM or Chrome APIs: testable in Node. */
 (function (root) {
   'use strict';
   const YTEQ = (root.YTEQ = root.YTEQ || {});
 
-  // Frecuencias centrales por modo. `octaves` = separación entre bandas (define el Q).
-  // `lowShelf`: la banda más baja es low-shelf (sube/baja todo lo que está debajo, hasta 20 Hz
-  // completo). El modo 31 no lo usa: ya tiene banda en 20 Hz y un shelf ahí reforzaría
-  // infrasonidos (<20 Hz) que solo gastan excursión del subwoofer.
+  // Center frequencies per mode. `octaves` = spacing between bands (sets the Q).
+  // `lowShelf`: the lowest band is a low-shelf (boosts/cuts everything below it, all the way down
+  // to 20 Hz). Mode 31 doesn't use it: it already has a band at 20 Hz, and a shelf there would boost
+  // infrasound (<20 Hz) that only wastes subwoofer excursion.
   const MODES = {
     8: { octaves: 1.3, lowShelf: true, freqs: [32, 80, 200, 500, 1200, 3000, 7000, 16000] },
     10: { octaves: 1, lowShelf: true, freqs: [31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000] },
@@ -33,7 +33,7 @@
   const BOOST_MIN = 0;
   const BOOST_MAX = 12;
 
-  /** Q de un filtro peaking cuyo ancho de banda es `n` octavas. */
+  /** Q of a peaking filter whose bandwidth is `n` octaves. */
   function qForOctaves(n) {
     const p = Math.pow(2, n);
     return Math.sqrt(p) / (p - 1);
@@ -60,7 +60,7 @@
   const clampPreamp = (db) => snap(Number(db) || 0, GAIN_STEP, PREAMP_MIN, PREAMP_MAX);
   const clampBoost = (db) => snap(Number(db) || 0, GAIN_STEP, BOOST_MIN, BOOST_MAX);
 
-  // ---------- tono (transponer en semitonos) ----------
+  // ---------- pitch (transpose by semitones) ----------
 
   const PITCH_MIN = -12;
   const PITCH_MAX = 12;
@@ -68,8 +68,8 @@
   const pitchRatio = (st) => Math.pow(2, st / 12);
 
   /**
-   * Texto del tono, p. ej. "-3 semitonos (1 tono y medio abajo)".
-   * t = función de traducción (YTEQ.t): bands.js no depende de Chrome y se puede testear en Node.
+   * Pitch text, e.g. "-3 semitones (1 and a half tones down)".
+   * t = translation function (YTEQ.t): bands.js doesn't depend on Chrome and is testable in Node.
    */
   function describePitch(st, t) {
     if (!st) return t('pitchOriginal');
@@ -86,9 +86,9 @@
   }
 
   /**
-   * Re-muestrea una curva (freqsA, gainsA) en las frecuencias freqsB.
-   * Interpolación lineal en log2(f); fuera del rango se repite el extremo.
-   * freqsA debe estar ordenado de menor a mayor.
+   * Resamples a curve (freqsA, gainsA) at the frequencies freqsB.
+   * Linear interpolation in log2(f); outside the range the nearest end value is repeated.
+   * freqsA must be sorted in ascending order.
    */
   function remap(freqsA, gainsA, freqsB) {
     const n = Math.min(freqsA.length, gainsA.length);
@@ -107,12 +107,12 @@
     });
   }
 
-  /** Pasa ganancias de un modo a otro, redondeadas al paso del slider. */
+  /** Converts gains from one mode to another, rounded to the slider step. */
   function remapGains(fromCount, gains, toCount) {
     return remap(getMode(fromCount).freqs, gains, getMode(toCount).freqs).map(clampGain);
   }
 
-  /** Magnitud en dB de un biquad evaluado en la frecuencia f. */
+  /** Magnitude in dB of a biquad evaluated at frequency f. */
   function biquadDb(b0, b1, b2, a0, a1, a2, f, fs) {
     const w = (2 * Math.PI * f) / fs;
     const c1 = Math.cos(w);
@@ -127,8 +127,8 @@
   }
 
   /**
-   * Respuesta en dB de un BiquadFilterNode "peaking" (fórmulas RBJ, las mismas de la spec
-   * de Web Audio) en la frecuencia f.
+   * Response in dB of a "peaking" BiquadFilterNode (RBJ formulas, the same ones the Web Audio
+   * spec uses) at frequency f.
    */
   function peakingResponseDb(f, f0, gainDb, q, fs) {
     if (!gainDb || f0 <= 0 || f0 >= fs / 2) return 0;
@@ -140,15 +140,15 @@
   }
 
   /**
-   * Respuesta en dB de un BiquadFilterNode "lowshelf" (Web Audio usa pendiente S = 1 e ignora Q).
-   * Ganancia completa por debajo de f0, la mitad en f0, ~0 dB por encima.
+   * Response in dB of a "lowshelf" BiquadFilterNode (Web Audio uses slope S = 1 and ignores Q).
+   * Full gain below f0, half at f0, ~0 dB above.
    */
   function lowshelfResponseDb(f, f0, gainDb, fs) {
     if (!gainDb || f0 <= 0) return 0;
     const A = Math.pow(10, gainDb / 40);
     const w0 = (2 * Math.PI * Math.min(f0, fs / 2)) / fs;
     const cosw0 = Math.cos(w0);
-    const k = 2 * (Math.sin(w0) / 2) * Math.SQRT2 * Math.sqrt(A); // 2·alphaS·√A con S = 1
+    const k = 2 * (Math.sin(w0) / 2) * Math.SQRT2 * Math.sqrt(A); // 2·alphaS·√A with S = 1
     return biquadDb(
       A * (A + 1 - (A - 1) * cosw0 + k),
       2 * A * (A - 1 - (A + 1) * cosw0),
@@ -166,8 +166,8 @@
   }
 
   /**
-   * Curva total del EQ: suma en dB de todas las bandas + offset (p. ej. el preamp).
-   * `types` opcional (por banda: 'peaking' | 'lowshelf'); por defecto todas peaking.
+   * Total EQ curve: sum in dB of all bands + offset (e.g. the preamp).
+   * Optional `types` (per band: 'peaking' | 'lowshelf'); all peaking by default.
    */
   function curveDb(freqs, bandFreqs, gains, q, fs, offsetDb, types) {
     const out = new Float32Array(freqs.length);
@@ -182,7 +182,7 @@
     return out;
   }
 
-  /** n frecuencias repartidas en escala logarítmica entre fMin y fMax (incluidos). */
+  /** n frequencies spaced logarithmically between fMin and fMax (inclusive). */
   function logspace(fMin, fMax, n) {
     const out = new Float32Array(n);
     const a = Math.log(fMin);

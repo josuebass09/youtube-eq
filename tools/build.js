@@ -1,7 +1,7 @@
 'use strict';
-// Empaqueta la extensión en dist/youtube-eq-<versión>.zip, listo para la Chrome Web Store.
-// Sin dependencias: escribe el ZIP a mano (deflate de zlib). Fechas fijas → mismo código, mismo zip.
-// Uso: npm run build
+// Packages the extension into dist/youtube-eq-<version>.zip, ready for the Chrome Web Store.
+// No dependencies: writes the ZIP by hand (zlib deflate). Fixed dates → same code, same zip.
+// Usage: npm run build
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -23,8 +23,8 @@ function zip(files) {
 
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4); // versión necesaria
-    local.writeUInt16LE(0x0800, 6); // nombres en UTF-8
+    local.writeUInt16LE(20, 4); // version needed to extract
+    local.writeUInt16LE(0x0800, 6); // UTF-8 names
     local.writeUInt16LE(stored ? 0 : 8, 8);
     local.writeUInt16LE(DOS_TIME, 10);
     local.writeUInt16LE(DOS_DATE, 12);

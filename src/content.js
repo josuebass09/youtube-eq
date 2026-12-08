@@ -1,4 +1,4 @@
-/* Arranque: detecta el <video> de YouTube y conecta audio + panel + storage. */
+/* Startup: finds YouTube's <video> and wires up audio + panel + storage. */
 (function () {
   'use strict';
   const YTEQ = globalThis.YTEQ;
@@ -9,15 +9,15 @@
   const LOG = '[YouTube EQ]';
   const engine = new AudioEngine({ pitchModuleUrl: chrome.runtime.getURL('src/pitch-worklet.js') });
 
-  let state = null; // ajustes sincronizados (ver storage.js)
-  let device = { boostDb: 0 }; // ajustes de esta computadora
-  let pitch = 0; // semitonos. Solo esta pestaña y no se guarda: al recargar vuelve al tono original
+  let state = null; // synced settings (see storage.js)
+  let device = { boostDb: 0 }; // settings for this computer
+  let pitch = 0; // semitones. This tab only, not saved: reloading goes back to the original pitch
   let mode = null; // { count, freqs, q, types }
   let panelLocal = { open: false };
   let panel = null;
   let viz = null;
   let video = null;
-  let wantAudio = false; // enganchar el audio solo si el EQ o el tono están activos, o el panel abierto
+  let wantAudio = false; // hook up the audio only if the EQ or pitch is active, or the panel is open
   let waitingGesture = false;
 
   // ---------- audio ----------
@@ -57,8 +57,8 @@
       engine.ensureContext();
       if (engine.state === 'running') attachNow();
       else {
-        // Sin gesto del usuario Chrome deja el AudioContext suspendido. No enganchamos todavía:
-        // el video sigue sonando normal (sin EQ) hasta el primer click/tecla.
+        // Without a user gesture Chrome keeps the AudioContext suspended. We don't hook in yet:
+        // the video keeps playing normally (no EQ) until the first click/key press.
         engine.resume();
         waitForGesture();
       }
@@ -141,7 +141,7 @@
     panel.setStatus(S.isQuotaError(e) ? t('errSyncFull') : t('errSave', [e && e.message]), 'err');
   }
 
-  // ---------- estado ----------
+  // ---------- state ----------
 
   function applyAll(prevCount) {
     mode = B.getMode(state.mode);
@@ -166,7 +166,7 @@
       types: mode.types,
       gains: state.gains,
       q: mode.q,
-      offsetDb: state.preampDb + device.boostDb, // la curva muestra la ganancia total
+      offsetDb: state.preampDb + device.boostDb, // the curve shows the total gain
       enabled: state.enabled,
       playing: !!video && !video.paused && !video.ended,
     };
@@ -188,7 +188,7 @@
       const prev = mode;
       const next = B.getMode(n);
       const preset = P.find(state.presetName, state.userPresets);
-      // Con un preset activo se recalcula desde sus puntos (más fiel); si no, se adapta la curva.
+      // With an active preset, recompute from its points (more accurate); otherwise adapt the curve.
       state.gains = preset ? P.toGains(preset.points, next.freqs) : B.remapGains(prev.count, state.gains, n);
       state.mode = n;
       applyAll(prev.count);
@@ -226,7 +226,7 @@
           flash(t('presetSaved', [name]), 'ok');
         },
         (e) => {
-          // Chrome no lo guardó: la lista vuelve a mostrar lo que de verdad está guardado.
+          // Chrome didn't save it: the list goes back to showing what's actually stored.
           state.userPresets = S.applyPresetChanges(state.userPresets, { [name]: old });
           if (!old && state.presetName === id) state.presetName = prevName;
           renderUI();
@@ -265,7 +265,7 @@
     },
 
     autoPreamp() {
-      // Usa la curva real (las bandas vecinas se suman), no solo el slider más alto.
+      // Uses the real curve (neighboring bands add up), not just the highest slider.
       const f = B.logspace(20, 20000, 400);
       const curve = B.curveDb(f, mode.freqs, state.gains, mode.q, engine.sampleRate, 0, mode.types);
       const peak = Math.max(0, ...curve);
@@ -352,7 +352,7 @@
     updateWant();
   }
 
-  // ---------- arranque ----------
+  // ---------- startup ----------
 
   async function init() {
     state = await S.load();
@@ -384,10 +384,10 @@
       }
     });
 
-    // YouTube es SPA: al navegar puede cambiar el <video>.
+    // YouTube is a SPA: navigating can replace the <video>.
     document.addEventListener('yt-navigate-finish', () => {
       refreshAudio();
-      // El tono se mantiene entre videos: recordarlo para que no sorprenda.
+      // The pitch carries over between videos: remind the user so it isn't a surprise.
       if (pitch) toast(t('toastPitch', [B.describePitch(pitch, t)]));
     });
     let moPending = false;

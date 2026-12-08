@@ -1,6 +1,6 @@
 'use strict';
-// Imprime la sección de CHANGELOG.md de una versión (la usa el workflow de release).
-// Uso: node tools/release-notes.js 1.2.0
+// Prints the CHANGELOG.md section for a version (used by the release workflow).
+// Usage: node tools/release-notes.js 1.2.0
 const fs = require('node:fs');
 const path = require('node:path');
 const { ROOT } = require('./lib');
@@ -18,6 +18,6 @@ if (start < 0) {
 }
 let end = lines.findIndex((l, i) => i > start && /^## \[/.test(l));
 if (end < 0) end = lines.length;
-// Sin las definiciones de links del final ("[1.0.0]: https://...").
+// Without the link definitions at the end ("[1.0.0]: https://...").
 const body = lines.slice(start + 1, end).filter((l) => !/^\[[^\]]+\]:\s/.test(l));
 console.log(body.join('\n').trim());

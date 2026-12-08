@@ -1,8 +1,8 @@
 /*
- * Traducciones: envoltorio de chrome.i18n (textos en _locales/<idioma>/messages.json).
- * t('clave', ['sustitución', ...]) devuelve el texto en el idioma de Chrome, o la clave si no existe
- * (así un texto faltante se ve en pantalla en vez de quedar vacío). Fuera de Chrome (tests) también
- * devuelve la clave.
+ * Translations: wrapper around chrome.i18n (strings in _locales/<language>/messages.json).
+ * t('key', ['substitution', ...]) returns the text in Chrome's language, or the key if it doesn't exist
+ * (so a missing string shows up on screen instead of being blank). Outside Chrome (tests) it also
+ * returns the key.
  */
 (function (root) {
   'use strict';
