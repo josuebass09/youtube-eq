@@ -1,0 +1,35 @@
+name: ✨ Feature request
+description: Suggest an idea or improvement.
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome! Check the [roadmap](https://github.com/josuebass09/youtube-eq/blob/main/ROADMAP.md) and existing issues first.
+        Puedes escribir en **español** o **English**.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+      placeholder: I switch between headphones and speakers several times a day and have to change presets by hand…
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How could the extension help? Mockups welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Checklist
+      options:
+        - label: This doesn't need new permissions (or I explained why it does).
+        - label: I'd like to work on this myself.

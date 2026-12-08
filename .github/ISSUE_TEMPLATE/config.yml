@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions & help
+    url: https://github.com/josuebass09/youtube-eq/discussions/categories/q-a
+    about: Ask how to use the extension or how something works.
+  - name: 💡 Share presets and ideas
+    url: https://github.com/josuebass09/youtube-eq/discussions
+    about: Show your EQ curves, discuss ideas before opening a feature request.
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/josuebass09/youtube-eq/security/advisories/new
+    about: Please report security issues privately, not as public issues.

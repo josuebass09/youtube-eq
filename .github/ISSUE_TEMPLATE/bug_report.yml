@@ -1,0 +1,66 @@
+name: 🐞 Bug report
+description: Something doesn't work or sounds wrong.
+labels: ['bug', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! Please search [existing issues](https://github.com/josuebass09/youtube-eq/issues?q=is%3Aissue) first.
+        Puedes escribir en **español** o **English**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+      placeholder: 'With 31 bands and the "Subwoofer" preset, the audio clips when…'
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open https://www.youtube.com/watch?v=…
+        2. Open the panel (Alt+Shift+E)
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: See `chrome://extensions`.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: See `chrome://version`.
+      placeholder: Chrome 131.0.6778.204 / Edge 131 / Brave 1.73
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux, ChromeOS, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: Where?
+      multiple: true
+      options: [youtube.com, music.youtube.com, Fullscreen, Theater mode, Picture-in-picture]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      description: Open DevTools (F12) → Console, filter by `YouTube EQ`, and paste any messages.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else

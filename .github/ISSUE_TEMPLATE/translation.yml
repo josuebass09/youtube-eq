@@ -1,0 +1,33 @@
+name: 🌍 Translation
+description: Add a new language or fix a translation.
+labels: ['i18n', 'good first issue']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Translations live in `_locales/<code>/messages.json`. See [CONTRIBUTING.md → Translations](https://github.com/josuebass09/youtube-eq/blob/main/CONTRIBUTING.md#translations).
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: Portuguese (Brazil) — pt_BR
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options: [New language, Fix existing translation]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For fixes, which text is wrong and what should it say?
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contribution
+      options:
+        - label: I'll open the pull request myself.
