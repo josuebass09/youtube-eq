@@ -136,6 +136,11 @@
     setTimeout(updateStatus, 2000);
   }
 
+  function saveError(e) {
+    if (!panel) return;
+    panel.setStatus(S.isQuotaError(e) ? t('errSyncFull') : t('errSave', [e && e.message]), 'err');
+  }
+
   // ---------- estado ----------
 
   function applyAll(prevCount) {
@@ -203,24 +208,51 @@
     },
 
     savePreset(name) {
-      name = name.slice(0, 40);
-      const list = state.userPresets.filter((p) => p.name !== name);
-      list.push(P.fromGains(name, mode.freqs, state.gains, state.preampDb));
-      list.sort((a, b) => a.name.localeCompare(b.name));
-      state.userPresets = list;
-      state.presetName = 'u:' + name;
-      S.save({ userPresets: list, presetName: state.presetName });
+      name = name.slice(0, S.NAME_MAX);
+      const id = 'u:' + name;
+      const old = P.find(id, state.userPresets);
+      if (!old && state.userPresets.length >= S.MAX_PRESETS) {
+        flash(t('presetLimit', [S.MAX_PRESETS]), 'err');
+        return;
+      }
+      const preset = P.fromGains(name, mode.freqs, state.gains, state.preampDb);
+      const prevName = state.presetName;
+      state.userPresets = S.applyPresetChanges(state.userPresets, { [name]: preset });
+      state.presetName = id;
       renderUI();
-      flash(t('presetSaved', [name]), 'ok');
+      S.savePreset(preset).then(
+        () => {
+          if (state.presetName === id) S.save({ presetName: id });
+          flash(t('presetSaved', [name]), 'ok');
+        },
+        (e) => {
+          // Chrome no lo guardó: la lista vuelve a mostrar lo que de verdad está guardado.
+          state.userPresets = S.applyPresetChanges(state.userPresets, { [name]: old });
+          if (!old && state.presetName === id) state.presetName = prevName;
+          renderUI();
+          saveError(e);
+        },
+      );
     },
 
     deletePreset(id) {
       const name = id.slice(2);
-      state.userPresets = state.userPresets.filter((p) => p.name !== name);
-      if (state.presetName === id) state.presetName = '';
-      S.save({ userPresets: state.userPresets, presetName: state.presetName });
+      const old = P.find(id, state.userPresets);
+      if (!old) return;
+      state.userPresets = S.applyPresetChanges(state.userPresets, { [name]: null });
+      if (state.presetName === id) {
+        state.presetName = '';
+        S.save({ presetName: '' });
+      }
       renderUI();
-      flash(t('presetDeleted', [name]), 'ok');
+      S.deletePreset(name).then(
+        () => flash(t('presetDeleted', [name]), 'ok'),
+        (e) => {
+          state.userPresets = S.applyPresetChanges(state.userPresets, { [name]: old });
+          renderUI();
+          saveError(e);
+        },
+      );
     },
 
     preamp(db) {
@@ -329,10 +361,10 @@
     engine.setBoost(device.boostDb);
     applyAll(null);
 
-    S.onError = (e) => panel && panel.setStatus(t('errSave', [e && e.message]), 'err');
+    S.onError = saveError;
     S.onRemoteChange((partial) => {
       const prev = state.mode;
-      state = S.sanitize(Object.assign({}, state, partial));
+      state = S.applyRemote(state, partial);
       applyAll(prev);
       updateWant();
     });

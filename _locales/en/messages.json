@@ -249,6 +249,20 @@
       }
     }
   },
+  "errSyncFull": {
+    "message": "Chrome Sync storage is full. Delete some presets and try again.",
+    "description": "Error status when chrome.storage.sync has no space left."
+  },
+  "presetLimit": {
+    "message": "You can save up to $COUNT$ presets. Delete one to save a new one.",
+    "description": "Status when the user preset limit is reached.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
   "presetSaved": {
     "message": "Preset \"$NAME$\" saved",
     "description": "Confirmation status.",

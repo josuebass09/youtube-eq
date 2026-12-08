@@ -30,4 +30,4 @@ Another extension may be using them. Change them at `chrome://extensions/shortcu
 User presets sync through Chrome Sync; check that extension sync is enabled in Chrome's settings. Output gain and panel position are intentionally per computer.
 
 **Can't save more presets.**
-Chrome Sync limits how much an extension can store per item (8 KB); many 31-band presets can hit it. Delete presets you don't use. We're tracking a fix in the issues.
+You can keep up to 100 presets. If the panel says Chrome Sync's storage is full, delete presets you don't use. Versions up to 1.0.0 stopped at about 20 presets; update the extension.

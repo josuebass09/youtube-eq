@@ -1,0 +1,247 @@
+'use strict';
+// Tests de src/storage.js contra un chrome.storage.sync falso con las mismas cuotas que Chrome.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { load } = require('./helpers');
+
+const QUOTA_BYTES = 102400;
+const QUOTA_BYTES_PER_ITEM = 8192;
+const MAX_ITEMS = 512;
+const FREQS_31 = [
+  20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500,
+  3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000,
+];
+
+const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const itemBytes = (k, v) => Buffer.byteLength(k) + Buffer.byteLength(JSON.stringify(v));
+const plain = (v) => clone(v); // los objetos del vm son de otro realm
+
+/** chrome.storage.sync en memoria. Como Chrome: cuotas por item, total y cantidad; onChanged. */
+function fakeChrome(initial = {}) {
+  let data = new Map(Object.entries(clone(initial)));
+  const listeners = [];
+  const calls = { set: 0, remove: 0 };
+  const failNext = { set: null };
+  const emit = (changes) => {
+    for (const l of listeners) l(clone(changes), 'sync');
+  };
+  const sync = {
+    async get(keys) {
+      const out = {};
+      for (const k of keys == null ? [...data.keys()] : [].concat(keys)) if (data.has(k)) out[k] = clone(data.get(k));
+      return out;
+    },
+    async set(items) {
+      calls.set++;
+      if (failNext.set) {
+        const e = failNext.set;
+        failNext.set = null;
+        throw e;
+      }
+      items = clone(items);
+      const next = new Map(data);
+      for (const [k, v] of Object.entries(items)) {
+        if (itemBytes(k, v) > QUOTA_BYTES_PER_ITEM) throw new Error('QUOTA_BYTES_PER_ITEM quota exceeded');
+        next.set(k, v);
+      }
+      if (next.size > MAX_ITEMS) throw new Error('MAX_ITEMS quota exceeded');
+      if ([...next].reduce((s, [k, v]) => s + itemBytes(k, v), 0) > QUOTA_BYTES) {
+        throw new Error('QUOTA_BYTES quota exceeded');
+      }
+      const changes = {};
+      for (const [k, v] of Object.entries(items)) changes[k] = { oldValue: data.get(k), newValue: v };
+      data = next;
+      emit(changes);
+    },
+    async remove(keys) {
+      calls.remove++;
+      const changes = {};
+      for (const k of [].concat(keys)) {
+        if (!data.has(k)) continue;
+        changes[k] = { oldValue: data.get(k) };
+        data.delete(k);
+      }
+      if (Object.keys(changes).length) emit(changes);
+    },
+  };
+  const chrome = {
+    runtime: { id: 'test' },
+    storage: { sync, onChanged: { addListener: (l) => listeners.push(l) } },
+  };
+  return {
+    chrome,
+    calls,
+    failNext,
+    data: () => Object.fromEntries(data),
+    bytes: () => [...data].reduce((s, [k, v]) => s + itemBytes(k, v), 0),
+  };
+}
+
+/** Una instancia nueva de los módulos (como una pestaña) sobre el storage dado. */
+function tab(fake, globals = {}) {
+  return load(['bands.js', 'presets.js', 'storage.js'], { chrome: fake.chrome, setTimeout, clearTimeout, ...globals });
+}
+
+/** Preset de 31 bandas "peor caso": nombre de 40 caracteres y ganancias con decimales. */
+function bigPreset(P, i) {
+  const name = `Preset ${String(i).padStart(3, '0')} `.padEnd(40, 'x');
+  const gains = FREQS_31.map((_, j) => -11.5 + ((i * 7 + j * 3) % 47) * 0.5);
+  return P.fromGains(name, FREQS_31, gains, -12.5);
+}
+
+const tick = () => new Promise((r) => setImmediate(r));
+
+test('storage: un item por preset, 100 presets de 31 bandas entran (con una sola lista no pasaba de ~20)', async () => {
+  const fake = fakeChrome();
+  const { storage: S, presets: P } = tab(fake);
+  const all = [];
+  for (let i = 0; i < S.MAX_PRESETS; i++) {
+    const p = bigPreset(P, i);
+    all.push(p);
+    await S.savePreset(p);
+  }
+  // El formato viejo (todos en un item) no entraba ni con una cuarta parte.
+  assert.ok(itemBytes('userPresets', all.slice(0, 25)) > QUOTA_BYTES_PER_ITEM);
+  // MAX_PRESETS deja margen de sobra en los 100 KB totales.
+  assert.ok(fake.bytes() < QUOTA_BYTES * 0.6, `usa ${fake.bytes()} bytes`);
+
+  const state = await tab(fake).storage.load();
+  assert.equal(state.userPresets.length, S.MAX_PRESETS);
+  assert.deepEqual(
+    plain(state.userPresets.map((p) => p.name)),
+    all.map((p) => p.name).sort((a, b) => a.localeCompare(b)),
+  );
+  assert.deepEqual(plain(state.userPresets[0]), plain(S.sanitizePreset(all[0])));
+});
+
+test('storage: migra el formato viejo ("userPresets") a un item por preset, una sola vez', async () => {
+  const a = { name: 'Bajos', points: [[60, 6], [1000, 0]], preampDb: -6 };
+  const b = { name: 'Agudos', points: [[8000, 4]], preampDb: -3 };
+  const fake = fakeChrome({ mode: 31, presetName: 'u:Bajos', userPresets: [a, b] });
+  const state = await tab(fake).storage.load();
+
+  assert.deepEqual(plain(state.userPresets.map((p) => p.name)), ['Agudos', 'Bajos']);
+  assert.equal(state.presetName, 'u:Bajos');
+  assert.equal(state.mode, 31);
+  const data = fake.data();
+  assert.equal('userPresets' in data, false);
+  assert.deepEqual(data['preset:Bajos'], a);
+  assert.deepEqual(data['preset:Agudos'], b);
+
+  const writes = { ...fake.calls };
+  const again = await tab(fake).storage.load();
+  assert.deepEqual(fake.calls, writes, 'la segunda carga no escribe nada');
+  assert.deepEqual(plain(again.userPresets), plain(state.userPresets));
+});
+
+test('storage: en la migración, si el preset ya tiene su item (otra computadora), gana el item', async () => {
+  const viejo = { name: 'Voz', points: [[2000, 3]], preampDb: 0 };
+  const nuevo = { name: 'Voz', points: [[2000, 6]], preampDb: -4 };
+  const fake = fakeChrome({ userPresets: [viejo], 'preset:Voz': nuevo });
+  const state = await tab(fake).storage.load();
+  assert.deepEqual(plain(state.userPresets), [nuevo]);
+  assert.deepEqual(fake.data()['preset:Voz'], nuevo);
+  assert.equal('userPresets' in fake.data(), false);
+});
+
+test('storage: si la migración falla, los presets se leen igual y se reintenta en la próxima carga', async () => {
+  const p = { name: 'Mío', points: [[100, 5]], preampDb: -5 };
+  const fake = fakeChrome({ userPresets: [p] });
+  fake.failNext.set = new Error('MAX_WRITE_OPERATIONS_PER_MINUTE quota exceeded');
+  const warnings = [];
+  const state = await tab(fake, { console: { warn: (...a) => warnings.push(a.join(' ')) } }).storage.load();
+  assert.match(warnings.join('\n'), /no se pudieron migrar/);
+  assert.deepEqual(plain(state.userPresets), [p]);
+  assert.ok('userPresets' in fake.data());
+
+  await tab(fake).storage.load();
+  assert.equal('userPresets' in fake.data(), false);
+  assert.deepEqual(fake.data()['preset:Mío'], p);
+});
+
+test('storage: savePreset rechaza si storage.sync está lleno, e isQuotaError lo reconoce', async () => {
+  // Otros datos hasta dejar solo 200 bytes libres de los 100 KB.
+  const relleno = {};
+  for (let i = 0; i < 12; i++) relleno[`x${i}`] = 'x'.repeat(8000);
+  const used = Object.entries(relleno).reduce((s, [k, v]) => s + itemBytes(k, v), 0);
+  relleno.y = 'y'.repeat(QUOTA_BYTES - 200 - used - itemBytes('y', ''));
+  const fake = fakeChrome(relleno);
+  assert.equal(fake.bytes(), QUOTA_BYTES - 200);
+  const { storage: S, presets: P } = tab(fake);
+  const p = bigPreset(P, 1);
+  await assert.rejects(S.savePreset(p), (e) => S.isQuotaError(e));
+  assert.equal(`preset:${p.name}` in fake.data(), false);
+
+  assert.equal(S.isQuotaError(new Error('QUOTA_BYTES_PER_ITEM quota exceeded')), true);
+  assert.equal(S.isQuotaError(new Error('MAX_ITEMS quota exceeded')), true);
+  assert.equal(S.isQuotaError(new Error('MAX_WRITE_OPERATIONS_PER_MINUTE quota exceeded')), false);
+  assert.equal(S.isQuotaError(undefined), false);
+  await assert.rejects(S.savePreset({ name: '', points: [] }), /invalid preset/);
+});
+
+test('storage: deletePreset borra solo ese item', async () => {
+  const fake = fakeChrome({
+    'preset:A': { name: 'A', points: [[100, 1]], preampDb: 0 },
+    'preset:B': { name: 'B', points: [[100, 2]], preampDb: 0 },
+    mode: 10,
+  });
+  const { storage: S } = tab(fake);
+  await S.deletePreset('A');
+  assert.deepEqual(Object.keys(fake.data()).sort(), ['mode', 'preset:B']);
+});
+
+test('storage: los presets guardados en otra pestaña llegan por onRemoteChange (y no el eco propio)', async () => {
+  const fake = fakeChrome();
+  const A = tab(fake);
+  const B = tab(fake);
+  let stateB = await B.storage.load();
+  const seenA = [];
+  const seenB = [];
+  A.storage.onRemoteChange((p) => seenA.push(p));
+  B.storage.onRemoteChange((p) => {
+    seenB.push(p);
+    stateB = B.storage.applyRemote(stateB, p);
+  });
+
+  const p = A.presets.fromGains('Fiesta', [100, 1000], [6, -2], -6);
+  await A.storage.savePreset(p);
+  await tick();
+  assert.equal(seenA.length, 0, 'la pestaña que guarda ignora su propio eco');
+  assert.deepEqual(plain(stateB.userPresets.map((x) => x.name)), ['Fiesta']);
+  assert.deepEqual(plain(stateB.userPresets[0].points), [[100, 6], [1000, -2]]);
+
+  A.storage.save({ presetName: 'u:Fiesta', gains: new Array(10).fill(1) });
+  A.storage.flush();
+  await tick();
+  assert.equal(stateB.presetName, 'u:Fiesta');
+  assert.equal(stateB.gains[0], 1);
+  assert.equal(stateB.userPresets.length, 1, 'cambiar ajustes no toca los presets');
+
+  await A.storage.deletePreset('Fiesta');
+  await tick();
+  assert.equal(stateB.userPresets.length, 0);
+  assert.deepEqual(plain(seenB.at(-1)), { presetChanges: { Fiesta: null } });
+});
+
+test('storage: sanitizePreset y applyPresetChanges validan, ordenan, reemplazan y borran', () => {
+  const { storage: S } = tab(fakeChrome());
+  assert.equal(S.sanitizePreset(null), null);
+  assert.equal(S.sanitizePreset({ name: '', points: [[100, 1]] }), null);
+  assert.equal(S.sanitizePreset({ name: 'x'.repeat(41), points: [[100, 1]] }), null);
+  assert.equal(S.sanitizePreset({ name: 'sin puntos', points: [[NaN, 1], [100, 'a'], [-5, 2], 'x'] }), null);
+  assert.deepEqual(plain(S.sanitizePreset({ name: 'ok', points: [[100, 40], [200, 1.26], [NaN, 0]], preampDb: -99 })), {
+    name: 'ok',
+    points: [[100, 12], [200, 1.5]],
+    preampDb: -24,
+  });
+
+  const a = { name: 'b', points: [[100, 1]], preampDb: 0 };
+  const b = { name: 'A', points: [[100, 2]], preampDb: 0 };
+  let list = S.applyPresetChanges([], [a, b, null, { name: 'roto' }]);
+  assert.deepEqual(plain(list.map((p) => p.name)), ['A', 'b']);
+  list = S.applyPresetChanges(list, { b: { points: [[100, 5]], preampDb: -3 } }); // el nombre sale de la clave
+  assert.equal(list.find((p) => p.name === 'b').points[0][1], 5);
+  list = S.applyPresetChanges(list, { A: null, noExiste: null });
+  assert.deepEqual(plain(list.map((p) => p.name)), ['b']);
+  assert.equal(S.applyPresetChanges(list, [{ name: 'b', points: 'mal' }]).length, 1, 'un array nunca borra');
+});
