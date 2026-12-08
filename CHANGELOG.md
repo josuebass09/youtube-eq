@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-07
+
+First public release.
+
+### Added
+
+- Equalizer with 8, 10, 15 and 31 bands (ISO frequencies); switching modes remaps the curve. The lowest band is a low-shelf down to 20 Hz in 8/10/15-band modes; 31-band mode has an exact 20 Hz band.
+- Built-in presets (Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble) and user presets synced with Chrome Sync.
+- Spectrum analyzer with the real combined frequency-response curve.
+- Preamp with **Auto**, limiter, and output **Gain** (0 to +12 dB, stored per computer).
+- **Pitch shift** from −12 to +12 semitones without changing speed (phase vocoder with peak phase locking in an `AudioWorklet`), per tab.
+- A/B bypass with click-free crossfade; keyboard shortcuts <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> (panel) and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (bypass).
+- Support for youtube.com and music.youtube.com, fullscreen and in-page navigation.
+- English and Spanish user interface (`_locales/`), following the browser language.
+- 32 px icon.
+- Unit tests for filters, presets, storage, pitch DSP, translations and manifest rules; E2E tests in Chrome for Testing.
+- Reproducible `npm run build` that produces the Chrome Web Store zip; CI, CodeQL and automated GitHub Releases.
+- Open-source project files: license, contributing guide, code of conduct, security and privacy policies.
+
+### Changed
+
+- The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
+
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/josuebass09/youtube-eq/releases/tag/v1.0.0

@@ -1,63 +1,120 @@
-# YouTube EQ
+<div align="center">
 
-Extensión de Chrome (Manifest V3, sin build) que agrega un ecualizador a YouTube y YouTube Music.
+<img src="icons/128.png" width="96" height="96" alt="">
 
-- Modos de 8, 10, 15 y 31 bandas (ISO). Al cambiar de modo, la curva se adapta.
-- Bajos hasta 20 Hz:
-  - En 8/10/15 bandas, la banda más baja es low-shelf (etiqueta `↓`) y sube todo lo que está por debajo.
-  - En 31 bandas hay una banda exacta en 20 Hz. Es el modo más preciso para subwoofer.
-- Presets incluidos (Flat, Parlantes, Subwoofer, Bass Boost, Voz, Loudness, Agudos) y presets propios.
-- Visualizador de espectro con la curva de respuesta real del EQ.
-- Preamp con botón **Auto** y limitador para evitar distorsión.
-- **Ganancia** (slider "Gan", de 0 a +12 dB) para cuando a la computadora le falta volumen:
-  - Va antes del limitador, así los picos no saturan.
-  - Se guarda por computadora: no se sincroniza con Chrome Sync.
-  - "Flat" y "Auto" no la modifican.
-- Bypass A/B para comparar el sonido con y sin EQ.
-- **Tono** (botones ▲▼, de −12 a +12 semitonos): transpone la música de a medio tono sin cambiar la velocidad.
-  - Funciona con el EQ en ON u OFF (el A/B sigue comparando solo el EQ).
-  - Es por pestaña y no se guarda: al recargar vuelve al tono original. Se mantiene al pasar a otro video y aparece un aviso para recordarlo.
-  - Con el tono en 0 no se procesa nada. Distinto de 0 agrega ~85 ms de retraso al audio (se nota poco en música, algo en videos hablados).
+# Equalizer for YouTube™
 
-## Instalar
+**A real parametric equalizer, pitch shifter and limiter for YouTube and YouTube Music.**
+Up to 31 bands, honest frequency-response curve, no tracking, no network requests, no build step.
 
-1. Abre `chrome://extensions` y activa el **Modo de desarrollador**.
-2. Haz click en **Cargar descomprimida** y elige esta carpeta.
-3. Recarga las pestañas de YouTube que ya estaban abiertas.
+[![CI](https://github.com/josuebass09/youtube-eq/actions/workflows/ci.yml/badge.svg)](https://github.com/josuebass09/youtube-eq/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/josuebass09/youtube-eq/actions/workflows/codeql.yml/badge.svg)](https://github.com/josuebass09/youtube-eq/actions/workflows/codeql.yml)
+[![Latest release](https://img.shields.io/github/v/release/josuebass09/youtube-eq?sort=semver)](https://github.com/josuebass09/youtube-eq/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Manifest V3](https://img.shields.io/badge/manifest-v3-4285F4?logo=googlechrome&logoColor=white)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Si cambias el código: vuelve a `chrome://extensions`, haz click en ⟳ en la extensión y recarga la pestaña.
+[Install](#install) · [Features](#features) · [Usage](#usage) · [Contributing](#contributing) · [Roadmap](ROADMAP.md) · [Español](README.es.md)
 
-## Uso
+<img src="docs/images/panel-en.png" alt="The equalizer panel over a YouTube video: 15 bands with the Subwoofer preset, the orange frequency-response curve, preamp, gain, pitch and limiter controls" width="860">
 
-| Acción | Cómo |
+</div>
+
+## Features
+
+- **8, 10, 15 or 31 bands** (ISO center frequencies). Switching modes keeps the shape of your curve.
+- **Deep bass down to 20 Hz.** In 8/10/15-band modes the lowest band is a low-shelf (marked `↓`) that lifts everything below it; 31-band mode has an exact 20 Hz band for subwoofers.
+- **What you see is what you hear.** The orange curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer.
+- **Presets:** Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble — plus your own, synced across your computers with Chrome Sync.
+- **Preamp with Auto** (lowers it just enough so the curve never goes above 0 dB) and a **limiter** to prevent clipping.
+- **Gain** (0 to +12 dB) for laptops that are too quiet. It sits before the limiter and is stored per computer.
+- **Pitch shift** in semitones (−12 to +12) without changing speed — a phase vocoder with peak phase locking running in an `AudioWorklet`. Great for practising an instrument in another key.
+- **A/B bypass** to compare with and without EQ, with click-free crossfades.
+- Works on **youtube.com** and **music.youtube.com**, in fullscreen, and across YouTube's in-page navigation.
+- **English and Spanish** UI (more languages welcome — [it's a great first contribution](CONTRIBUTING.md#translations)).
+
+### Privacy
+
+The extension only asks for the `storage` permission and only runs on YouTube. It makes **no network requests**, has no analytics and never reads what you watch. Details in [PRIVACY.md](PRIVACY.md).
+
+## Install
+
+**Chrome Web Store:** coming soon.
+
+**From a release (recommended for now):**
+
+1. Download `youtube-eq-<version>.zip` from the [latest release](https://github.com/josuebass09/youtube-eq/releases/latest) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the unzipped folder.
+4. Reload any YouTube tabs that were already open.
+
+**From source:** clone the repo and load the repository folder the same way. Works in Chrome 124+ and Chromium-based browsers (Edge, Brave, Opera, Vivaldi).
+
+## Usage
+
+| Action | How |
 |---|---|
-| Abrir/cerrar panel | Click en el ícono, o `Alt+Shift+E` |
-| EQ ON/OFF (A/B) | Botón ON/OFF, o `Alt+Shift+B` |
-| Poner una banda en 0 dB | Doble click en el slider |
-| Subir/bajar el tono | ▲/▼ en la columna "Tono" (medio tono por click) |
-| Volver al tono original | Doble click en el número del tono |
-| Mover el panel | Arrastrar desde la barra superior |
+| Open / close the panel | Click the toolbar icon, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
+| EQ on/off (A/B compare) | ON/OFF button, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> |
+| Reset a band to 0 dB | Double-click its slider |
+| Shift the pitch | ▲ / ▼ under "Pitch" (one semitone per click) |
+| Back to the original pitch | Double-click the pitch number |
+| Move the panel | Drag the top bar |
 
-Los atajos se cambian en `chrome://extensions/shortcuts`.
+Shortcuts can be changed at `chrome://extensions/shortcuts`.
 
-**Sobre la curva:** las bandas vecinas se suman. Por ejemplo, todas en +6 dB dan un pico real de ~9–10 dB. La curva naranja muestra lo que de verdad suena, y **Auto** baja el preamp lo justo para que no sature.
+**About the curve:** neighbouring bands add up — all bands at +6 dB give a real peak of about +9–10 dB. The orange curve shows the real result, and **Auto** lowers the preamp just enough to avoid clipping.
 
-## Desarrollo
+**About pitch:** it's per tab and is not saved (reloading resets it). It stays on when you move to another video, with a short reminder. At 0 nothing is processed; any other value adds ~85 ms of audio latency (barely noticeable in music, a bit in talking-head videos).
+
+## How it works
+
+Plain JavaScript content scripts, no framework and no bundler. The audio from YouTube's `<video>` element is routed through a Web Audio graph:
 
 ```
-npm test        # tests de la lógica (node --test, sin dependencias)
-npm run check   # sintaxis JS + manifest válido
-npm run icons   # regenera icons/*.png
+video → [pitch shifter] ─┬─ preamp → N × BiquadFilter → wet ─┐
+                         └────────────── dry ──────────────────┴→ mix → gain → limiter → analyser → speakers
 ```
 
-| Archivo | Rol |
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map, the audio graph, state and storage, and the pitch-shifting DSP.
+
+## Development
+
+Requirements: Node.js 22+ and Chrome.
+
+```bash
+git clone https://github.com/josuebass09/youtube-eq.git
+cd youtube-eq
+npm install
+npm run verify     # check + lint + unit tests + build
+```
+
+| Command | What it does |
 |---|---|
-| `src/bands.js` | Modos, Q, remap de curva, respuesta de los filtros (lógica pura) |
-| `src/presets.js` | Presets como puntos de control |
-| `src/storage.js` | `chrome.storage` con debounce y sync entre pestañas |
-| `src/audio-engine.js` | Grafo Web Audio |
-| `src/pitch-worklet.js` | Cambio de tono: phase vocoder + re-muestreo en un AudioWorklet |
-| `src/visualizer.js` | Canvas de espectro y curva |
-| `src/panel.js` | UI en Shadow DOM (sin `innerHTML` por Trusted Types) |
-| `src/content.js` | Arranque, detección del video, navegación SPA, pantalla completa |
-| `background.js` | Atajos y click en el ícono |
+| `npm test` | Unit tests (`node --test`): filters, presets, storage, pitch DSP, i18n, manifest rules |
+| `npm run test:e2e` | Loads the extension in Chrome for Testing and drives the real panel (offline, against a fake YouTube page) |
+| `npm run lint` | ESLint |
+| `npm run check` | Syntax of every JS file and valid JSON |
+| `npm run build` | Creates `dist/youtube-eq-<version>.zip` for the Chrome Web Store |
+| `npm run icons` | Regenerates `icons/*.png` |
+
+After editing code, click ⟳ on the extension in `chrome://extensions` and reload the YouTube tab.
+
+## Contributing
+
+Contributions of all sizes are welcome: bug reports, presets that sound great, translations, docs, DSP improvements.
+
+- Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+- Look for [`good first issue`](https://github.com/josuebass09/youtube-eq/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/josuebass09/youtube-eq/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- Questions and preset sharing go to [Discussions](https://github.com/josuebass09/youtube-eq/discussions).
+- See where the project is heading in [ROADMAP.md](ROADMAP.md).
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © josuebass09 and contributors.
+
+---
+
+<sub>YouTube is a trademark of Google LLC. This project is not affiliated with, endorsed by or sponsored by Google or YouTube.</sub>
