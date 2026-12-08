@@ -80,6 +80,6 @@ test('código: sin innerHTML, eval ni scripts remotos (Trusted Types de YouTube 
     const code = readText(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(code, /\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write/, `${f}: HTML como texto`);
     assert.doesNotMatch(code, /\beval\s*\(|new Function\s*\(/, `${f}: eval`);
-    assert.doesNotMatch(code, /https?:\/\/(?!www\.w3\.org)/, `${f}: URL externa (no se permite código ni datos remotos)`);
+    assert.doesNotMatch(code, /https?:\/\//i, `${f}: URL externa (no se permite código ni datos remotos)`);
   }
 });
