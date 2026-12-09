@@ -54,7 +54,7 @@ function customCurve(freqs) {
 }
 
 const SHOTS = [
-  { file: '1-equalizer.png', caption: 'eq15', mode: '15', preset: 'b:Subwoofer' },
+  { file: '1-equalizer.png', readme: true, caption: 'eq15', mode: '15', preset: 'b:Subwoofer' },
   { file: '2-31-bands.png', caption: 'eq31', mode: '31', curve: true },
   { file: '3-pitch.png', caption: 'pitch', mode: '10', preset: 'b:Bass Boost', pitch: 2 },
   { file: '4-loudness.png', caption: 'loud', mode: '10', preset: 'b:Loudness', auto: true },
@@ -311,6 +311,20 @@ async function shoot(lang) {
       const file = path.join(dir, shot.file);
       await page.screenshot({ path: file, clip: { x: 0, y: 0, width: W, height: H } });
       console.log(path.relative(ROOT, file));
+      if (shot.readme) {
+        // The README's panel shot: the same frame, cropped to the panel with a small margin.
+        const r = await page.evaluate(() => {
+          const b = document.querySelector('#yteq-host').getBoundingClientRect();
+          return { x: b.x, y: b.y, width: b.width, height: b.height };
+        });
+        const m = 12;
+        const readme = path.join(ROOT, 'docs', 'images', `panel-${lang}.png`);
+        await page.screenshot({
+          path: readme,
+          clip: { x: r.x - m, y: r.y - m, width: r.width + 2 * m, height: r.height + 2 * m },
+        });
+        console.log(path.relative(ROOT, readme));
+      }
       if (shot.pitch) {
         for (let i = 0; i < shot.pitch; i++) await clickInPanel(page, '.pitch button.step', 1); // ▼
         await sleep(3500); // let the toast fade out

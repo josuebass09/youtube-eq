@@ -318,5 +318,11 @@
         "example": "1 tone"
       }
     }
+  },
+  "metersLabel": {
+    "message": "Medidores de nivel de salida (VU), izquierdo y derecho"
+  },
+  "metersTitle": {
+    "message": "Nivel de salida después del EQ (VU). PEAK se enciende cuando el limitador está recortando el nivel: si se queda encendido, baja Gan o las bandas."
   }
 }

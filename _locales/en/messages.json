@@ -388,5 +388,13 @@
         "example": "1 tone"
       }
     }
+  },
+  "metersLabel": {
+    "message": "Output level meters (VU), left and right",
+    "description": "Accessible name of the VU meter pair."
+  },
+  "metersTitle": {
+    "message": "Output level after the EQ (VU). PEAK lights up when the limiter is cutting the level: lower Gain or the bands if it stays on.",
+    "description": "Tooltip of the VU meters."
   }
 }

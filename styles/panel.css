@@ -1,3 +1,5 @@
+/* The hybrid console. Every value comes from MASTER.md: change it there first. */
+
 :host {
   all: initial;
 }
@@ -7,29 +9,181 @@
 }
 
 .panel {
-  --bg: #16161a;
-  --bg2: #1f1f25;
-  --line: #2c2c34;
-  --fg: #e8e8ee;
-  --muted: #9a9aa6;
-  --accent: #3ea6ff;
-  --pos: #f6ad55;
-  --neg: #63b3ed;
+  /* ---------- colour ---------- */
+  --c-face: #26272a;
+  --c-face-hi: #313236;
+  --c-face-lo: #202124;
+  --c-edge-hi: #45464b;
+  --c-edge-lo: #111112;
+  --c-groove: #18181a;
+  --c-bevel: #3a3b40;
+  --c-well: #050506;
+  --c-glass: #04070d;
+  --c-glass-hi: #02050a;
+  --c-glass-edge: #010204;
+  --c-legend: #d9d2c3;
+  --c-legend-mute: #a39d90;
+  --c-walnut: #5b3a22;
+  --c-walnut-hi: #6b4529;
+  --c-walnut-dk: #2e1b0e;
+  --c-cyan: #3de8ff;
+  --c-core: #c9f8ff;
+  --c-violet: #a35cff;
+  --c-blue: #3f6dff;
+  --c-green: #6fd16a;
+  --c-green-off: #2b3a2a;
+  --c-err: #ff7466;
+  --c-warn: #e9c46a;
+  --c-key-hi: #4a4b50;
+  --c-key-lo: #36373b;
+  --c-key-edge: #17171a;
+  --c-cap-hi: #b9b9bd;
+  --c-cap-mid: #8e8e93;
+  --c-cap-lo: #6c6c71;
+  --c-cap-line: #f4f1ea;
+  --c-cap-pre: #4d4e53;
+  --c-cap-gain: #b8382a;
+  --c-cap-foot: #9a9a9f;
+  --c-cap-pre-hi: #5d5e63;
+  --c-cap-pre-lo: #55565b;
+  --c-cap-gain-hi: #d4513e;
+  --c-cap-gain-lo: #c2412f;
+  --c-screw-hi: #e2e2e2;
+  --c-screw-mid: #8a8a8a;
+  --c-screw-lo: #3b3b3b;
+  --c-screw-slot: #2a2a2a;
+  --c-glass-top: #03060c;
+  --c-glass-hover: #1d3142;
+  --c-bezel: #0f0f10;
+  --c-vu-unlit: #2a241a;
+  --cyan-rgb: 61, 232, 255;
 
+  /* ---------- type ---------- */
+  --f-legend: yteq-din, Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+  --f-seg: yteq-seg, yteq-din, monospace;
+  --fs-xs: 9px;
+  --fs-s: 9.5px;
+  --fs-m: 10.5px;
+  --fs-l: 12px;
+  --fs-xl: 20px;
+  --ls-caps: 0.12em;
+
+  /* ---------- space, radii, shadows ---------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --r-key: 2px;
+  --r-display: 3px;
+  --r-console: 6px;
+  --sh-key: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 #0d0d0f;
+  --sh-key-down: inset 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 0 #0d0d0f;
+  --sh-well: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 0 var(--c-bevel);
+  --sh-cap: 0 3px 4px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --sh-console: 0 18px 40px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.5);
+  --glow-up: 0 0 4px 1px rgba(61, 232, 255, 0.85), 0 0 12px 3px rgba(163, 92, 255, 0.6);
+  --glow-dn: 0 0 4px 1px rgba(61, 232, 255, 0.85), 0 0 12px 3px rgba(63, 109, 255, 0.6);
+
+  /* ---------- motion ---------- */
+  --d-press: 70ms;
+  --d-release: 110ms;
+  --d-hover: 120ms;
+  --d-lamp-on: 90ms;
+  --d-lamp-off: 220ms;
+  --d-glide: 220ms;
+  --d-close: 120ms;
+  --e-lamp: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --e-motor: cubic-bezier(0.45, 0, 0.2, 1);
+
+  /* ---------- geometry ---------- */
+  --fh: 140px; /* fader height (travel + cap) */
+  --cap-h: 20px;
+  --cap-w: 18px;
+  --val-h: 16px;
+  --band-w: 24px;
+  --master-w: 308px; /* the two VU meters */
+  --display-h: 112px;
+
+  display: flex;
   color-scheme: dark;
-  /* At least 1060px (fewer bands spread out), wider if 31 bands + the side column need it (its labels'
-     length depends on the language), never wider than the window: then the bands scroll. */
+  /* At least 1060px (fewer bands spread out), wider if 31 bands + the master section need it (its
+     labels' length depends on the language), never wider than the window: then the bands scroll. */
   width: max-content;
   min-width: min(1060px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
-  background: var(--bg);
-  color: var(--fg);
-  font: 12px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  color: var(--c-legend);
+  font: var(--fs-s) / 1.25 var(--f-legend);
+  border-radius: var(--r-console);
+  box-shadow: var(--sh-console);
   overflow: hidden;
   user-select: none;
+  transition: opacity var(--d-close) ease-in;
+}
+
+.panel.closing {
+  opacity: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- the body: walnut cheeks, brushed faceplate, screws ---------- */
+
+.cheek {
+  flex: 0 0 var(--s-4);
+  background:
+    repeating-linear-gradient(178deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 5px, rgba(255, 220, 180, 0.05) 5px 6px, transparent 6px 9px),
+    linear-gradient(90deg, var(--c-walnut-dk), var(--c-walnut) 45%, var(--c-walnut-hi) 60%, var(--c-walnut-dk));
+}
+
+.face {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-2) var(--s-3) 6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--c-face-hi), var(--c-face) 30%, var(--c-face-lo));
+  border-top: 1px solid var(--c-edge-hi);
+  border-bottom: 1px solid var(--c-edge-lo);
+}
+
+.screw {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--c-screw-hi), var(--c-screw-mid) 55%, var(--c-screw-lo));
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+.screw::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 4px;
+  height: 1.2px;
+  background: var(--c-screw-slot);
+  transform: rotate(35deg);
+}
+
+.screw.tl {
+  left: 3px;
+  top: 3px;
+}
+.screw.tr {
+  right: 3px;
+  top: 3px;
+}
+.screw.bl {
+  left: 3px;
+  bottom: 3px;
+}
+.screw.br {
+  right: 3px;
+  bottom: 3px;
 }
 
 /* ---------- header ---------- */
@@ -37,16 +191,16 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: var(--bg2);
-  border-bottom: 1px solid var(--line);
+  gap: var(--s-2);
+  padding: 2px 6px var(--s-2);
+  border-bottom: 1px solid var(--c-groove);
+  box-shadow: 0 1px 0 var(--c-bevel);
   cursor: move;
 }
 
 .title {
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font: 700 13px var(--f-legend);
+  letter-spacing: 0.18em;
   margin-right: 2px;
 }
 
@@ -54,76 +208,143 @@
   flex: 1;
 }
 
-button,
-select,
-input[type='text'] {
-  font: inherit;
-  color: var(--fg);
-  background: #2a2a32;
-  border: 1px solid #3a3a44;
-  border-radius: 6px;
-  padding: 4px 8px;
+/* Keys: raised, legend engraved in capitals; they sink when pressed. */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  font: 700 var(--fs-m) / 1 var(--f-legend);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--c-legend);
+  background: linear-gradient(180deg, var(--c-key-hi), var(--c-key-lo));
+  border: 1px solid var(--c-key-edge);
+  border-radius: var(--r-key);
+  box-shadow: var(--sh-key);
   cursor: pointer;
+  transition:
+    filter var(--d-hover) ease-out,
+    transform var(--d-release) ease-out,
+    box-shadow var(--d-release) ease-out;
 }
 
-button:hover:not(:disabled),
-select:hover {
-  background: #34343e;
+.key:hover:not(:disabled) {
+  filter: brightness(1.15);
 }
 
-button:disabled {
-  opacity: 0.4;
+.key:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--sh-key-down);
+  transition-duration: var(--d-hover), var(--d-press), var(--d-press);
+}
+
+.key:disabled {
+  opacity: 0.45;
   cursor: default;
 }
 
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-input[type='text'] {
-  cursor: text;
-  width: 170px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-.toggle {
-  min-width: 50px;
-  font-weight: 700;
-  background: #3a2626;
-  border-color: #5a3a3a;
-  color: #ff8a8a;
-}
-
-.toggle.on {
-  background: #1d3a2a;
-  border-color: #2f6b47;
-  color: #6ee7a0;
-}
-
-.toggle:hover:not(:disabled) {
-  filter: brightness(1.2);
-  background: #3a2626;
-}
-
-.toggle.on:hover:not(:disabled) {
-  background: #1d3a2a;
+.key:focus-visible,
+.win:focus-visible,
+.chk:has(input:focus-visible) {
+  outline: 2px solid var(--c-legend);
+  outline-offset: 2px;
 }
 
 .close {
-  font-size: 16px;
-  line-height: 1;
-  padding: 2px 8px;
+  padding: 0 8px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+/* Lamps: light in 90 ms, cool down in 220 ms like a filament. */
+.lamp {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-green-off);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  transition:
+    background-color var(--d-lamp-off) var(--e-lamp),
+    box-shadow var(--d-lamp-off) var(--e-lamp);
+}
+
+.toggle.on .lamp,
+.chk:has(input:checked) .lamp {
+  background: var(--c-green);
+  box-shadow:
+    0 0 5px rgba(111, 209, 106, 0.85),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+  transition-duration: var(--d-lamp-on);
+}
+
+.toggle {
+  min-width: 58px;
+}
+
+/* Windows: recessed display glass. */
+.win {
+  height: 22px;
+  padding: 0 10px;
+  font: 700 var(--fs-l) var(--f-legend);
+  color: var(--c-cyan);
+  text-shadow: 0 0 4px rgba(var(--cyan-rgb), 0.5);
+  background: linear-gradient(180deg, var(--c-glass-hi), var(--c-glass));
+  border: 1px solid var(--c-glass-edge);
+  border-radius: var(--r-key);
+  box-shadow: var(--sh-well);
+  transition: border-color var(--d-hover) ease-out;
+}
+
+select.win {
+  appearance: none;
+  padding-right: 22px;
+  cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--c-cyan) 50%) right 11px center / 4px 4px no-repeat,
+    linear-gradient(135deg, var(--c-cyan) 50%, transparent 50%) right 7px center / 4px 4px no-repeat,
+    linear-gradient(180deg, var(--c-glass-hi), var(--c-glass));
+}
+
+.win:hover {
+  border-color: var(--c-glass-hover);
+}
+
+.win option,
+.win optgroup {
+  color: var(--c-legend);
+  background: var(--c-glass);
+  text-shadow: none;
+  font-family: var(--f-legend);
+}
+
+.seg {
+  font: 400 var(--fs-l) var(--f-seg);
+  text-transform: uppercase;
+}
+
+.preset {
+  min-width: 150px;
+}
+
+input.name {
+  width: 170px;
+  cursor: text;
+  caret-color: var(--c-cyan);
+  user-select: text;
+}
+
+input.name::placeholder {
+  color: rgba(var(--cyan-rgb), 0.35);
+  text-shadow: none;
 }
 
 .status {
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--c-legend-mute);
+  font-size: var(--fs-s);
   max-width: 280px;
   white-space: nowrap;
   overflow: hidden;
@@ -131,93 +352,303 @@ input[type='text'] {
 }
 
 .status.warn {
-  color: #fbd38d;
+  color: var(--c-warn);
 }
 .status.err {
-  color: #fc8181;
+  color: var(--c-err);
 }
 .status.ok {
-  color: #6ee7a0;
+  color: var(--c-green);
 }
 
-/* ---------- visualizer ---------- */
+/* ---------- meter bridge: spectrum over the bands, VU pair over the master section ---------- */
+
+.bridge {
+  display: flex;
+  gap: var(--s-3);
+  padding: var(--s-2) 6px;
+}
+
+.display {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--display-h);
+  background: linear-gradient(180deg, var(--c-glass-top), var(--c-glass));
+  border: 1px solid var(--c-glass-edge);
+  border-radius: var(--r-display);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 var(--c-bevel);
+  overflow: hidden;
+}
+
+/* Glass reflection over the display. */
+.display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), transparent 35%);
+  pointer-events: none;
+}
 
 .viz {
   display: block;
-  /* Fill the panel without adding the canvas's own pixel width (which can be 2× on HiDPI screens) to
-     the panel's max-content width; otherwise the panel would never shrink back after 31 bands. */
+  /* Fill the display without adding the canvas's own pixel width (which can be 2× on HiDPI screens)
+     to the panel's max-content width; otherwise the panel would never shrink back after 31 bands. */
   width: 0;
   min-width: 100%;
-  height: 140px;
-  background: #0e0e11;
-  border-bottom: 1px solid var(--line);
+  height: 100%;
+  /* The segments and the curve emit light (Allowed patterns: neon only on light sources). */
+  filter: drop-shadow(0 0 3px rgba(var(--cyan-rgb), 0.45));
 }
 
-/* ---------- bands ---------- */
+.meters {
+  flex: 0 0 var(--master-w);
+  display: flex;
+  gap: var(--s-2);
+}
+
+.vu {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: var(--display-h);
+  border: 2px solid var(--c-bezel);
+  border-radius: var(--r-display);
+  box-shadow: 0 1px 0 var(--c-bevel);
+  background: var(--c-vu-unlit); /* face before the lamp lights */
+}
+
+/* ---------- channel strips ---------- */
 
 .body {
   display: flex;
-  gap: 10px;
-  padding: 10px;
+  align-items: flex-start;
+  gap: 0 var(--s-3);
+  padding: 0 6px;
+}
+
+/* dB scale beside the band faders, level with the cap's travel. */
+.dbscale {
+  flex: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: calc(var(--val-h) + var(--s-1) + var(--cap-h) / 2 - 5px);
+  height: calc(var(--fh) - var(--cap-h) + 10px);
+  margin-right: calc(-1 * var(--s-3) + 2px);
+  font: var(--fs-xs) / 10px var(--f-legend);
+  color: var(--c-legend-mute);
+  text-align: right;
 }
 
 .bands {
   flex: 1;
+  min-width: 0;
   display: flex;
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding: 0 0 2px 4px;
+}
+
+.bands::-webkit-scrollbar {
+  height: 6px;
+}
+.bands::-webkit-scrollbar-thumb {
+  background: var(--c-bevel);
+  border-radius: var(--r-display);
 }
 
 .band {
-  flex: 1 0 26px;
-  min-width: 26px;
+  flex: 1 0 var(--band-w);
+  min-width: var(--band-w);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--s-1);
 }
 
+/* dB readouts: one continuous scribble strip of display glass. */
 .val {
-  height: 12px;
-  font-size: 10px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  align-self: stretch;
+  height: var(--val-h);
+  /* D-DIN, not DSEG14: at this size DSEG's decimal point vanishes and "+4.5" reads "+45". */
+  font: 700 var(--fs-s) / var(--val-h) var(--f-legend);
+  text-align: center;
+  white-space: nowrap;
+  color: rgba(var(--cyan-rgb), 0.3);
+  background: linear-gradient(180deg, var(--c-glass-hi), var(--c-glass));
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
-.val.pos {
-  color: var(--pos);
+.bands .band:first-child .val {
+  border-radius: var(--r-key) 0 0 var(--r-key);
 }
+.bands .band:last-child .val {
+  border-radius: 0 var(--r-key) var(--r-key) 0;
+}
+
+.val.pos,
 .val.neg {
-  color: var(--neg);
+  color: var(--c-cyan);
+  text-shadow: 0 0 4px rgba(var(--cyan-rgb), 0.5);
 }
 
 .freq {
-  font-size: 9.5px;
-  color: var(--muted);
+  height: 12px;
+  font-size: var(--fs-s);
+  color: var(--c-legend);
   white-space: nowrap;
 }
 
 .freq.shelf {
-  color: #a78bfa;
+  color: var(--c-cyan);
+}
+
+/* Fader: drawn slot, light strips and cap; the real range input sits on top, transparent. */
+.fader {
+  position: relative;
+  align-self: stretch;
+  height: var(--fh);
+}
+
+.slot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cap-h) / 2 - 4px);
+  bottom: calc(var(--cap-h) / 2 - 4px);
+  width: 6px;
+  margin-left: -3px;
+  background: var(--c-well);
+  border-radius: var(--r-display);
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 0 0 1px var(--c-bevel);
+}
+
+/* Engraved ticks every 3 dB along the slot. */
+.slot::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 4px;
+  height: calc(100% - 7px);
+  background: repeating-linear-gradient(to bottom, var(--c-legend-mute) 0 1px, transparent 1px 12.5%);
+  opacity: 0.35;
+  -webkit-mask: linear-gradient(90deg, #000 3px, transparent 3px calc(100% - 3px), #000 0);
+  mask: linear-gradient(90deg, #000 3px, transparent 3px calc(100% - 3px), #000 0);
+}
+
+.lt {
+  position: absolute;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: var(--r-key);
+  opacity: calc((0.55 + 0.45 * var(--k, 0)) * (0.82 + 0.18 * var(--pulse, 0)));
+  pointer-events: none;
+}
+
+/* Boost: from 0 dB up to the cap, violet. */
+.lt.up {
+  top: calc(var(--cap-h) / 2);
+  height: calc(var(--z) * (var(--fh) - var(--cap-h)));
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--su, 0));
+  background: linear-gradient(to top, var(--c-cyan), var(--c-violet));
+  box-shadow: var(--glow-up);
+}
+
+/* Cut: from 0 dB down to the cap, blue. */
+.lt.dn {
+  top: calc(var(--cap-h) / 2 + var(--z) * (var(--fh) - var(--cap-h)));
+  height: calc((1 - var(--z)) * (var(--fh) - var(--cap-h)));
+  transform-origin: 50% 0;
+  transform: scaleY(var(--sd, 0));
+  background: linear-gradient(to bottom, var(--c-cyan), var(--c-blue));
+  box-shadow: var(--glow-dn);
+}
+
+.cap {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 1;
+  width: var(--cap-w);
+  height: var(--cap-h);
+  margin-left: calc(var(--cap-w) / -2);
+  border-radius: var(--r-key);
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--c-cap-hi), var(--c-cap-mid) 48%, var(--c-cap-lo) 52%, var(--c-cap-foot));
+  box-shadow: var(--sh-cap);
+  transform: translateY(calc(var(--p, 0.5) * (var(--fh) - var(--cap-h))));
+  transition: filter var(--d-hover) ease-out;
+  pointer-events: none;
+}
+
+/* Index line: lights with the band's colour when the band moves away from 0 dB. */
+.cap::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 9px;
+  height: 2px;
+  background: var(--c-cap-line);
+}
+
+.fader.up .cap::after {
+  background: var(--c-violet);
+  box-shadow: 0 0 4px 1px rgba(163, 92, 255, 0.9);
+}
+
+.fader.dn .cap::after {
+  background: var(--c-blue);
+  box-shadow: 0 0 4px 1px rgba(63, 109, 255, 0.9);
+}
+
+.fader:hover .cap {
+  filter: brightness(1.12);
+}
+
+.fader:active .cap {
+  filter: brightness(1.22);
+}
+
+.fader:has(.vslider:focus-visible) .cap {
+  outline: 2px solid var(--c-legend);
+  outline-offset: 2px;
+}
+
+/* Motorised move after a preset, Flat or Auto (class set for --d-glide, never while dragging). */
+.panel.glide .cap,
+.panel.glide .lt {
+  transition:
+    transform var(--d-glide) var(--e-motor),
+    filter var(--d-hover) ease-out;
 }
 
 .vslider {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   writing-mode: vertical-lr;
   direction: rtl;
-  width: 18px;
-  height: 150px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
+  opacity: 0;
+  cursor: ns-resize;
 }
 
-/* ---------- sidebar ---------- */
+/* ---------- master section, under the meters ---------- */
 
 .side {
+  flex: 0 0 var(--master-w);
   display: flex;
-  gap: 10px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
+  gap: 6px;
 }
 
 .preamp,
@@ -225,82 +656,129 @@ input[type='text'] {
   flex: 0 0 40px;
 }
 
-.preamp .vslider {
-  accent-color: #a78bfa;
+.preamp .val,
+.boost .val {
+  border-radius: var(--r-key);
 }
 
-.boost .vslider {
-  accent-color: #6ee7a0;
+.preamp .cap {
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--c-cap-pre-hi), var(--c-cap-pre) 50%, var(--c-cap-pre-lo));
 }
 
-.boost .val.pos {
-  color: #6ee7a0;
+.boost .cap {
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--c-cap-gain-hi), var(--c-cap-gain) 50%, var(--c-cap-gain-lo));
 }
 
-/* pitch: ▲ value ▼ level with the sliders */
+.master {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--val-h) + var(--s-1)) 0 calc(12px + var(--s-1));
+  height: calc(var(--val-h) + var(--fh) + 12px + 2 * var(--s-1));
+}
+
 .pitch {
-  flex: 0 0 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
 }
 
 .pitch-ctrl {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.step {
-  width: 34px;
-  padding: 5px 0;
-  font-size: 10px;
-  line-height: 1;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'val up' 'val down';
+  gap: 3px 6px;
 }
 
 .pitch-val {
-  min-width: 34px;
+  grid-area: val;
+  width: 60px;
+  height: 47px;
+  font: 400 var(--fs-xl) / 47px var(--f-seg);
   text-align: center;
-  font-size: 16px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  color: var(--c-cyan);
+  text-shadow: 0 0 5px rgba(var(--cyan-rgb), 0.55);
+  background: linear-gradient(180deg, var(--c-glass-hi), var(--c-glass));
+  border: 1px solid var(--c-glass-edge);
+  border-radius: var(--r-key);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
   cursor: default;
 }
 
-.pitch-val.pos {
-  color: var(--pos);
+.step {
+  width: 30px;
+  height: 22px;
+  padding: 0;
+  font-size: 8px;
+  letter-spacing: 0;
 }
-.pitch-val.neg {
-  color: var(--neg);
+
+.step.up {
+  grid-area: up;
+}
+.step.down {
+  grid-area: down;
 }
 
 .side-ctrls {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* The limiter's checkbox stays a real checkbox; the key around it shows its lamp. */
+.chk input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .chk {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
+  position: relative;
 }
 
-.chk input {
-  margin: 0;
-  accent-color: var(--accent);
-}
+/* ---------- footer ---------- */
 
 .foot {
-  padding: 0 10px 8px;
-  color: var(--muted);
-  font-size: 10.5px;
+  margin-top: 6px;
+  padding: 5px 6px 0;
+  border-top: 1px solid var(--c-groove);
+  box-shadow: inset 0 1px 0 var(--c-bevel);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--c-legend-mute);
 }
 
-.bypassed .bands,
-.bypassed .preamp {
-  opacity: 0.45;
+/* ---------- EQ bypassed (A/B): the band lights go out ---------- */
+
+.bypassed .bands .lt,
+.bypassed .preamp .lt {
+  opacity: calc(0.18 * (0.55 + 0.45 * var(--k, 0)));
+}
+
+.bypassed .bands .fader .cap::after,
+.bypassed .preamp .fader .cap::after {
+  background: var(--c-cap-line);
+  box-shadow: none;
+}
+
+.bypassed .bands .val {
+  color: rgba(var(--cyan-rgb), 0.3);
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel * {
+    transition-duration: 0.01ms !important;
+  }
 }

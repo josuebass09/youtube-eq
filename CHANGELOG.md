@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Stereo VU meters with real needle ballistics. Their PEAK light shows when the limiter is cutting the level.
+
+### Changed
+
+- The panel has a new look, inspired by a hybrid studio console. The faceplate is dark brushed aluminium with walnut sides, the legends are engraved in DIN, and the digital parts glow in cold neon:
+  - The fader slots light up from 0 dB to the cap: violet when boosting, blue when cutting.
+  - The response curve glows over a segment spectrum with peak caps.
+  - Faders and curve glide to their new position when you pick a preset, Flat or Auto.
+  - The light pulses with the bass while the video plays.
+  - The panel follows the system's *reduce motion* setting.
+- The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 110 KB.
+
 ## [1.0.3] - 2026-12-08
 
 ### Fixed

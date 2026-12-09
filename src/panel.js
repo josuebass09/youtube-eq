@@ -29,6 +29,40 @@
     'pointerdown', 'pointerup', 'wheel', 'contextmenu',
   ];
 
+  // Bundled faces (MASTER.md: D-DIN for legends, DSEG14 for readouts), under private family names.
+  const FONTS = [
+    ['yteq-din', 'fonts/D-DIN.ttf', { weight: '400' }],
+    ['yteq-din', 'fonts/D-DIN-Bold.ttf', { weight: '700' }],
+    ['yteq-seg', 'fonts/DSEG14Classic-Regular.woff2', {}],
+  ];
+  let fontsReady = null;
+
+  /**
+   * Registers the faces on the page's FontFaceSet (Chrome ignores @font-face inside a shadow root).
+   * The bytes come from the extension itself: no network request, and the page's CSP doesn't apply.
+   */
+  function loadFonts() {
+    if (!fontsReady) {
+      fontsReady = Promise.all(
+        FONTS.map(async ([family, file, desc]) => {
+          try {
+            const res = await fetch(chrome.runtime.getURL(file));
+            const face = new FontFace(family, await res.arrayBuffer(), desc);
+            await face.load();
+            document.fonts.add(face);
+          } catch {
+            // The fallback stack (Bahnschrift, DIN Alternate, sans-serif) takes over.
+          }
+        }),
+      );
+    }
+    return fontsReady;
+  }
+
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GLIDE_MS = 260; // --d-glide (220 ms) plus a margin before the transition is switched off
+  const CLOSE_MS = 120; // --d-close
+
   class Panel {
     /**
      * handlers: gain(i, db), mode(n), preset(id), savePreset(name), deletePreset(id),
@@ -48,6 +82,9 @@
       this.cssReady = false;
       this._presetKey = null;
       this._confirmDel = null;
+      this._glideTimer = null;
+      this._hideTimer = null;
+      this.onFonts = null;
     }
 
     mount(parent) {
@@ -66,6 +103,7 @@
       this.root.addEventListener('pointerdown', () => this.on.interact());
       this.root.append(css, this._build());
       (parent || document.body).append(host);
+      loadFonts().then(() => this.onFonts && this.onFonts());
     }
 
     reparent(parent) {
@@ -77,14 +115,32 @@
 
     show() {
       this.open = true;
+      clearTimeout(this._hideTimer);
+      this.panelEl.classList.remove('closing');
       this.host.style.display = 'block';
       this.clamp();
     }
 
+    /** Fades out (--d-close), then leaves the page layout. */
     hide() {
+      const wasOpen = this.open;
       this.open = false;
       this._cancelSave();
-      if (this.host) this.host.style.display = 'none';
+      if (!this.host) return;
+      clearTimeout(this._hideTimer);
+      if (!wasOpen || reducedMotion()) {
+        this.host.style.display = 'none';
+        return;
+      }
+      this.panelEl.classList.add('closing');
+      this._hideTimer = setTimeout(() => {
+        if (!this.open) this.host.style.display = 'none';
+      }, CLOSE_MS);
+    }
+
+    /** Bass pulse 0..1 from the visualizer: the neon of the strips follows it. */
+    setPulse(p) {
+      if (this.panelEl) this.panelEl.style.setProperty('--pulse', String(p));
     }
 
     setStatus(text, kind) {
@@ -94,9 +150,17 @@
       this.statusEl.title = text || '';
     }
 
-    /** mode = { count, freqs, types } (see bands.getMode); device = { boostDb }; pitch in semitones */
-    render(state, mode, device, pitch) {
+    /**
+     * mode = { count, freqs, types } (see bands.getMode); device = { boostDb }; pitch in semitones.
+     * glide = the change came from a preset, Flat or Auto: the faders move like motorised ones.
+     */
+    render(state, mode, device, pitch, glide) {
       this.state = state;
+      if (glide && !reducedMotion()) {
+        this.panelEl.classList.add('glide');
+        clearTimeout(this._glideTimer);
+        this._glideTimer = setTimeout(() => this.panelEl.classList.remove('glide'), GLIDE_MS);
+      }
       if (this.count !== mode.count) {
         this._buildBands(mode.freqs, mode.types);
         this.count = mode.count;
@@ -107,7 +171,7 @@
       this._setSlider(this.boostEl, device ? device.boostDb : 0);
       this._renderPitch(pitch || 0);
       this.limiterChk.checked = state.limiter;
-      this.enabledBtn.textContent = state.enabled ? 'ON' : 'OFF';
+      this.enabledTxt.textContent = state.enabled ? 'ON' : 'OFF';
       this.enabledBtn.classList.toggle('on', state.enabled);
       this.panelEl.classList.toggle('bypassed', !state.enabled);
       this.modeSel.value = String(state.mode);
@@ -133,23 +197,28 @@
     // ---------- UI construction ----------
 
     _build() {
-      this.enabledBtn = h('button', {
-        class: 'toggle',
-        title: t('toggleTitle'),
-        onclick: () => this.on.enabled(!this.state.enabled),
-      });
+      this.enabledTxt = h('span', { text: 'ON' });
+      this.enabledBtn = h(
+        'button',
+        {
+          class: 'key toggle',
+          title: t('toggleTitle'),
+          onclick: () => this.on.enabled(!this.state.enabled),
+        },
+        [h('i', { class: 'lamp', 'aria-hidden': 'true' }), this.enabledTxt],
+      );
       this.modeSel = h(
         'select',
-        { title: t('modeTitle'), onchange: (e) => this.on.mode(Number(e.target.value)) },
+        { class: 'win seg', title: t('modeTitle'), onchange: (e) => this.on.mode(Number(e.target.value)) },
         B.MODE_LIST.map((n) => h('option', { value: n, text: t('modeOption', [n]) })),
       );
       this.presetSel = h('select', {
-        class: 'preset',
+        class: 'preset win',
         title: t('presetsTitle'),
         onchange: (e) => e.target.value && this.on.preset(e.target.value),
       });
       this.nameInput = h('input', {
-        class: 'name',
+        class: 'name win',
         type: 'text',
         placeholder: t('presetNamePlaceholder'),
         maxlength: 40,
@@ -160,11 +229,13 @@
         },
       });
       this.saveBtn = h('button', {
+        class: 'key',
         text: t('save'),
         title: t('saveTitle'),
         onclick: () => (this.saving ? this._commitSave() : this._startSave()),
       });
       this.delBtn = h('button', {
+        class: 'key',
         text: t('delete'),
         title: t('deleteTitle'),
         onclick: () => this._deleteClick(),
@@ -181,46 +252,50 @@
         this.delBtn,
         h('span', { class: 'spacer' }),
         this.statusEl,
-        h('button', { class: 'close', title: t('closeTitle'), text: '×', onclick: () => this.on.close() }),
+        h('button', { class: 'key close', title: t('closeTitle'), text: '×', onclick: () => this.on.close() }),
       ]);
       this._initDrag(header);
 
+      // Meter bridge: spectrum display over the bands, VU pair over the master section.
       this.canvas = h('canvas', { class: 'viz' });
-      this.bandsEl = h('div', { class: 'bands' });
+      this.meterCanvases = [h('canvas', { class: 'vu' }), h('canvas', { class: 'vu' })];
+      const bridge = h('div', { class: 'bridge' }, [
+        h('div', { class: 'display' }, [this.canvas]),
+        h('div', { class: 'meters', role: 'img', 'aria-label': t('metersLabel'), title: t('metersTitle') }, this.meterCanvases),
+      ]);
 
-      const preampInput = h('input', {
-        type: 'range',
-        class: 'vslider',
+      this.bandsEl = h('div', { class: 'bands' });
+      const scale = h(
+        'div',
+        { class: 'dbscale', 'aria-hidden': 'true' },
+        ['+12', '+6', '0', '-6', '-12'].map((v) => h('span', { text: v })),
+      );
+
+      this.preampEl = this._fader({
         min: B.PREAMP_MIN,
         max: B.PREAMP_MAX,
-        step: B.GAIN_STEP,
         title: t('preampTitle'),
         oninput: (e) => this.on.preamp(Number(e.target.value)),
         ondblclick: () => this.on.preamp(0),
       });
-      this.preampEl = { input: preampInput, val: h('span', { class: 'val' }) };
-      const boostInput = h('input', {
-        type: 'range',
-        class: 'vslider',
+      this.boostEl = this._fader({
         min: B.BOOST_MIN,
         max: B.BOOST_MAX,
-        step: B.GAIN_STEP,
         title: t('boostTitle'),
         oninput: (e) => this.on.boost(Number(e.target.value)),
         ondblclick: () => this.on.boost(0),
       });
-      this.boostEl = { input: boostInput, val: h('span', { class: 'val' }) };
       this.limiterChk = h('input', { type: 'checkbox', onchange: (e) => this.on.limiter(e.target.checked) });
 
       this.pitchUp = h('button', {
-        class: 'step',
+        class: 'key step up',
         text: '▲',
         title: t('pitchUpTitle'),
         'aria-label': t('pitchUpTitle'),
         onclick: () => this.on.pitch(this.pitch + 1),
       });
       this.pitchDown = h('button', {
-        class: 'step',
+        class: 'key step down',
         text: '▼',
         title: t('pitchDownTitle'),
         'aria-label': t('pitchDownTitle'),
@@ -231,60 +306,116 @@
       const side = h('div', { class: 'side' }, [
         h('div', { class: 'band preamp' }, [
           this.preampEl.val,
-          preampInput,
+          this.preampEl.fader,
           h('span', { class: 'freq', text: t('labelPreamp') }),
         ]),
-        h('div', { class: 'band boost' }, [this.boostEl.val, boostInput, h('span', { class: 'freq', text: t('labelBoost') })]),
-        h('div', { class: 'band pitch' }, [
-          h('div', { class: 'pitch-ctrl' }, [this.pitchUp, this.pitchVal, this.pitchDown]),
-          h('span', { class: 'freq', text: t('labelPitch') }),
+        h('div', { class: 'band boost' }, [
+          this.boostEl.val,
+          this.boostEl.fader,
+          h('span', { class: 'freq', text: t('labelBoost') }),
         ]),
-        h('div', { class: 'side-ctrls' }, [
-          h('button', {
-            text: t('auto'),
-            title: t('autoTitle'),
-            onclick: () => this.on.autoPreamp(),
-          }),
-          h('label', { class: 'chk', title: t('limiterTitle') }, [this.limiterChk, t('limiter')]),
-          h('button', { text: t('flat'), title: t('flatTitle'), onclick: () => this.on.reset() }),
+        h('div', { class: 'master' }, [
+          h('div', { class: 'band pitch' }, [
+            h('div', { class: 'pitch-ctrl' }, [this.pitchUp, this.pitchVal, this.pitchDown]),
+            h('span', { class: 'freq', text: t('labelPitch') }),
+          ]),
+          h('div', { class: 'side-ctrls' }, [
+            h('button', {
+              class: 'key',
+              text: t('auto'),
+              title: t('autoTitle'),
+              onclick: () => this.on.autoPreamp(),
+            }),
+            h('label', { class: 'chk key', title: t('limiterTitle') }, [
+              this.limiterChk,
+              h('i', { class: 'lamp', 'aria-hidden': 'true' }),
+              t('limiter'),
+            ]),
+            h('button', { class: 'key', text: t('flat'), title: t('flatTitle'), onclick: () => this.on.reset() }),
+          ]),
         ]),
       ]);
 
+      const deco = (cls) => h('i', { class: cls, 'aria-hidden': 'true' });
       this.panelEl = h('div', { class: 'panel', lang: t('langCode') }, [
-        header,
-        this.canvas,
-        h('div', { class: 'body' }, [this.bandsEl, side]),
-        h('div', { class: 'foot', text: t('footer') }),
+        deco('cheek'),
+        h('div', { class: 'face' }, [
+          deco('screw tl'),
+          deco('screw tr'),
+          deco('screw bl'),
+          deco('screw br'),
+          header,
+          bridge,
+          h('div', { class: 'body' }, [scale, this.bandsEl, side]),
+          h('div', { class: 'foot', text: t('footer') }),
+        ]),
+        deco('cheek'),
       ]);
       return this.panelEl;
+    }
+
+    /**
+     * One fader: the slot, the light strips and the cap are drawn; a transparent range input sits on
+     * top, so keyboard, screen readers, dragging and double-click stay native.
+     */
+    _fader({ min, max, title, oninput, ondblclick, shelf }) {
+      const input = h('input', {
+        type: 'range',
+        class: 'vslider',
+        min,
+        max,
+        step: B.GAIN_STEP,
+        title,
+        oninput,
+        ondblclick,
+      });
+      const fader = h('div', { class: 'fader' }, [
+        h('span', { class: 'slot', 'aria-hidden': 'true' }),
+        h('span', { class: 'lt up', 'aria-hidden': 'true' }),
+        h('span', { class: 'lt dn', 'aria-hidden': 'true' }),
+        h('span', { class: shelf ? 'cap shelf' : 'cap', 'aria-hidden': 'true' }),
+        input,
+      ]);
+      const zero = max > 0 ? max / (max - min) : 1; // 0 dB position, from the top
+      fader.style.setProperty('--z', zero.toFixed(4));
+      return { input, fader, min, max, zero, val: h('span', { class: 'val' }) };
     }
 
     _buildBands(freqs, types) {
       this.bandEls = freqs.map((f, i) => {
         const label = B.formatFreq(f);
         const shelf = types && types[i] === 'lowshelf';
-        const input = h('input', {
-          type: 'range',
-          class: 'vslider',
+        const b = this._fader({
           min: B.GAIN_MIN,
           max: B.GAIN_MAX,
-          step: B.GAIN_STEP,
           title: t(shelf ? 'bandShelfTitle' : 'bandTitle', [label]),
           oninput: (e) => this.on.gain(i, Number(e.target.value)),
           ondblclick: () => this.on.gain(i, 0),
+          shelf,
         });
-        const val = h('span', { class: 'val' });
         const freqEl = h('span', { class: shelf ? 'freq shelf' : 'freq', text: shelf ? '↓' + label : label });
-        return { input, val, col: h('div', { class: 'band' }, [val, input, freqEl]) };
+        b.col = h('div', { class: 'band' }, [b.val, b.fader, freqEl]);
+        return b;
       });
       this.bandsEl.replaceChildren(...this.bandEls.map((b) => b.col));
     }
 
+    /** Value, readout and the drawn fader: cap position and how far each light strip reaches. */
     _setSlider(b, db) {
       b.input.value = String(db);
       b.val.textContent = B.formatDb(db);
       b.val.classList.toggle('pos', db > 0);
       b.val.classList.toggle('neg', db < 0);
+      const p = (b.max - db) / (b.max - b.min); // 0 = top, 1 = bottom
+      const up = b.zero > 0 ? Math.max(0, b.zero - p) / b.zero : 0;
+      const dn = b.zero < 1 ? Math.max(0, p - b.zero) / (1 - b.zero) : 0;
+      const st = b.fader.style;
+      st.setProperty('--p', p.toFixed(4));
+      st.setProperty('--su', up.toFixed(4));
+      st.setProperty('--sd', dn.toFixed(4));
+      st.setProperty('--k', Math.max(up, dn).toFixed(3));
+      b.fader.classList.toggle('up', db > 0);
+      b.fader.classList.toggle('dn', db < 0);
     }
 
     _renderPitch(st) {
@@ -399,8 +530,11 @@
       toastEl = h('div', { id: 'yteq-toast' });
       toastEl.style.cssText =
         'position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:2147483001;' +
-        'padding:8px 16px;border-radius:8px;background:rgba(20,20,24,.92);color:#fff;' +
-        'font:600 14px/1.2 system-ui,sans-serif;pointer-events:none;transition:opacity .2s;opacity:0;';
+        'padding:8px 16px;border-radius:3px;background:linear-gradient(180deg,#02050a,#04070d);' +
+        'border:1px solid #3a3b40;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 6px 18px rgba(0,0,0,.5);' +
+        'color:#3de8ff;text-shadow:0 0 4px rgba(61,232,255,.5);letter-spacing:.08em;' +
+        "font:700 14px/1.2 yteq-din,Bahnschrift,'DIN Alternate',sans-serif;" +
+        'pointer-events:none;transition:opacity .2s;opacity:0;';
     }
     (document.fullscreenElement || document.body).append(toastEl);
     toastEl.textContent = text;
