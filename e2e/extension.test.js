@@ -222,6 +222,30 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
     assert.equal(s.lang, 'es');
     assert.equal(s.footer, es.footer.message);
     assert.ok(s.presets.includes(es.presetSpeakers.message));
+
+    step('31-band layout');
+    // On a wide window, 31 bands fit next to the Spanish side column (longer labels) without scrolling,
+    // and the panel goes back to its base width with fewer bands.
+    await page.setViewport({ width: 1280, height: 800 });
+    const layout = async (mode) => {
+      await page.evaluate((mode) => {
+        const sel = document.querySelector('#yteq-host').shadowRoot.querySelector('select:not(.preset)');
+        sel.value = mode;
+        sel.dispatchEvent(new Event('change'));
+      }, mode);
+      await waitFor(async () => (await panelState(page)).bands === Number(mode), `${mode} bands`);
+      await sleep(100);
+      return page.evaluate(() => {
+        const r = document.querySelector('#yteq-host').shadowRoot;
+        const bands = r.querySelector('.bands');
+        return { panel: r.querySelector('.panel').offsetWidth, overflow: bands.scrollWidth - bands.clientWidth };
+      });
+    };
+    const wide = await layout('31');
+    assert.equal(wide.overflow, 0, `31 bands overflow the panel by ${wide.overflow}px`);
+    const narrow = await layout('10');
+    assert.equal(narrow.panel, 1060, `panel width with 10 bands after 31: ${narrow.panel}px`);
+
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

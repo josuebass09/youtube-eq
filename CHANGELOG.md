@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- In 31-band mode, the last band (20 kHz) was cut off behind a horizontal scrollbar: by 19 px in Spanish, whose side-column labels are longer, and by 4 px in English. The panel now widens to fit all 31 bands when the window is wide enough, and goes back to its usual width with fewer bands.
+
 ## [1.0.2] - 2026-12-08
 
 ### Added
