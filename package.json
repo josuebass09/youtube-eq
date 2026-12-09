@@ -33,6 +33,8 @@
     "check": "node tools/check.js",
     "build": "node tools/build.js",
     "icons": "node tools/make-icons.js",
+    "screenshots": "node tools/screenshots.js",
+    "prescreenshots": "puppeteer browsers install chrome",
     "verify": "npm run check && npm run lint && npm test && npm run build",
     "version": "node tools/sync-version.js && git add manifest.json"
   },

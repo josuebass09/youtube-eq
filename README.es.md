@@ -97,6 +97,7 @@ npm run verify     # check + lint + tests + build
 | `npm run check` | Sintaxis de todos los JS y JSON válidos |
 | `npm run build` | Crea `dist/youtube-eq-<versión>.zip` para la Chrome Web Store |
 | `npm run icons` | Regenera `icons/*.png` |
+| `npm run screenshots` | Regenera las capturas de la Chrome Web Store en `docs/images/store/` |
 
 Si cambias el código: en `chrome://extensions` haz click en ⟳ en la extensión y recarga la pestaña de YouTube.
 
