@@ -1,6 +1,6 @@
 {
   "name": "youtube-eq",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Chrome extension (Manifest V3): 8/10/15/31-band equalizer, pitch shift and limiter for YouTube and YouTube Music.",
   "keywords": [
