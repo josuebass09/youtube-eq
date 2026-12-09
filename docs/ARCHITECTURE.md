@@ -11,7 +11,8 @@ flowchart LR
     subgraph Tab["youtube.com tab"]
       CS["content.js<br/>(boot & wiring)"]
       Panel["panel.js<br/>(Shadow DOM UI)"]
-      Viz["visualizer.js<br/>(canvas)"]
+      Viz["visualizer.js<br/>(canvas, animation loop)"]
+      Meters["meters.js<br/>(VU canvases)"]
       Engine["audio-engine.js<br/>(Web Audio graph)"]
       Worklet["pitch-worklet.js<br/>(AudioWorklet)"]
       Video[("&lt;video&gt;")]
@@ -21,6 +22,7 @@ flowchart LR
   SW -- "toggle-panel / toggle-bypass" --> CS
   CS --> Panel
   CS --> Viz
+  Viz --> Meters
   CS --> Engine
   Engine --> Worklet
   Video --> Engine
@@ -28,7 +30,7 @@ flowchart LR
 ```
 
 - **No build step.** Chrome loads the files in the repository as they are.
-- **Classic content scripts**, injected in the order listed in `manifest.json`. Each file is an IIFE that adds its exports to the shared namespace `globalThis.YTEQ` (`YTEQ.bands`, `YTEQ.presets`, `YTEQ.storage`, `YTEQ.AudioEngine`, `YTEQ.Visualizer`, `YTEQ.Panel`, `YTEQ.t`…). `content.js` runs last and starts everything.
+- **Classic content scripts**, injected in the order listed in `manifest.json`. Each file is an IIFE that adds its exports to the shared namespace `globalThis.YTEQ` (`YTEQ.bands`, `YTEQ.presets`, `YTEQ.storage`, `YTEQ.AudioEngine`, `YTEQ.Visualizer`, `YTEQ.Meters`, `YTEQ.Panel`, `YTEQ.t`…). `content.js` runs last and starts everything.
 - **The service worker is tiny**: it only forwards the toolbar click and keyboard shortcuts to the active tab as messages.
 
 ## Modules
@@ -41,8 +43,9 @@ flowchart LR
 | `src/storage.js` | Load/sanitize/save settings and presets (one item per preset, migration from the old format), debounce writes, cross-tab sync | Yes, against a fake `storage.sync` with Chrome's quotas |
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
-| `src/visualizer.js` | Draws the spectrum (from the `AnalyserNode`) and the response curve | DOM |
-| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM, emits user actions | DOM |
+| `src/visualizer.js` | Draws the segment spectrum (from the `AnalyserNode`) and the glowing response curve; runs the panel's single animation loop (meters, curve glide, bass pulse) | DOM |
+| `src/meters.js` | Stereo VU meters: cached faces, needle ballistics, PEAK LED | DOM |
+| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts, emits user actions | DOM |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |
 
@@ -51,6 +54,7 @@ flowchart LR
 ```
 source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ─┐
                                  └──────────── dry ───────────┴→ mix → boost → limiter → master → analyser → destination
+                                                                                                └→ splitter → level L / level R
 ```
 
 - `source` is a `MediaElementAudioSourceNode` created from YouTube's `<video>`. `createMediaElementSource` can only be called once per element, so the engine caches one source per element (`WeakMap`) and switches between them when YouTube swaps the element.
@@ -58,6 +62,11 @@ source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ─
 - **A/B bypass** is a crossfade between `wet` and `dry`. Gain (`boost`) and the limiter sit *after* the mix, so A/B compares only the EQ.
 - **Limiter**: a `DynamicsCompressorNode` (threshold −1 dB, ratio 20, knee 0, 3 ms attack, 250 ms release).
 - **Analyser**: `fftSize` 8192, feeds the visualizer.
+- **Level analysers** (L/R, `fftSize` 2048, no output): `readLevels()` gives the RMS per channel, the sample peak and the limiter's gain reduction to the VU meters.
+
+## Look and motion
+
+The panel's design system (colours, type, spacing, motion timings, physics constants) lives in [MASTER.md](../MASTER.md). Every value in `styles/panel.css`, `src/visualizer.js` and `src/meters.js` comes from there.
 - **Structural changes** (switching band mode, limiter on/off, pitch on/off) are done with short fades (`wet`, `master`, `eqIn`) so they don't click.
 
 ### Starting audio

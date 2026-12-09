@@ -5,7 +5,7 @@
   if (!YTEQ || YTEQ.started) return;
   YTEQ.started = true;
 
-  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, toast, t } = YTEQ;
+  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Meters, Panel, toast, t } = YTEQ;
   const LOG = '[YouTube EQ]';
   const engine = new AudioEngine({ pitchModuleUrl: chrome.runtime.getURL('src/pitch-worklet.js') });
 
@@ -153,10 +153,13 @@
     renderUI();
   }
 
-  function renderUI() {
-    if (panel) panel.render(state, mode, device, pitch);
-    if (viz) viz.markDirty();
+  /** glide = the change came from a preset, Flat or Auto: faders and curve move like motorised ones. */
+  function renderUI(glide) {
+    if (panel) panel.render(state, mode, device, pitch, glide);
+    if (viz) viz.markDirty(glide);
   }
+
+  const readLevels = (out) => engine.readLevels(out);
 
   function model() {
     return {
@@ -169,6 +172,7 @@
       offsetDb: state.preampDb + device.boostDb, // the curve shows the total gain
       enabled: state.enabled,
       playing: !!video && !video.paused && !video.ended,
+      readLevels,
     };
   }
 
@@ -204,7 +208,7 @@
       engine.setGains(state.gains);
       engine.setPreamp(state.preampDb);
       S.save({ gains: state.gains, preampDb: state.preampDb, presetName: id });
-      renderUI();
+      renderUI(true);
     },
 
     savePreset(name) {
@@ -255,13 +259,13 @@
       );
     },
 
-    preamp(db) {
+    preamp(db, glide) {
       db = B.clampPreamp(db);
-      if (state.preampDb === db) return renderUI();
+      if (state.preampDb === db) return renderUI(glide);
       state.preampDb = db;
       engine.setPreamp(db);
       S.save({ preampDb: db });
-      renderUI();
+      renderUI(glide);
     },
 
     autoPreamp() {
@@ -269,7 +273,7 @@
       const f = B.logspace(20, 20000, 400);
       const curve = B.curveDb(f, mode.freqs, state.gains, mode.q, engine.sampleRate, 0, mode.types);
       const peak = Math.max(0, ...curve);
-      actions.preamp(-Math.ceil(peak * 2) / 2);
+      actions.preamp(-Math.ceil(peak * 2) / 2, true);
     },
 
     boost(db) {
@@ -314,7 +318,7 @@
       engine.setGains(state.gains);
       engine.setPreamp(0);
       S.save({ gains: state.gains, preampDb: 0, presetName: state.presetName });
-      renderUI();
+      renderUI(true);
     },
 
     close() {
@@ -338,7 +342,11 @@
       panel = new Panel(actions);
       if (panelLocal.x != null) panel.pos = { x: panelLocal.x, y: panelLocal.y };
       panel.mount(document.fullscreenElement || document.body);
-      viz = new Visualizer(panel.canvas, model);
+      viz = new Visualizer(panel.canvas, model, {
+        meters: new Meters(panel.meterCanvases, ['L', 'R']),
+        onPulse: (p) => panel.setPulse(p),
+      });
+      panel.onFonts = () => viz.refreshText();
     }
     if (panel) {
       if (open) {

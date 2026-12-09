@@ -3,7 +3,9 @@
  *
  *   source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ──┐
  *                                    └──────────── dry ─────────────┴→ mix → boost → limiter → master → analyser → destination
+ *                                                                                                  └→ splitter → level L / level R
  *
+ * - The level analysers (L/R) only feed the VU meters; they have no output.
  * - A/B bypass = wet/dry crossfade. Output gain (boost) and the limiter come after the
  *   mix: they raise the volume on both paths, so A/B compares only the EQ.
  * - Pitch shifting (AudioWorklet, see pitch-worklet.js) comes before the split: it applies with
@@ -100,6 +102,16 @@
       this.analyser.smoothingTimeConstant = 0.8;
       this.analyser.minDecibels = -100;
       this.analyser.maxDecibels = -20;
+      // Stereo level taps for the VU meters. They only read the signal: nothing comes out of them.
+      this.splitter = ctx.createChannelSplitter(2);
+      this.levelL = ctx.createAnalyser();
+      this.levelR = ctx.createAnalyser();
+      for (const a of [this.levelL, this.levelR]) {
+        a.fftSize = 2048;
+        a.smoothingTimeConstant = 0;
+      }
+      this._lvBuf = new Float32Array(2048);
+      this._lvPeak = 0;
 
       this.preamp.gain.value = dbToGain(this.cfg.preampDb);
       this.boost.gain.value = dbToGain(this.cfg.boostDb);
@@ -112,12 +124,49 @@
       this.dry.connect(this.mix);
       this.mix.connect(this.boost);
       this.master.connect(this.analyser);
+      this.master.connect(this.splitter);
+      this.splitter.connect(this.levelL, 0);
+      this.splitter.connect(this.levelR, 1);
       this.analyser.connect(ctx.destination);
       this._wireIn();
       this._rebuild();
       this._wireOut();
       if (this.cfg.pitch) this._syncPitch();
       return ctx;
+    }
+
+    /**
+     * Output levels for the meters, written into `out` (no allocation per frame):
+     * l, r = RMS per channel (linear, 1 = full scale), peak = highest sample, reduction = limiter gain
+     * reduction in dB (<= 0, 0 when the limiter is off).
+     */
+    readLevels(out) {
+      if (!this.ctx || !this.source) {
+        out.l = out.r = out.peak = out.reduction = 0;
+        return out;
+      }
+      this._lvPeak = 0;
+      out.l = this._rms(this.levelL);
+      out.r = this._rms(this.levelR);
+      if (out.r === 0 && out.l > 0) out.r = out.l; // mono source: the right channel is silent
+      out.peak = this._lvPeak;
+      out.reduction = this.cfg.limiter ? this.limiter.reduction : 0;
+      return out;
+    }
+
+    _rms(an) {
+      const buf = this._lvBuf;
+      an.getFloatTimeDomainData(buf);
+      let sum = 0;
+      let peak = this._lvPeak;
+      for (let i = 0; i < buf.length; i++) {
+        const v = buf[i];
+        sum += v * v;
+        const a = v < 0 ? -v : v;
+        if (a > peak) peak = a;
+      }
+      this._lvPeak = peak;
+      return Math.sqrt(sum / buf.length);
     }
 
     resume() {

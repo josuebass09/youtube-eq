@@ -16,7 +16,7 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 
 [Install](#install) · [Features](#features) · [Usage](#usage) · [Contributing](#contributing) · [Roadmap](ROADMAP.md) · [Español](README.es.md)
 
-<img src="docs/images/panel-en.png" alt="The equalizer panel over a YouTube video: 15 bands with the Subwoofer preset, the orange frequency-response curve, preamp, gain, pitch and limiter controls" width="860">
+<img src="docs/images/panel-en.png" alt="The equalizer panel over a YouTube video: a studio-console panel with 15 lit faders on the Subwoofer preset, the glowing frequency-response curve over the spectrum, stereo VU meters, preamp, gain, pitch and limiter controls" width="860">
 
 </div>
 
@@ -24,7 +24,8 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 
 - **8, 10, 15 or 31 bands** (ISO center frequencies). Switching modes keeps the shape of your curve.
 - **Deep bass down to 20 Hz.** In 8/10/15-band modes the lowest band is a low-shelf (marked `↓`) that lifts everything below it; 31-band mode has an exact 20 Hz band for subwoofers.
-- **What you see is what you hear.** The orange curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer.
+- **What you see is what you hear.** The glowing curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer. Stereo VU meters show the output level; their PEAK light tells you when the limiter is working.
+- **A studio-console panel:** faders that light up (violet when boosting, blue when cutting), segment displays and VU needles with real ballistics. It follows your system's *reduce motion* setting.
 - **Presets:** Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble — plus your own, synced across your computers with Chrome Sync.
 - **Preamp with Auto** (lowers it just enough so the curve never goes above 0 dB) and a **limiter** to prevent clipping.
 - **Gain** (0 to +12 dB) for laptops that are too quiet. It sits before the limiter and is stored per computer.
@@ -63,7 +64,7 @@ The extension only asks for the `storage` permission and only runs on YouTube. I
 
 Shortcuts can be changed at `chrome://extensions/shortcuts`.
 
-**About the curve:** neighbouring bands add up — all bands at +6 dB give a real peak of about +9–10 dB. The orange curve shows the real result, and **Auto** lowers the preamp just enough to avoid clipping.
+**About the curve:** neighbouring bands add up — all bands at +6 dB give a real peak of about +9–10 dB. The curve shows the real result, and **Auto** lowers the preamp just enough to avoid clipping.
 
 **About pitch:** it's per tab and is not saved (reloading resets it). It stays on when you move to another video, with a short reminder. At 0 nothing is processed; any other value adds ~85 ms of audio latency (barely noticeable in music, a bit in talking-head videos).
 
@@ -73,7 +74,7 @@ Plain JavaScript content scripts, no framework and no bundler. The audio from Yo
 
 ```
 video → [pitch shifter] ─┬─ preamp → N × BiquadFilter → wet ─┐
-                         └────────────── dry ──────────────────┴→ mix → gain → limiter → analyser → speakers
+                         └────────────── dry ──────────────────┴→ mix → gain → limiter → analyser + VU meters → speakers
 ```
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map, the audio graph, state and storage, and the pitch-shifting DSP.
@@ -115,6 +116,8 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [S
 ## License
 
 [MIT](LICENSE) © josuebass09 and contributors.
+
+Bundled fonts, under the SIL Open Font License 1.1: [D-DIN](https://www.datto.com/fonts/d-din) by Datto and [DSEG](https://www.keshikan.net/fonts-e.html) by keshikan. Their licenses are in [fonts/](fonts/).
 
 ---
 
