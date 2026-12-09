@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-08
+
 ### Fixed
 
 - In 31-band mode, the last band (20 kHz) was cut off behind a horizontal scrollbar: by 19 px in Spanish, whose side-column labels are longer, and by 4 px in English. The panel now widens to fit all 31 bands when the window is wide enough, and goes back to its usual width with fewer bands.
@@ -57,7 +59,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/josuebass09/youtube-eq/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/josuebass09/youtube-eq/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/josuebass09/youtube-eq/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/josuebass09/youtube-eq/releases/tag/v1.0.0
