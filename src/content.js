@@ -159,7 +159,7 @@
     if (viz) viz.markDirty(glide);
   }
 
-  const readLevels = (out) => engine.readLevels(out);
+  const readLevels = (out, seconds) => engine.readLevels(out, seconds);
 
   function model() {
     return {
@@ -171,6 +171,7 @@
       q: mode.q,
       offsetDb: state.preampDb + device.boostDb, // the curve shows the total gain
       enabled: state.enabled,
+      limiter: state.limiter,
       playing: !!video && !video.paused && !video.ended,
       readLevels,
     };
@@ -325,8 +326,9 @@
       setPanelOpen(false);
     },
 
-    moved(pos) {
-      panelLocal = Object.assign({}, panelLocal, pos);
+    /** Position ({ x, y }) or layout ({ w, fh, dh, compact }) changed: remember it on this computer. */
+    moved(patch) {
+      panelLocal = Object.assign({}, panelLocal, patch);
       S.saveLocal('panel', panelLocal);
     },
 
@@ -341,9 +343,10 @@
     if (open && !panel) {
       panel = new Panel(actions);
       if (panelLocal.x != null) panel.pos = { x: panelLocal.x, y: panelLocal.y };
+      panel.layout = S.sanitizeLayout(panelLocal);
       panel.mount(document.fullscreenElement || document.body);
       viz = new Visualizer(panel.canvas, model, {
-        meters: new Meters(panel.meterCanvases, ['L', 'R']),
+        meters: new Meters(panel.meterCanvas),
         onPulse: (p) => panel.setPulse(p),
       });
       panel.onFonts = () => viz.refreshText();

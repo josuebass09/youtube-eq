@@ -101,13 +101,14 @@
   --cap-w: 18px;
   --val-h: 16px;
   --band-w: 24px;
-  --master-w: 308px; /* the two VU meters */
+  --master-w: 308px; /* the loudness meter, and the master section under it */
   --display-h: 112px;
 
   display: flex;
   color-scheme: dark;
   /* At least 1060px (fewer bands spread out), wider if 31 bands + the master section need it (its
-     labels' length depends on the language), never wider than the window: then the bands scroll. */
+     labels' length depends on the language), never wider than the window: then the bands scroll.
+     Once resized with the grip (.sized), the width is the one chosen (inline style). */
   width: max-content;
   min-width: min(1060px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
@@ -122,6 +123,16 @@
 
 .panel.closing {
   opacity: 0;
+}
+
+.panel.sized {
+  min-width: 0;
+}
+
+/* Compact view: only the bar and the meter bridge. */
+.panel.compact .body,
+.panel.compact .foot {
+  display: none;
 }
 
 [hidden] {
@@ -179,10 +190,6 @@
 }
 .screw.bl {
   left: 3px;
-  bottom: 3px;
-}
-.screw.br {
-  right: 3px;
   bottom: 3px;
 }
 
@@ -257,6 +264,51 @@
   padding: 0 8px;
   font-size: 14px;
   letter-spacing: 0;
+}
+
+/* Fold key: a window icon that folds into a strip while the view is compact. */
+.fold {
+  padding: 0 7px;
+}
+
+.fold .ico {
+  display: block;
+  width: 11px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-top-width: 3px;
+  border-radius: 1px;
+}
+
+.fold[aria-pressed='true'] .ico {
+  height: 4px;
+}
+
+/* Narrow panel (resized, or a small window): the bar tightens so every key still fits. */
+.narrow .bar {
+  gap: 6px;
+}
+
+.narrow .title {
+  display: none;
+}
+
+.narrow .bar .key:not(.fold, .close) {
+  padding: 0 7px;
+}
+
+.narrow .preset {
+  flex: 0 1 150px;
+  min-width: 96px;
+}
+
+.narrow input.name {
+  width: 110px;
+}
+
+.narrow .status {
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 /* Lamps: light in 90 ms, cool down in 220 ms like a filament. */
@@ -361,7 +413,7 @@ input.name::placeholder {
   color: var(--c-green);
 }
 
-/* ---------- meter bridge: spectrum over the bands, VU pair over the master section ---------- */
+/* ---------- meter bridge: spectrum over the bands, loudness meter over the master section ---------- */
 
 .bridge {
   display: flex;
@@ -406,7 +458,6 @@ input.name::placeholder {
 .meters {
   flex: 0 0 var(--master-w);
   display: flex;
-  gap: var(--s-2);
 }
 
 .vu {
@@ -746,11 +797,50 @@ input.name::placeholder {
   position: relative;
 }
 
+/* ---------- resize grip: engraved grooves in the faceplate's bottom-right corner ---------- */
+
+.grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 24px; /* hit area (WCAG 2.5.8); the grooves take the corner's 12 px */
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-key);
+  background: linear-gradient(
+      135deg,
+      transparent 0 50%,
+      var(--c-groove) 50% 57%,
+      var(--c-bevel) 57% 63%,
+      transparent 63% 70%,
+      var(--c-groove) 70% 77%,
+      var(--c-bevel) 77% 83%,
+      transparent 83% 89%,
+      var(--c-groove) 89% 95%,
+      var(--c-bevel) 95%
+    )
+    right 3px bottom 3px / 12px 12px no-repeat;
+  cursor: nwse-resize;
+  touch-action: none;
+  transition: filter var(--d-hover) ease-out;
+}
+
+.grip:hover {
+  filter: brightness(1.7);
+}
+
+.grip:focus-visible {
+  outline: 2px solid var(--c-legend);
+  outline-offset: -2px;
+}
+
 /* ---------- footer ---------- */
 
 .foot {
   margin-top: 6px;
-  padding: 5px 6px 0;
+  padding: 5px 22px 0 6px; /* clear of the resize grip */
   border-top: 1px solid var(--c-groove);
   box-shadow: inset 0 1px 0 var(--c-bevel);
   font-size: var(--fs-xs);

@@ -320,9 +320,18 @@
     }
   },
   "metersLabel": {
-    "message": "Medidores de nivel de salida (VU), izquierdo y derecho"
+    "message": "Medidor de loudness (LUFS) con la reducción de ganancia del limitador"
   },
   "metersTitle": {
-    "message": "Nivel de salida después del EQ (VU). PEAK se enciende cuando el limitador está recortando el nivel: si se queda encendido, baja Gan o las bandas."
+    "message": "Loudness después del EQ, en LUFS: la aguja muestra los últimos 0,4 s y el número los últimos 3 s. YouTube reproduce la música a unos −14 LUFS (▲). GR = dB que está recortando el limitador; PEAK = la señal llegó a escala completa."
+  },
+  "compactTitle": {
+    "message": "Vista compacta (solo espectro y medidor)"
+  },
+  "resizeLabel": {
+    "message": "Cambiar el tamaño del panel"
+  },
+  "resizeTitle": {
+    "message": "Arrastra para cambiar el tamaño del panel (también con las flechas). Doble clic: tamaño original."
   }
 }

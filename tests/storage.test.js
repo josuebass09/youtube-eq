@@ -245,3 +245,19 @@ test('storage: sanitizePreset y applyPresetChanges validan, ordenan, reemplazan 
   assert.deepEqual(plain(list.map((p) => p.name)), ['b']);
   assert.equal(S.applyPresetChanges(list, [{ name: 'b', points: 'mal' }]).length, 1, 'un array nunca borra');
 });
+
+test('storage: sanitizeLayout keeps valid sizes and falls back on broken or out-of-range ones', () => {
+  const { storage } = tab(fakeChrome());
+  const { FH, DH, W_MIN } = storage.LAYOUT;
+  assert.deepEqual(plain(storage.sanitizeLayout(undefined)), { w: null, fh: FH[1], dh: DH[1], compact: false });
+  assert.deepEqual(plain(storage.sanitizeLayout({ w: 720.4, fh: 100, dh: 90, compact: true, open: true, x: 3 })), {
+    w: 720,
+    fh: 100,
+    dh: 90,
+    compact: true,
+  });
+  const out = plain(storage.sanitizeLayout({ w: 10, fh: 9999, dh: -5, compact: 'yes' }));
+  assert.deepEqual(out, { w: W_MIN, fh: FH[2], dh: DH[0], compact: false });
+  const junk = plain(storage.sanitizeLayout({ w: 'wide', fh: NaN, dh: null }));
+  assert.deepEqual(junk, { w: null, fh: FH[1], dh: DH[1], compact: false });
+});

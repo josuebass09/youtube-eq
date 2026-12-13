@@ -12,7 +12,7 @@ flowchart LR
       CS["content.js<br/>(boot & wiring)"]
       Panel["panel.js<br/>(Shadow DOM UI)"]
       Viz["visualizer.js<br/>(canvas, animation loop)"]
-      Meters["meters.js<br/>(VU canvases)"]
+      Meters["meters.js<br/>(loudness meter canvas)"]
       Engine["audio-engine.js<br/>(Web Audio graph)"]
       Worklet["pitch-worklet.js<br/>(AudioWorklet)"]
       Video[("&lt;video&gt;")]
@@ -44,7 +44,7 @@ flowchart LR
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
 | `src/visualizer.js` | Draws the segment spectrum (from the `AnalyserNode`) and the glowing response curve; runs the panel's single animation loop (meters, curve glide, bass pulse) | DOM |
-| `src/meters.js` | Stereo VU meters: cached faces, needle ballistics, PEAK LED | DOM |
+| `src/meters.js` | Loudness meter: momentary/short-term LUFS from the K-weighted taps, needle ballistics, GR LEDs, PEAK LED, cached face | DOM |
 | `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts, emits user actions | DOM |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |
@@ -62,7 +62,7 @@ source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ─
 - **A/B bypass** is a crossfade between `wet` and `dry`. Gain (`boost`) and the limiter sit *after* the mix, so A/B compares only the EQ.
 - **Limiter**: a `DynamicsCompressorNode` (threshold −1 dB, ratio 20, knee 0, 3 ms attack, 250 ms release).
 - **Analyser**: `fftSize` 8192, feeds the visualizer.
-- **Level analysers** (L/R, `fftSize` 2048, no output): `readLevels()` gives the RMS per channel, the sample peak and the limiter's gain reduction to the VU meters.
+- **Meter taps** (no output): two level analysers (L/R) on the raw signal, and two more after a BS.1770 K-weighting (a high-shelf and a high-pass `BiquadFilterNode`), all with `fftSize` 2048. `readLevels(out, seconds)` reads only the newest `seconds` of audio (the time since the last frame) and gives the loudness meter the K-weighted mean square, the sample peak and the limiter's gain reduction.
 
 ## Look and motion
 
@@ -91,7 +91,7 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 | `state`: enabled, mode, gains, preamp, limiter, selected preset | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
 | `state.userPresets` | `chrome.storage.sync`, one item per preset (`preset:<name>`) | `storage.sync` allows 8 KB per item and 100 KB in total, so a single list filled up at ~20 presets. Saved and deleted right away (no debounce); up to `MAX_PRESETS` (100). |
 | `device`: output gain | `chrome.storage.local` | Per computer, on purpose. |
-| `panelLocal`: open, position | `chrome.storage.local` | Per computer. |
+| `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`. |
 | `pitch` | not stored | Per tab; reset on reload. |
 
 - Everything read from storage goes through `storage.sanitize()` / `sanitizePreset()`: data may come from an older version or be corrupted.

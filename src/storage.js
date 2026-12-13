@@ -3,7 +3,7 @@
  * - chrome.storage.sync: curve, mode, presets… (follow you across computers with Chrome Sync).
  *   Each user preset has its own item ("preset:<name>"): storage.sync limits each item to 8 KB
  *   and the total to 100 KB, so a single list of all presets used to fill up at about 20 presets.
- * - chrome.storage.local: settings specific to THIS computer: output gain and panel position.
+ * - chrome.storage.local: settings specific to THIS computer: output gain, panel position and size.
  */
 (function (root) {
   'use strict';
@@ -262,6 +262,24 @@
     });
   }
 
+  /**
+   * Panel size on this computer, chosen with the corner grip: w = panel width in px (null = the
+   * default width), fh = fader height, dh = display height, compact = only the bar and the meter
+   * bridge. Out-of-range or broken values fall back to the defaults.
+   */
+  const LAYOUT = { W_MIN: 580, W_MAX: 4000, FH: [84, 140, 240], DH: [64, 112, 180] };
+
+  function sanitizeLayout(raw) {
+    const r = raw || {};
+    const num = (v, [lo, def, hi]) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : def);
+    return {
+      w: Number.isFinite(r.w) ? Math.min(LAYOUT.W_MAX, Math.max(LAYOUT.W_MIN, Math.round(r.w))) : null,
+      fh: num(r.fh, LAYOUT.FH),
+      dh: num(r.dh, LAYOUT.DH),
+      compact: r.compact === true,
+    };
+  }
+
   async function loadLocal(key, fallback) {
     try {
       const r = await chrome.storage.local.get(key);
@@ -303,6 +321,8 @@
     loadDevice,
     saveDevice,
     onDeviceChange,
+    LAYOUT,
+    sanitizeLayout,
     loadLocal,
     saveLocal,
     onError: null,

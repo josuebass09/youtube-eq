@@ -9,7 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Stereo VU meters with real needle ballistics. Their PEAK light shows when the limiter is cutting the level.
+- A loudness meter over the master section. The needle shows the loudness in LUFS (the standard behind YouTube's volume normalization), with a mark at −14 LUFS, the level YouTube plays music at. Beside it, a readout shows the last 3 seconds, a row of GR lights shows how many dB the limiter is cutting, and PEAK lights up when the signal hits full scale.
+- The panel can be resized: drag the grip in its bottom-right corner (or focus it and use the arrow keys). Double-click it to get the original size back.
+- A compact view (the key next to ×) folds the panel down to the spectrum and the meter.
+- The panel remembers its size and view on each computer.
 
 ### Changed
 
@@ -19,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Faders and curve glide to their new position when you pick a preset, Flat or Auto.
   - The light pulses with the bass while the video plays.
   - The panel follows the system's *reduce motion* setting.
-- The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 110 KB.
+- The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 115 KB.
 
 ## [1.0.3] - 2026-12-08
 

@@ -16,7 +16,7 @@ Hasta 31 bandas, curva de respuesta real, sin rastreo, sin peticiones de red, si
 
 [Instalar](#instalar) · [Funciones](#funciones) · [Uso](#uso) · [Contribuir](#contribuir) · [Roadmap](ROADMAP.md) · [English](README.md)
 
-<img src="docs/images/panel-es.png" alt="El panel del ecualizador sobre un video de YouTube: un panel de consola de estudio con 15 faders iluminados en el preset Subwoofer, la curva de respuesta luminosa sobre el espectro, vúmetros estéreo, preamp, ganancia, tono y limitador" width="860">
+<img src="docs/images/panel-es.png" alt="El panel del ecualizador sobre un video de YouTube: un panel de consola de estudio con 15 faders iluminados en el preset Subwoofer, la curva de respuesta luminosa sobre el espectro, un medidor de loudness, preamp, ganancia, tono y limitador" width="860">
 
 </div>
 
@@ -24,8 +24,8 @@ Hasta 31 bandas, curva de respuesta real, sin rastreo, sin peticiones de red, si
 
 - **8, 10, 15 o 31 bandas** (frecuencias ISO). Al cambiar de modo, la curva se adapta.
 - **Bajos hasta 20 Hz.** En 8/10/15 bandas la banda más baja es low-shelf (etiqueta `↓`) y sube todo lo que está por debajo; en 31 bandas hay una banda exacta en 20 Hz, el modo más preciso para subwoofer.
-- **Lo que ves es lo que suena.** La curva luminosa es la respuesta combinada de todos los filtros (las bandas vecinas se suman), dibujada sobre un analizador de espectro en vivo. Dos vúmetros estéreo muestran el nivel de salida; su luz PEAK avisa cuando el limitador está trabajando.
-- **Un panel de consola de estudio:** faders que se iluminan (violeta al subir, azul al bajar), displays de segmentos y agujas VU con inercia real. Respeta la opción de *reducir movimiento* de tu sistema.
+- **Lo que ves es lo que suena.** La curva luminosa es la respuesta combinada de todos los filtros (las bandas vecinas se suman), dibujada sobre un analizador de espectro en vivo. Un medidor de loudness muestra qué tan fuerte sale el audio en LUFS (YouTube reproduce la música a unos −14 LUFS) y cuántos dB está recortando el limitador.
+- **Un panel de consola de estudio:** faders que se iluminan (violeta al subir, azul al bajar), displays de segmentos y un medidor de aguja iluminado con inercia real. Cambia su tamaño desde la esquina o pliégalo para ver solo el espectro y el medidor. Respeta la opción de *reducir movimiento* de tu sistema.
 - **Presets:** Flat, Parlantes, Subwoofer, Bass Boost, Voz, Loudness, Agudos, y los tuyos, sincronizados entre tus computadoras con Chrome Sync.
 - **Preamp con Auto** (lo baja lo justo para que la curva no pase de 0 dB) y **limitador** contra la distorsión.
 - **Ganancia** (0 a +12 dB) para cuando a la computadora le falta volumen. Va antes del limitador y se guarda por computadora.
@@ -74,7 +74,7 @@ Content scripts en JavaScript puro, sin framework ni bundler. El audio del `<vid
 
 ```
 video → [tono] ─┬─ preamp → N × BiquadFilter → wet ─┐
-                └──────────── dry ──────────────────┴→ mezcla → ganancia → limitador → analizador + vúmetros → parlantes
+                └──────────── dry ──────────────────┴→ mezcla → ganancia → limitador → analizador + medidor de loudness → parlantes
 ```
 
 En [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) está el mapa de módulos, el grafo de audio, el estado y el almacenamiento, y el DSP del cambio de tono.

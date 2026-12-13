@@ -390,11 +390,23 @@
     }
   },
   "metersLabel": {
-    "message": "Output level meters (VU), left and right",
-    "description": "Accessible name of the VU meter pair."
+    "message": "Loudness meter (LUFS) with the limiter's gain reduction",
+    "description": "Accessible name of the loudness meter."
   },
   "metersTitle": {
-    "message": "Output level after the EQ (VU). PEAK lights up when the limiter is cutting the level: lower Gain or the bands if it stays on.",
-    "description": "Tooltip of the VU meters."
+    "message": "Loudness after the EQ, in LUFS: the needle shows the last 0.4 s, the number the last 3 s. YouTube plays music at about −14 LUFS (▲). GR = dB the limiter is cutting; PEAK = the signal hit full scale.",
+    "description": "Tooltip of the loudness meter. LUFS, GR and PEAK are the labels printed on it."
+  },
+  "compactTitle": {
+    "message": "Compact view (spectrum and meter only)",
+    "description": "Tooltip of the key that folds the panel down to its top part."
+  },
+  "resizeLabel": {
+    "message": "Resize the panel",
+    "description": "Accessible name of the grip in the bottom-right corner."
+  },
+  "resizeTitle": {
+    "message": "Drag to resize the panel (arrow keys work too). Double-click: original size.",
+    "description": "Tooltip of the resize grip."
   }
 }

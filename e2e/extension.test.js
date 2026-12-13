@@ -246,6 +246,41 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
     const narrow = await layout('10');
     assert.equal(narrow.panel, 1060, `panel width with 10 bands after 31: ${narrow.panel}px`);
 
+    step('resize grip and compact view');
+    // With the Spanish labels (the longest), the smallest panel still fits every key of the bar.
+    const box = () =>
+      page.evaluate(() => {
+        const r = document.querySelector('#yteq-host').shadowRoot;
+        const p = r.querySelector('.panel').getBoundingClientRect();
+        const g = r.querySelector('.grip').getBoundingClientRect();
+        const bar = r.querySelector('.bar');
+        return {
+          w: Math.round(p.width),
+          h: Math.round(p.height),
+          grip: [g.left + g.width / 2, g.top + g.height / 2],
+          barOverflow: bar.scrollWidth - bar.clientWidth,
+          body: getComputedStyle(r.querySelector('.body')).display,
+        };
+      });
+    const full = await box();
+    await page.mouse.move(...full.grip);
+    await page.mouse.down();
+    await page.mouse.move(full.grip[0] - 800, full.grip[1] - 300, { steps: 6 });
+    await page.mouse.up();
+    const small = await box();
+    assert.equal(small.w, 580, `smallest panel width: ${small.w}px`);
+    assert.ok(small.h < full.h - 60, `the panel got shorter: ${full.h}px → ${small.h}px`);
+    assert.equal(small.barOverflow, 0, `the bar overflows by ${small.barOverflow}px`);
+    await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.fold').click());
+    const folded = await box();
+    assert.equal(folded.body, 'none');
+    assert.ok(folded.h < 160, `compact height: ${folded.h}px`);
+    await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.fold').click());
+    await page.mouse.click(...(await box()).grip, { count: 2 });
+    const reset = await box();
+    assert.equal(reset.w, 1060, `width after double-click on the grip: ${reset.w}px`);
+    assert.equal(reset.h, full.h, `height after double-click on the grip: ${reset.h}px`);
+
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

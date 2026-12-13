@@ -7,6 +7,7 @@
   const YTEQ = (root.YTEQ = root.YTEQ || {});
   const B = YTEQ.bands;
   const P = YTEQ.presets;
+  const S = YTEQ.storage;
   const t = YTEQ.t;
 
   function h(tag, props, children) {
@@ -67,13 +68,14 @@
     /**
      * handlers: gain(i, db), mode(n), preset(id), savePreset(name), deletePreset(id),
      * preamp(db), autoPreamp(), boost(db), limiter(on), enabled(on), pitch(st), reset(),
-     * close(), moved(pos), interact()
+     * close(), moved(pos or layout), interact()
      */
     constructor(handlers) {
       this.on = handlers;
       this.host = null;
       this.open = false;
       this.pos = null;
+      this.layout = null; // { w, fh, dh, compact }, see storage.sanitizeLayout
       this.state = null;
       this.pitch = 0;
       this.count = 0;
@@ -102,6 +104,11 @@
       });
       this.root.addEventListener('pointerdown', () => this.on.interact());
       this.root.append(css, this._build());
+      this._setLayout(this.layout || {});
+      // Narrow (resized, or a small window): the bar tightens. The class doesn't change the width.
+      new ResizeObserver(() => this.panelEl.classList.toggle('narrow', this.panelEl.offsetWidth < 760)).observe(
+        this.panelEl,
+      );
       (parent || document.body).append(host);
       loadFonts().then(() => this.onFonts && this.onFonts());
     }
@@ -241,6 +248,17 @@
         onclick: () => this._deleteClick(),
       });
       this.statusEl = h('span', { class: 'status' });
+      this.compactBtn = h(
+        'button',
+        {
+          class: 'key fold',
+          title: t('compactTitle'),
+          'aria-label': t('compactTitle'),
+          'aria-pressed': 'false',
+          onclick: () => this._toggleCompact(),
+        },
+        [h('i', { class: 'ico', 'aria-hidden': 'true' })],
+      );
 
       const header = h('div', { class: 'bar' }, [
         h('span', { class: 'title', text: 'EQ' }),
@@ -252,16 +270,19 @@
         this.delBtn,
         h('span', { class: 'spacer' }),
         this.statusEl,
+        this.compactBtn,
         h('button', { class: 'key close', title: t('closeTitle'), text: '×', onclick: () => this.on.close() }),
       ]);
       this._initDrag(header);
 
-      // Meter bridge: spectrum display over the bands, VU pair over the master section.
+      // Meter bridge: spectrum display over the bands, loudness meter over the master section.
       this.canvas = h('canvas', { class: 'viz' });
-      this.meterCanvases = [h('canvas', { class: 'vu' }), h('canvas', { class: 'vu' })];
+      this.meterCanvas = h('canvas', { class: 'vu' });
       const bridge = h('div', { class: 'bridge' }, [
         h('div', { class: 'display' }, [this.canvas]),
-        h('div', { class: 'meters', role: 'img', 'aria-label': t('metersLabel'), title: t('metersTitle') }, this.meterCanvases),
+        h('div', { class: 'meters', role: 'img', 'aria-label': t('metersLabel'), title: t('metersTitle') }, [
+          this.meterCanvas,
+        ]),
       ]);
 
       this.bandsEl = h('div', { class: 'bands' });
@@ -337,17 +358,25 @@
       ]);
 
       const deco = (cls) => h('i', { class: cls, 'aria-hidden': 'true' });
+      this.grip = h('button', {
+        class: 'grip',
+        title: t('resizeTitle'),
+        'aria-label': t('resizeLabel'),
+        ondblclick: () => this._setLayout({ w: null, fh: S.LAYOUT.FH[1], dh: S.LAYOUT.DH[1] }, true),
+        onkeydown: (e) => this._resizeKey(e),
+      });
+      this._initResize(this.grip);
       this.panelEl = h('div', { class: 'panel', lang: t('langCode') }, [
         deco('cheek'),
         h('div', { class: 'face' }, [
           deco('screw tl'),
           deco('screw tr'),
           deco('screw bl'),
-          deco('screw br'),
           header,
           bridge,
           h('div', { class: 'body' }, [scale, this.bandsEl, side]),
           h('div', { class: 'foot', text: t('footer') }),
+          this.grip,
         ]),
         deco('cheek'),
       ]);
@@ -494,6 +523,89 @@
         this._confirmDel = null;
         this.delBtn.textContent = t('delete');
       }, 3000);
+    }
+
+    // ---------- size ----------
+
+    /** Applies (and with save, remembers) a size: { w, fh, dh, compact }, merged into the current one. */
+    _setLayout(patch, save) {
+      const L = (this.layout = S.sanitizeLayout(Object.assign({}, this.layout, patch)));
+      const p = this.panelEl;
+      p.style.setProperty('--fh', L.fh + 'px');
+      p.style.setProperty('--display-h', L.dh + 'px');
+      if (L.w) p.style.width = L.w + 'px';
+      else p.style.removeProperty('width');
+      p.classList.toggle('sized', !!L.w);
+      p.classList.toggle('compact', L.compact);
+      this.compactBtn.setAttribute('aria-pressed', String(L.compact));
+      this.clamp();
+      if (save) this.on.moved(L);
+    }
+
+    /**
+     * The size for a grip moved by (dx, dy) from `from` (panel width w0): the width follows dx; the
+     * height goes to the faders and the display (only the display when compact).
+     */
+    _resized(from, w0, dx, dy) {
+      const clamp = (v, [lo, , hi]) => Math.min(hi, Math.max(lo, v));
+      const { FH, DH, W_MIN } = S.LAYOUT;
+      let fh = from.fh;
+      let dh;
+      if (from.compact) dh = clamp(from.dh + dy, DH);
+      else {
+        fh = clamp(from.fh + dy * 0.55, FH);
+        dh = clamp(from.dh + dy - (fh - from.fh), DH);
+      }
+      return { w: Math.max(W_MIN, w0 + dx), fh, dh };
+    }
+
+    _initResize(grip) {
+      grip.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        grip.setPointerCapture(e.pointerId);
+        const from = Object.assign({}, this.layout);
+        const w0 = this.panelEl.offsetWidth;
+        const box = this.host.getBoundingClientRect();
+        const x0 = e.clientX;
+        const y0 = e.clientY;
+        // Grow only up to the window's edges, so the grip stays under the pointer.
+        const maxDx = Math.max(0, window.innerWidth - box.right);
+        const maxDy = Math.max(0, window.innerHeight - box.bottom);
+        const move = (ev) =>
+          this._setLayout(this._resized(from, w0, Math.min(maxDx, ev.clientX - x0), Math.min(maxDy, ev.clientY - y0)));
+        const up = () => {
+          grip.removeEventListener('pointermove', move);
+          grip.removeEventListener('pointerup', up);
+          grip.removeEventListener('pointercancel', up);
+          this.on.moved(this.layout);
+        };
+        grip.addEventListener('pointermove', move);
+        grip.addEventListener('pointerup', up);
+        grip.addEventListener('pointercancel', up);
+      });
+    }
+
+    /** Arrow keys on the grip: 24 px wider/narrower, 12 px taller/shorter. Home: the original size. */
+    _resizeKey(e) {
+      const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+      if (e.key === 'Home') this._setLayout({ w: null, fh: S.LAYOUT.FH[1], dh: S.LAYOUT.DH[1] }, true);
+      else if (step) this._setLayout(this._resized(this.layout, this.panelEl.offsetWidth, step[0], step[1]), true);
+      else return;
+      e.preventDefault();
+    }
+
+    /** Folds the panel down to the bar and the meter bridge, or opens it again. */
+    _toggleCompact() {
+      const before = this.host.offsetHeight;
+      const low = this.pos && this.pos.y + before / 2 > window.innerHeight / 2;
+      this._setLayout({ compact: !this.layout.compact }, true);
+      if (low) {
+        // In the lower half of the window the bottom edge stays put (the panel starts at the bottom right).
+        this.pos = { x: this.pos.x, y: this.pos.y + before - this.host.offsetHeight };
+        this.clamp();
+        this.on.moved(this.pos);
+      }
     }
 
     // ---------- dragging ----------

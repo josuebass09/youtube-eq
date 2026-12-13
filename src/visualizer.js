@@ -1,6 +1,6 @@
 /*
  * Canvas: real-time spectrum (1/6-octave segment bars with peak caps) + the EQ's actual response
- * curve, glowing. Also runs the panel's single animation loop: it drives the VU meters (meters.js)
+ * curve, glowing. Also runs the panel's single animation loop: it drives the loudness meter (meters.js)
  * and the bass pulse that the panel's neon follows. Colours and timings come from MASTER.md.
  */
 (function (root) {
@@ -57,7 +57,7 @@
 
   class Visualizer {
     /**
-     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, playing, readLevels }
+     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, limiter, playing, readLevels }
      * offsetDb = preamp + output gain (shifts the curve). opts: { meters, onPulse(p) }
      */
     constructor(canvas, getModel, opts = {}) {
@@ -182,7 +182,7 @@
       let busy = false;
 
       if (this.meters) {
-        busy = this.meters.step(now, dt, live ? m.readLevels : null) || busy;
+        busy = this.meters.step(now, dt, live ? m.readLevels : null, m.limiter) || busy;
         this.meters.draw(now);
       }
 
