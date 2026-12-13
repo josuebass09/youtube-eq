@@ -538,7 +538,10 @@
     /** Applies (and with save, remembers) a size: { w, fh, dh, compact }, merged into the current one. */
     _setLayout(patch, save) {
       this.layout = S.sanitizeLayout(Object.assign({}, this.layout, patch));
-      this.compactBtn.setAttribute('aria-pressed', String(this.layout.compact));
+      const folded = this.layout.compact;
+      this.compactBtn.setAttribute('aria-pressed', String(folded));
+      this.compactBtn.title = t(folded ? 'expandTitle' : 'compactTitle');
+      this.compactBtn.setAttribute('aria-label', this.compactBtn.title);
       this.clamp();
       if (save) this.on.moved(this.layout);
     }

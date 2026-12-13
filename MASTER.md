@@ -191,6 +191,6 @@ Each interactive component has five states.
 | Lamp key (ON, limiter) | key plus lamp dot | as key | as key | as key, the lamp switches | — |
 | Window (`select`, name input) | recessed glass, cyan text (DSEG14 for the mode, D-DIN for the preset and the name) | glass edge lightens | outline | — | — |
 | Fader | slot, strip and cap drawn, transparent `input[type=range]` on top | cap brightens | outline on the cap | cap brightens more | — |
-| Fold key (compact view) | key with a window icon, `aria-pressed` | as key | as key | as key; the icon folds to a strip (no transition) | — |
+| Fold key (compact view) | key with a chevron ▲, `aria-pressed`; folded: chevron ▼ in `--c-cyan`, tooltip says unfold | as key | as key | as key; the chevron flips (no transition) | — |
 | Resize grip | three engraved grooves in the bottom-right corner, 24 px hit area | grooves `brightness(1.7)` | 2 px `--c-legend` outline, inset | follows the pointer (direct manipulation, not an animation) | — |
 | Resize edge (each side and corner) | invisible 6 px strip / 12 px corner, resize cursor | cursor only | — (the grip is the keyboard handle) | follows the pointer | — |

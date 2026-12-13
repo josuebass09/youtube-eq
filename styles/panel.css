@@ -265,22 +265,26 @@
   letter-spacing: 0;
 }
 
-/* Fold key: a window icon that folds into a strip while the view is compact. */
+/* Fold key: a chevron, up (fold the faders away) or down while folded (bring them back). */
 .fold {
-  padding: 0 7px;
+  padding: 0 8px;
 }
 
 .fold .ico {
   display: block;
-  width: 11px;
-  height: 9px;
-  border: 1.5px solid currentColor;
-  border-top-width: 3px;
-  border-radius: 1px;
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-top: 2px solid currentColor;
+  transform: translateY(2px) rotate(45deg);
+}
+
+.fold[aria-pressed='true'] {
+  color: var(--c-cyan);
 }
 
 .fold[aria-pressed='true'] .ico {
-  height: 4px;
+  transform: translateY(-2px) rotate(225deg);
 }
 
 /* Narrow panel (resized, or a small window): the bar tightens so every key still fits. */
