@@ -31,6 +31,7 @@ A real equalizer for YouTube and YouTube Music, with a frequency-response curve 
 • 8, 10, 15 or 31 bands (ISO frequencies), with deep bass down to 20 Hz
 • Presets: Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble — and your own, synced with Chrome Sync
 • Live spectrum analyzer with the real combined EQ curve
+• Studio-console panel with lit faders and a glowing curve: resize it from any side or corner, or fold it down to the spectrum
 • Preamp with Auto, limiter to prevent distortion, and extra gain for quiet laptops
 • Pitch shift from −12 to +12 semitones without changing speed — practise your instrument in any key
 • A/B bypass to compare with and without EQ (Alt+Shift+B)
@@ -51,6 +52,7 @@ Un ecualizador de verdad para YouTube y YouTube Music, con una curva de respuest
 • 8, 10, 15 o 31 bandas (frecuencias ISO), con bajos profundos hasta 20 Hz
 • Presets: Flat, Parlantes, Subwoofer, Bass Boost, Voz, Loudness, Agudos, y los tuyos, sincronizados con Chrome Sync
 • Analizador de espectro en vivo con la curva real del EQ
+• Panel estilo consola de estudio con faders iluminados y curva luminosa: cambia su tamaño desde cualquier borde o esquina, o pliégalo para ver solo el espectro
 • Preamp con Auto, limitador contra la distorsión y ganancia extra para laptops con poco volumen
 • Cambio de tono de −12 a +12 semitonos sin cambiar la velocidad: practica tu instrumento en cualquier tonalidad
 • Bypass A/B para comparar con y sin EQ (Alt+Shift+B)
@@ -73,7 +75,7 @@ YouTube es una marca de Google LLC. Esta extensión no está afiliada ni respald
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's equalizer settings and custom presets (synced with Chrome Sync) and per-computer preferences such as output gain and panel position. |
+| `storage` | Saves the user's equalizer settings and custom presets (synced with Chrome Sync) and per-computer preferences such as output gain, panel position and panel size. |
 | Host access (content scripts on `https://www.youtube.com/*`, `https://music.youtube.com/*`) | Needed to process the audio of the page's video element with the Web Audio API and to show the equalizer panel on the page. The extension does not run on any other site. |
 
 **Remote code:** No, I am not using remote code. (All JavaScript is packaged in the extension; no `eval`, no external scripts.)
