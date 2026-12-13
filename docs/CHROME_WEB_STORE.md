@@ -101,4 +101,4 @@ Upload `docs/images/store/en/` to the English listing and `docs/images/store/es/
 
 The tool loads the extension in Chrome for Testing, like the E2E tests, on a local stand-in page: a `<video>` that plays synthesized music under abstract artwork, with a caption on top. There's no network access, no third-party video and no YouTube branding, and the panel is the real extension UI. Re-run it after UI changes; the captions are in `CAPTIONS` in the script.
 
-`docs/images/panel-en.png` and `panel-es.png` are cropped panel shots used by the README.
+`docs/images/panel-en.png` and `panel-es.png` are the README's panel shots, cropped from the first screenshot by the same tool.

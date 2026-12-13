@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The panel can be resized from any side or corner, down to 460 px wide; the bottom-right grip also takes the arrow keys, and double-clicking it restores the original size. The layout adapts as it gets smaller (the bar wraps, the master section narrows), and the panel gets shorter by itself when the browser window is too short for it.
+- A compact view (the key next to ×) folds the panel down to the spectrum.
+- The panel remembers its size and view on each computer.
+
+### Changed
+
+- The panel has a new look, inspired by a hybrid studio console. The faceplate is dark brushed aluminium with walnut sides, the legends are engraved in DIN, and the digital parts glow in cold neon:
+  - The fader slots light up from 0 dB to the cap: violet when boosting, blue when cutting.
+  - The response curve glows over a segment spectrum with peak caps, now across the whole panel.
+  - Faders and curve glide to their new position when you pick a preset, Flat or Auto.
+  - The light pulses with the bass while the video plays.
+  - The panel follows the system's *reduce motion* setting.
+- The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 109 KB.
+
+### Fixed
+
+- Saving two presets a moment apart could erase the second "saved" notice right away.
+
 ## [1.0.3] - 2026-12-08
 
 ### Fixed

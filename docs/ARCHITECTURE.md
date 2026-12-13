@@ -11,7 +11,7 @@ flowchart LR
     subgraph Tab["youtube.com tab"]
       CS["content.js<br/>(boot & wiring)"]
       Panel["panel.js<br/>(Shadow DOM UI)"]
-      Viz["visualizer.js<br/>(canvas)"]
+      Viz["visualizer.js<br/>(canvas, animation loop)"]
       Engine["audio-engine.js<br/>(Web Audio graph)"]
       Worklet["pitch-worklet.js<br/>(AudioWorklet)"]
       Video[("&lt;video&gt;")]
@@ -41,8 +41,8 @@ flowchart LR
 | `src/storage.js` | Load/sanitize/save settings and presets (one item per preset, migration from the old format), debounce writes, cross-tab sync | Yes, against a fake `storage.sync` with Chrome's quotas |
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
-| `src/visualizer.js` | Draws the spectrum (from the `AnalyserNode`) and the response curve | DOM |
-| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM, emits user actions | DOM |
+| `src/visualizer.js` | Draws the segment spectrum (from the `AnalyserNode`) and the glowing response curve; runs the panel's single animation loop (spectrum, curve glide, bass pulse) | DOM |
+| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts, emits user actions | DOM |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |
 
@@ -51,6 +51,7 @@ flowchart LR
 ```
 source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ─┐
                                  └──────────── dry ───────────┴→ mix → boost → limiter → master → analyser → destination
+                                                                                                └→ splitter → level L / level R
 ```
 
 - `source` is a `MediaElementAudioSourceNode` created from YouTube's `<video>`. `createMediaElementSource` can only be called once per element, so the engine caches one source per element (`WeakMap`) and switches between them when YouTube swaps the element.
@@ -58,6 +59,10 @@ source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ─
 - **A/B bypass** is a crossfade between `wet` and `dry`. Gain (`boost`) and the limiter sit *after* the mix, so A/B compares only the EQ.
 - **Limiter**: a `DynamicsCompressorNode` (threshold −1 dB, ratio 20, knee 0, 3 ms attack, 250 ms release).
 - **Analyser**: `fftSize` 8192, feeds the visualizer.
+
+## Look and motion
+
+The panel's design system (colours, type, spacing, motion timings, physics constants) lives in [MASTER.md](../MASTER.md). Every value in `styles/panel.css` and `src/visualizer.js` comes from there.
 - **Structural changes** (switching band mode, limiter on/off, pitch on/off) are done with short fades (`wet`, `master`, `eqIn`) so they don't click.
 
 ### Starting audio
@@ -82,7 +87,7 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 | `state`: enabled, mode, gains, preamp, limiter, selected preset | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
 | `state.userPresets` | `chrome.storage.sync`, one item per preset (`preset:<name>`) | `storage.sync` allows 8 KB per item and 100 KB in total, so a single list filled up at ~20 presets. Saved and deleted right away (no debounce); up to `MAX_PRESETS` (100). |
 | `device`: output gain | `chrome.storage.local` | Per computer, on purpose. |
-| `panelLocal`: open, position | `chrome.storage.local` | Per computer. |
+| `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`. |
 | `pitch` | not stored | Per tab; reset on reload. |
 
 - Everything read from storage goes through `storage.sanitize()` / `sanitizePreset()`: data may come from an older version or be corrupted.

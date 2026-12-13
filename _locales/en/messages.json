@@ -388,5 +388,21 @@
         "example": "1 tone"
       }
     }
+  },
+  "compactTitle": {
+    "message": "Compact view: fold the panel down to the spectrum",
+    "description": "Tooltip of the ▲ key next to ×, while the faders are shown."
+  },
+  "resizeLabel": {
+    "message": "Resize the panel",
+    "description": "Accessible name of the grip in the bottom-right corner."
+  },
+  "resizeTitle": {
+    "message": "Drag any side or corner to resize the panel; this grip also takes the arrow keys. Double-click: original size.",
+    "description": "Tooltip of the resize grip."
+  },
+  "expandTitle": {
+    "message": "Unfold: show the faders again",
+    "description": "Tooltip of the ▼ key next to ×, while the panel is folded down to the spectrum."
   }
 }

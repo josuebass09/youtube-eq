@@ -226,7 +226,8 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
     step('31-band layout');
     // On a wide window, 31 bands fit next to the Spanish side column (longer labels) without scrolling,
     // and the panel goes back to its base width with fewer bands.
-    await page.setViewport({ width: 1280, height: 800 });
+    // A fractional devicePixelRatio (laptop screens at 125 %) once made the meter grow on its own.
+    await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1.25 });
     const layout = async (mode) => {
       await page.evaluate((mode) => {
         const sel = document.querySelector('#yteq-host').shadowRoot.querySelector('select:not(.preset)');
@@ -245,6 +246,79 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
     assert.equal(wide.overflow, 0, `31 bands overflow the panel by ${wide.overflow}px`);
     const narrow = await layout('10');
     assert.equal(narrow.panel, 1060, `panel width with 10 bands after 31: ${narrow.panel}px`);
+
+    step('resize from the edges and compact view');
+    // With the Spanish labels (the longest), the smallest panel still fits every key of the bar.
+    const box = () =>
+      page.evaluate(() => {
+        const r = document.querySelector('#yteq-host').shadowRoot;
+        const p = r.querySelector('.panel').getBoundingClientRect();
+        const c = (sel) => {
+          const b = r.querySelector(sel).getBoundingClientRect();
+          return [b.left + b.width / 2, b.top + b.height / 2];
+        };
+        const bar = r.querySelector('.bar');
+        return {
+          left: Math.round(p.left),
+          top: Math.round(p.top),
+          right: Math.round(p.right),
+          bottom: Math.round(p.bottom),
+          w: Math.round(p.width),
+          h: Math.round(p.height),
+          grip: c('.grip'),
+          west: c('.edge.w'),
+          north: c('.edge.n'),
+          barOverflow: bar.scrollWidth - bar.clientWidth,
+          body: getComputedStyle(r.querySelector('.body')).display,
+        };
+      });
+    const drag = async (from, dx, dy) => {
+      await page.mouse.move(...from);
+      await page.mouse.down();
+      await page.mouse.move(from[0] + dx, from[1] + dy, { steps: 6 });
+      await page.mouse.up();
+      return box();
+    };
+    const full = await box();
+    // Left side: the right side stays put.
+    const west = await drag(full.west, 200, 0);
+    assert.equal(west.w, full.w - 200, `width after dragging the left side: ${west.w}px`);
+    assert.ok(Math.abs(west.right - full.right) <= 1, `the right side moved: ${full.right} → ${west.right}`);
+    // Top side: the bottom stays put.
+    const north = await drag(west.north, 0, 50);
+    assert.ok(north.h < west.h - 30, `height after dragging the top side: ${west.h}px → ${north.h}px`);
+    assert.ok(Math.abs(north.bottom - west.bottom) <= 1, `the bottom moved: ${west.bottom} → ${north.bottom}`);
+    // Grip: down to the smallest size, slowly, checking that the width follows the pointer.
+    await page.mouse.move(...north.grip);
+    await page.mouse.down();
+    for (let k = 1; k <= 8; k++) {
+      await page.mouse.move(north.grip[0] - 40 * k, north.grip[1] - 8 * k);
+      await sleep(60);
+      const b = await box();
+      assert.equal(b.w, Math.max(460, north.w - 40 * k), `step ${k}: width ${b.w}px`);
+    }
+    await page.mouse.move(north.grip[0] - 900, north.grip[1] - 300, { steps: 4 });
+    await page.mouse.up();
+    const small = await box();
+    assert.equal(small.w, 460, `smallest panel width: ${small.w}px`);
+    assert.equal(small.barOverflow, 0, `the bar overflows by ${small.barOverflow}px`);
+    // A fractional devicePixelRatio once made a canvas feed its size back into the layout.
+    await sleep(500);
+    assert.deepEqual(await box(), small, 'the panel kept changing size after the drag');
+    await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.fold').click());
+    const folded = await box();
+    assert.equal(folded.body, 'none');
+    assert.ok(folded.h < 180, `compact height: ${folded.h}px`);
+    await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.fold').click());
+    await page.mouse.click(...(await box()).grip, { count: 2 });
+    const reset = await box();
+    assert.equal(reset.w, 1060, `width after double-click on the grip: ${reset.w}px`);
+    assert.equal(reset.h, full.h, `height after double-click on the grip: ${reset.h}px`);
+    // A window too short for the panel: it gets shorter to fit, and grows back.
+    await page.setViewport({ width: 1280, height: 300, deviceScaleFactor: 1.25 });
+    await waitFor(async () => (await box()).h <= 300, 'the panel to fit a 300 px tall window');
+    await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1.25 });
+    await waitFor(async () => (await box()).h === full.h, 'the panel to grow back');
 
     assert.deepEqual(errors, []);
   } finally {

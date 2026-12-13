@@ -318,5 +318,17 @@
         "example": "1 tone"
       }
     }
+  },
+  "compactTitle": {
+    "message": "Vista compacta: plegar el panel y dejar solo el espectro"
+  },
+  "resizeLabel": {
+    "message": "Cambiar el tamaño del panel"
+  },
+  "resizeTitle": {
+    "message": "Arrastra cualquier borde o esquina para cambiar el tamaño del panel; este agarre también responde a las flechas. Doble clic: tamaño original."
+  },
+  "expandTitle": {
+    "message": "Desplegar: mostrar otra vez los faders"
   }
 }

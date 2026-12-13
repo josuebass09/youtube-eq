@@ -54,7 +54,13 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["styles/panel.css", "src/pitch-worklet.js"],
+      "resources": [
+        "styles/panel.css",
+        "src/pitch-worklet.js",
+        "fonts/D-DIN.ttf",
+        "fonts/D-DIN-Bold.ttf",
+        "fonts/DSEG14Classic-Regular.woff2"
+      ],
       "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"]
     }
   ]

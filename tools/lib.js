@@ -6,7 +6,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 
 /** Files and folders that make up the extension (what goes into the Chrome Web Store .zip). */
-const EXTENSION_ENTRIES = ['manifest.json', 'background.js', 'src', 'styles', 'icons', '_locales'];
+const EXTENSION_ENTRIES = ['manifest.json', 'background.js', 'src', 'styles', 'fonts', 'icons', '_locales'];
 
 const CRC_TABLE = new Uint32Array(256).map((_, n) => {
   let c = n;
