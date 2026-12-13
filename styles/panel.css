@@ -138,6 +138,16 @@
   display: none !important;
 }
 
+/* Only for screen readers (live announcements). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------- the body: walnut cheeks, brushed faceplate, screws ---------- */
 
 .cheek {

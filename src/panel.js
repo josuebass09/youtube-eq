@@ -86,6 +86,8 @@
       this._confirmDel = null;
       this._glideTimer = null;
       this._hideTimer = null;
+      this._returnFocus = null;
+      this._pitchSaid = null;
       this.onFonts = null;
     }
 
@@ -103,6 +105,18 @@
         this.clamp();
       });
       this.root.addEventListener('pointerdown', () => this.on.interact());
+      // Escape closes the panel; focus goes back to where it was before it entered the panel.
+      host.addEventListener('focusin', (e) => {
+        if (e.relatedTarget && e.relatedTarget !== host) this._returnFocus = e.relatedTarget;
+      });
+      this.root.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !this.open) return;
+        e.preventDefault();
+        const back = this._returnFocus;
+        this.on.close();
+        if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+        else if (this.root.activeElement) this.root.activeElement.blur();
+      });
       this.root.append(css, this._build());
       this._setLayout(this.layout || {});
       // A small window narrows the panel too (CSS max-width): the responsive steps follow.
@@ -178,6 +192,7 @@
       this.limiterChk.checked = state.limiter;
       this.enabledTxt.textContent = state.enabled ? 'ON' : 'OFF';
       this.enabledBtn.classList.toggle('on', state.enabled);
+      this.enabledBtn.setAttribute('aria-pressed', String(state.enabled));
       this.panelEl.classList.toggle('bypassed', !state.enabled);
       this.modeSel.value = String(state.mode);
       this._renderPresets(state);
@@ -235,7 +250,10 @@
         hidden: true,
         onkeydown: (e) => {
           if (e.key === 'Enter') this._commitSave();
-          else if (e.key === 'Escape') this._cancelSave();
+          else if (e.key === 'Escape') {
+            e.preventDefault(); // cancels the name only; the panel stays open
+            this._cancelSave();
+          }
         },
       });
       this.saveBtn = h('button', {
@@ -250,7 +268,7 @@
         title: t('deleteTitle'),
         onclick: () => this._deleteClick(),
       });
-      this.statusEl = h('span', { class: 'status' });
+      this.statusEl = h('span', { class: 'status', role: 'status' }); // read out by screen readers
       this.compactBtn = h(
         'button',
         {
@@ -320,6 +338,7 @@
         onclick: () => this.on.pitch(this.pitch - 1),
       });
       this.pitchVal = h('span', { class: 'pitch-val', ondblclick: () => this.on.pitch(0) });
+      this.pitchSaid = h('span', { class: 'sr-only', 'aria-live': 'polite' }); // the new pitch, read out
 
       const side = h('div', { class: 'side' }, [
         h('div', { class: 'band preamp' }, [
@@ -334,7 +353,7 @@
         ]),
         h('div', { class: 'master' }, [
           h('div', { class: 'band pitch' }, [
-            h('div', { class: 'pitch-ctrl' }, [this.pitchUp, this.pitchVal, this.pitchDown]),
+            h('div', { class: 'pitch-ctrl' }, [this.pitchUp, this.pitchVal, this.pitchDown, this.pitchSaid]),
             h('span', { class: 'freq', text: t('labelPitch') }),
           ]),
           h('div', { class: 'side-ctrls' }, [
@@ -369,7 +388,7 @@
         this._initResize(edge, dir);
         return edge;
       });
-      this.panelEl = h('div', { class: 'panel', lang: t('langCode') }, [
+      this.panelEl = h('div', { class: 'panel', lang: t('langCode'), role: 'dialog', 'aria-label': t('extName') }, [
         deco('cheek'),
         h('div', { class: 'face' }, [
           deco('screw tl'),
@@ -391,7 +410,7 @@
      * One fader: the slot, the light strips and the cap are drawn; a transparent range input sits on
      * top, so keyboard, screen readers, dragging and double-click stay native.
      */
-    _fader({ min, max, title, oninput, ondblclick, shelf }) {
+    _fader({ min, max, name, title, oninput, ondblclick, shelf }) {
       const input = h('input', {
         type: 'range',
         class: 'vslider',
@@ -399,6 +418,8 @@
         max,
         step: B.GAIN_STEP,
         title,
+        'aria-label': name, // h() skips it when there is no name (Pre and Gain are named by their tooltip)
+        'aria-orientation': 'vertical',
         oninput,
         ondblclick,
       });
@@ -421,7 +442,8 @@
         const b = this._fader({
           min: B.GAIN_MIN,
           max: B.GAIN_MAX,
-          title: t(shelf ? 'bandShelfTitle' : 'bandTitle', [label]),
+          name: B.formatFreqUnit(f), // what a screen reader says; the tooltip becomes the description
+          title: t(shelf ? 'bandShelfTitle' : 'bandTitle', [B.formatFreqUnit(f)]),
           oninput: (e) => this.on.gain(i, Number(e.target.value)),
           ondblclick: () => this.on.gain(i, 0),
           shelf,
@@ -437,6 +459,7 @@
     _setSlider(b, db) {
       b.input.value = String(db);
       b.val.textContent = B.formatDb(db);
+      b.input.setAttribute('aria-valuetext', B.formatDb(db) + ' dB');
       b.val.classList.toggle('pos', db > 0);
       b.val.classList.toggle('neg', db < 0);
       const p = (b.max - db) / (b.max - b.min); // 0 = top, 1 = bottom
@@ -457,6 +480,9 @@
       this.pitchVal.classList.toggle('pos', st > 0);
       this.pitchVal.classList.toggle('neg', st < 0);
       this.pitchVal.title = t('pitchValueTitle', [B.describePitch(st, t)]);
+      // Read the new pitch out when it changes (not when the panel first shows it).
+      if (this._pitchSaid !== null && this._pitchSaid !== st) this.pitchSaid.textContent = B.describePitch(st, t);
+      this._pitchSaid = st;
       this.pitchUp.disabled = st >= B.PITCH_MAX;
       this.pitchDown.disabled = st <= B.PITCH_MIN;
     }

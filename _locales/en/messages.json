@@ -138,22 +138,22 @@
     "description": "Help line at the bottom of the panel."
   },
   "bandTitle": {
-    "message": "$FREQ$ Hz (double-click = 0 dB)",
+    "message": "$FREQ$ (double-click = 0 dB)",
     "description": "Tooltip of a band slider.",
     "placeholders": {
       "freq": {
         "content": "$1",
-        "example": "1k"
+        "example": "1 kHz"
       }
     }
   },
   "bandShelfTitle": {
-    "message": "$FREQ$ Hz and everything below down to 20 Hz (low-shelf) — double-click = 0 dB",
+    "message": "$FREQ$ and everything below down to 20 Hz (low-shelf) — double-click = 0 dB",
     "description": "Tooltip of the lowest (low-shelf) band slider.",
     "placeholders": {
       "freq": {
         "content": "$1",
-        "example": "31"
+        "example": "31.5 Hz"
       }
     }
   },

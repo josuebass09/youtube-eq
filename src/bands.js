@@ -196,6 +196,11 @@
     return String(Math.round((f / 1000) * 100) / 100) + 'k';
   }
 
+  /** With its unit, for tooltips and screen readers: "31.5 Hz", "1 kHz", "12.5 kHz". */
+  function formatFreqUnit(f) {
+    return f < 1000 ? f + ' Hz' : formatFreq(f).slice(0, -1) + ' kHz';
+  }
+
   function formatDb(db) {
     const v = Math.round(db * 10) / 10;
     if (v === 0) return '0';
@@ -231,6 +236,7 @@
     curveDb,
     logspace,
     formatFreq,
+    formatFreqUnit,
     formatDb,
   };
 })(globalThis);
