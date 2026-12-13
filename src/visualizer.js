@@ -57,7 +57,7 @@
 
   class Visualizer {
     /**
-     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, limiter, playing, readLevels }
+     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, playing, readLevels }
      * offsetDb = preamp + output gain (shifts the curve). opts: { meters, onPulse(p) }
      */
     constructor(canvas, getModel, opts = {}) {
@@ -182,7 +182,7 @@
       let busy = false;
 
       if (this.meters) {
-        busy = this.meters.step(now, dt, live ? m.readLevels : null, m.limiter) || busy;
+        busy = this.meters.step(now, dt, live ? m.readLevels : null) || busy;
         this.meters.draw(now);
       }
 

@@ -24,7 +24,7 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 
 - **8, 10, 15 or 31 bands** (ISO center frequencies). Switching modes keeps the shape of your curve.
 - **Deep bass down to 20 Hz.** In 8/10/15-band modes the lowest band is a low-shelf (marked `↓`) that lifts everything below it; 31-band mode has an exact 20 Hz band for subwoofers.
-- **What you see is what you hear.** The glowing curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer. A loudness meter shows how loud the output is in LUFS (YouTube plays music at about −14 LUFS) and how many dB the limiter is cutting.
+- **What you see is what you hear.** The glowing curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer. A loudness meter shows how loud the output is in LUFS (YouTube plays music at about −14 LUFS); its PEAK light tells you when the limiter is working hard.
 - **A studio-console panel:** faders that light up (violet when boosting, blue when cutting), segment displays and a lit meter needle with real ballistics. Resize it from the corner, or fold it down to the spectrum and the meter. It follows your system's *reduce motion* setting.
 - **Presets:** Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble — plus your own, synced across your computers with Chrome Sync.
 - **Preamp with Auto** (lowers it just enough so the curve never goes above 0 dB) and a **limiter** to prevent clipping.

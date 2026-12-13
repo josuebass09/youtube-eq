@@ -24,7 +24,7 @@ Hasta 31 bandas, curva de respuesta real, sin rastreo, sin peticiones de red, si
 
 - **8, 10, 15 o 31 bandas** (frecuencias ISO). Al cambiar de modo, la curva se adapta.
 - **Bajos hasta 20 Hz.** En 8/10/15 bandas la banda más baja es low-shelf (etiqueta `↓`) y sube todo lo que está por debajo; en 31 bandas hay una banda exacta en 20 Hz, el modo más preciso para subwoofer.
-- **Lo que ves es lo que suena.** La curva luminosa es la respuesta combinada de todos los filtros (las bandas vecinas se suman), dibujada sobre un analizador de espectro en vivo. Un medidor de loudness muestra qué tan fuerte sale el audio en LUFS (YouTube reproduce la música a unos −14 LUFS) y cuántos dB está recortando el limitador.
+- **Lo que ves es lo que suena.** La curva luminosa es la respuesta combinada de todos los filtros (las bandas vecinas se suman), dibujada sobre un analizador de espectro en vivo. Un medidor de loudness muestra qué tan fuerte sale el audio en LUFS (YouTube reproduce la música a unos −14 LUFS); su luz PEAK avisa cuando el limitador está trabajando fuerte.
 - **Un panel de consola de estudio:** faders que se iluminan (violeta al subir, azul al bajar), displays de segmentos y un medidor de aguja iluminado con inercia real. Cambia su tamaño desde la esquina o pliégalo para ver solo el espectro y el medidor. Respeta la opción de *reducir movimiento* de tu sistema.
 - **Presets:** Flat, Parlantes, Subwoofer, Bass Boost, Voz, Loudness, Agudos, y los tuyos, sincronizados entre tus computadoras con Chrome Sync.
 - **Preamp con Auto** (lo baja lo justo para que la curva no pase de 0 dB) y **limitador** contra la distorsión.

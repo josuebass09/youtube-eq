@@ -44,7 +44,7 @@ flowchart LR
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
 | `src/visualizer.js` | Draws the segment spectrum (from the `AnalyserNode`) and the glowing response curve; runs the panel's single animation loop (meters, curve glide, bass pulse) | DOM |
-| `src/meters.js` | Loudness meter: momentary/short-term LUFS from the K-weighted taps, needle ballistics, GR LEDs, PEAK LED, cached face | DOM |
+| `src/meters.js` | Loudness meter: momentary LUFS from the K-weighted taps, needle ballistics, PEAK LED, cached face | DOM |
 | `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts, emits user actions | DOM |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |

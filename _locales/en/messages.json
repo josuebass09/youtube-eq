@@ -390,12 +390,12 @@
     }
   },
   "metersLabel": {
-    "message": "Loudness meter (LUFS) with the limiter's gain reduction",
+    "message": "Loudness meter (LUFS)",
     "description": "Accessible name of the loudness meter."
   },
   "metersTitle": {
-    "message": "Loudness after the EQ, in LUFS: the needle shows the last 0.4 s, the number the last 3 s. YouTube plays music at about −14 LUFS (▲). GR = dB the limiter is cutting; PEAK = the signal hit full scale.",
-    "description": "Tooltip of the loudness meter. LUFS, GR and PEAK are the labels printed on it."
+    "message": "Loudness after the EQ, in LUFS (the last 0.4 s). YouTube plays music at about −14 LUFS (▲). PEAK lights up when the limiter is cutting more than 1 dB or the signal hits full scale: if it stays on, lower Gain or the bands.",
+    "description": "Tooltip of the loudness meter. LUFS and PEAK are the labels printed on it."
   },
   "compactTitle": {
     "message": "Compact view (spectrum and meter only)",

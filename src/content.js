@@ -171,7 +171,6 @@
       q: mode.q,
       offsetDb: state.preampDb + device.boostDb, // the curve shows the total gain
       enabled: state.enabled,
-      limiter: state.limiter,
       playing: !!video && !video.paused && !video.ended,
       readLevels,
     };

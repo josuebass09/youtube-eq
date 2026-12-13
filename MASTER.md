@@ -17,14 +17,13 @@ digital layer glows in cold neon:
 
 The analog parts stay warm and the digital parts are cold.
 
-**First screen.** The meter bridge reads the real YouTube audio after the EQ: the loudness needle
-and its readout, plus the spectrum with the EQ curve over it. Below are the lit faders at the
-preset's positions. When the video is paused, the needle rests on the left stop, the readout shows
-dashes and the spectrum is dark. The strips and the curve still show the EQ.
+**First screen.** The meter bridge reads the real YouTube audio after the EQ: the loudness needle,
+plus the spectrum with the EQ curve over it. Below are the lit faders at the preset's positions.
+When the video is paused, the needle rests on the left stop and the spectrum is dark. The strips
+and the curve still show the EQ.
 
 **Interaction.** Everything moves like hardware, and the light responds to the music:
 - **Needle:** VU ballistics.
-- **GR LEDs:** follow the limiter.
 - **PEAK LED:** holds.
 - **Lamps:** filament on and off.
 - **Keys:** sink 1 px when pressed.
@@ -48,9 +47,9 @@ dashes and the spectrum is dark. The strips and the curve still show the EQ.
 - backlit meter faces
 - cold neon glow, only on light sources (strips, curve, segments, readouts)
 - unlit "ghost" segments
-- a red PEAK LED and a row of amber GR LEDs
+- a red PEAK LED
 - spaced capital legends
-- the needle, the LEDs and the light pulse moving while audio plays
+- the needle, the PEAK LED and the light pulse moving while audio plays
 
 ## Colour
 
@@ -76,8 +75,8 @@ Each colour has one job.
 | `--c-blue` | `#3f6dff` | **cut**: band below 0 dB, middle of the spectrum |
 | `--c-ghost` | `#13233d` | unlit segments |
 | `--c-green` / `--c-green-off` | `#6fd16a` / `#2b3a2a` | **engaged** lamp (EQ ON, limiter) |
-| `--c-peak` / `--c-peak-off` | `#ff3b2f` / `#4a1612` | **overload**: PEAK LED, GR LEDs from 8 dB (lights, not text) |
-| `--c-gr` / `--c-gr-off` | `#e9c46a` / `#3a2f16` | **limiting**: GR LEDs, lit / unlit |
+| `--c-peak` / `--c-peak-off` | `#ff3b2f` / `#4a1612` | **overload**: PEAK LED (a light, not text) |
+| `--c-housing` | `#2b2925` | the dark housing the needle comes out of |
 | `--c-err` | `#ff7466` | error status text (overload family, lightened for text contrast) |
 | `--c-warn` | `#e9c46a` | warning status text |
 | `--c-key-hi` / `--c-key-lo` / `--c-key-edge` | `#4a4b50` / `#36373b` / `#17171a` | raised key |
@@ -87,7 +86,7 @@ Each colour has one job.
 | `--c-cap-gain` / `--c-cap-gain-hi` / `--c-cap-gain-lo` | `#b8382a` / `#d4513e` / `#c2412f` | output gain fader cap (master red) |
 | `--c-screw-hi` / `--c-screw-mid` / `--c-screw-lo` / `--c-screw-slot` | `#e2e2e2` / `#8a8a8a` / `#3b3b3b` / `#2a2a2a` | screw heads |
 | `--c-glass-top` / `--c-glass-hover` | `#03060c` / `#1d3142` | display glass top edge / window edge on hover |
-| `--c-bezel` / `--c-vu-unlit` | `#0f0f10` / `#2a241a` | meter bezel and face/window divider / meter face before its lamp lights |
+| `--c-bezel` / `--c-vu-unlit` | `#0f0f10` / `#2a241a` | meter bezel / meter face before its lamp lights |
 
 **Shading** isn't a palette colour. It's black or white at low alpha: black for shadows and wells,
 white for highlights and the glass sheen. A **glow** is the emitting token's own value at alpha
@@ -101,8 +100,6 @@ Contrast (computed with the WCAG formula):
 | legend on key | 7.9 : 1 |
 | legend-mute on face | 5.5 : 1 (4.75 on face-hi) |
 | ink on cream | 13.4 : 1 (10.0 on cream-edge) |
-| legend on glass (GR, PEAK) | 13.4 : 1 |
-| legend-mute on glass (LUFS S, GR OFF) | 7.5 : 1 |
 | cyan on glass | 13.6 : 1 |
 | violet on glass | 5.3 : 1 |
 | blue on glass | 4.7 : 1 |
@@ -120,8 +117,6 @@ Contrast (computed with the WCAG formula):
   readouts: the pitch display and the mode window. Its segments are real 14-segment glyphs.
   - **The small readouts stay in D-DIN bold, in cyan:** the per-band dB strip, Pre and Gain. At
     9 px, DSEG's decimal point vanishes and "+4.5" reads as "+45".
-  - **The loudness readout is D-DIN bold too** (13–24 px with the display height): its decimal
-    is the point of the reading.
   - **The preset window and the name field also stay in D-DIN:** preset names have accents (é, ñ)
     that DSEG doesn't draw.
 - **Fallbacks:**
@@ -149,8 +144,9 @@ Contrast (computed with the WCAG formula):
   - Cheeks are 16 px.
   - The faceplate's inner padding is 12 px.
   - Band strips are at least 24 px wide.
-  - The master column is 308 px, the width of the loudness meter above it. In the meter, the cream
-    face takes 62 % and the glass window the rest.
+  - The master column is 308 px, the width of the loudness meter above it. The meter is one wide
+    face: its pivot sits below the bottom edge (radius = min(56.5 % of the width, 1.69 × the
+    height)), so the arc spans most of the box at any display height.
 - **Panel size** (corner grip, remembered per computer, `storage.LAYOUT`):
   - Width: 1060 px by default (wider if 31 bands need it), 580 px at least. The bands get narrower,
     then scroll.
@@ -194,12 +190,9 @@ Contrast (computed with the WCAG formula):
   over the channels: LUFS = −0.691 + 10·log10(z).
   - The needle shows the momentary loudness (400 ms). The scale is linear in dB from −30 to −2
     LUFS across ±48°, numbered every 6 dB from −26. A triangle marks −14 LUFS, YouTube's reference;
-    the red zone starts at −8. On a face shorter than 60 px of radius, only −26, −14 and −2 are numbered.
-  - The readout shows the short-term loudness (3 s) and changes 4 times a second.
-- **GR LEDs:** 10, lit at 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10 and 12 dB of limiter reduction; from 8 dB
-  they're red. With the limiter off they stay unlit and the value reads OFF.
-- **PEAK LED:** lights when a sample reaches full scale (≥ 0.999). It holds 1200 ms, then fades over
-  300 ms.
+    the red zone starts at −8.
+- **PEAK LED:** lights when the limiter reduces the level by more than 1 dB, or when a sample
+  reaches full scale (≥ 0.999). It holds 1200 ms, then fades over 300 ms.
 - **Spectrum peak caps:** hold 600 ms, then fall at 20 dB/s.
 - **Bass pulse:** an envelope follower on the 30–120 Hz energy, with a 30 ms attack and a 250 ms
   release. It only runs while audio plays.
@@ -222,4 +215,4 @@ Each interactive component has five states.
 | Fader | slot, strip and cap drawn, transparent `input[type=range]` on top | cap brightens | outline on the cap | cap brightens more | — |
 | Fold key (compact view) | key with a window icon, `aria-pressed` | as key | as key | as key; the icon folds to a strip (no transition) | — |
 | Resize grip | three engraved grooves in the bottom-right corner, 24 px hit area | grooves `brightness(1.7)` | 2 px `--c-legend` outline, inset | follows the pointer (direct manipulation, not an animation) | — |
-| Loudness meter | canvas: face and window cached, needle, LEDs and readout per frame | — | — | — | — |
+| Loudness meter | canvas: face cached, needle and PEAK LED per frame | — | — | — | — |
