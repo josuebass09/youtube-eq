@@ -199,6 +199,50 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.pitch button.step').click());
     await waitFor(async () => (await panelState(page)).pitch === '+1', 'tono +1');
 
+    step('accessibility');
+    // What a screen reader gets: each fader's frequency, value and orientation; the ON key's state;
+    // the pitch read out when it changes.
+    const ax = [];
+    const walk = (n) => {
+      if (!n) return;
+      ax.push(n);
+      (n.children || []).forEach(walk);
+    };
+    walk(await page.accessibility.snapshot({ interestingOnly: true }));
+    const band = ax.find((n) => n.role === 'slider' && n.name === '1 kHz');
+    assert.ok(band, `no slider named "1 kHz" (sliders: ${ax.filter((n) => n.role === 'slider').map((n) => n.name)})`);
+    assert.equal(band.orientation, 'vertical');
+    // aria-valuetext isn't in the DevTools accessibility tree (not even for ARIA sliders): check the DOM.
+    const valuetext = await page.evaluate(
+      () => document.querySelector('#yteq-host').shadowRoot.querySelector('input[aria-label="1 kHz"]').getAttribute('aria-valuetext'),
+    );
+    assert.match(String(valuetext), /^[+-]?\d+(\.\d)? dB$/, `1 kHz value text: ${valuetext}`);
+    assert.match(String(band.description), /double-click = 0 dB/, `1 kHz description: ${band.description}`);
+    for (const name of [en.preampName.message, en.boostName.message]) {
+      assert.ok(ax.find((n) => n.role === 'slider' && n.name === name), `no slider named "${name}"`);
+    }
+    const on = ax.find((n) => n.role === 'button' && n.name === 'ON');
+    assert.equal(on && on.pressed, true, 'the ON key is a pressed toggle');
+    const said = await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('[aria-live]').textContent);
+    assert.match(said, /semitone/, `pitch read out: "${said}"`);
+
+    step('escape');
+    // Escape inside the name field only cancels the name; Escape anywhere else closes the panel.
+    await page.evaluate((title) => {
+      const r = document.querySelector('#yteq-host').shadowRoot;
+      [...r.querySelectorAll('button')].find((b) => b.title === title).click();
+      r.querySelector('input.name').focus();
+    }, en.saveTitle.message);
+    await page.keyboard.press('Escape');
+    const named = await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('input.name').hidden);
+    assert.equal(named, true, 'Escape in the name field cancels the name');
+    assert.ok((await panelState(page)).shown, 'and leaves the panel open');
+    await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.bands input').focus());
+    await page.keyboard.press('Escape');
+    await waitFor(async () => !(await panelState(page)).shown, 'panel closed by Escape');
+    await send('toggle-panel');
+    await waitFor(async () => (await panelState(page)).shown, 'panel open again');
+
     step('cerrar');
     // Close.
     await send('toggle-panel');

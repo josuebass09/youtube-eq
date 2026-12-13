@@ -105,20 +105,20 @@
     "message": "Alt+Shift+E panel · Alt+Shift+B comparar A/B · doble click en un slider = 0 dB · Tono: ▲▼ de a medio tono, doble click en el número = original"
   },
   "bandTitle": {
-    "message": "$FREQ$ Hz (doble click = 0 dB)",
+    "message": "$FREQ$ (doble click = 0 dB)",
     "placeholders": {
       "freq": {
         "content": "$1",
-        "example": "1k"
+        "example": "1 kHz"
       }
     }
   },
   "bandShelfTitle": {
-    "message": "$FREQ$ Hz y todo lo de abajo hasta 20 Hz (low-shelf) — doble click = 0 dB",
+    "message": "$FREQ$ y todo lo de abajo hasta 20 Hz (low-shelf) — doble click = 0 dB",
     "placeholders": {
       "freq": {
         "content": "$1",
-        "example": "31"
+        "example": "31.5 Hz"
       }
     }
   },
@@ -330,5 +330,11 @@
   },
   "expandTitle": {
     "message": "Desplegar: mostrar otra vez los faders"
+  },
+  "preampName": {
+    "message": "Preamplificador"
+  },
+  "boostName": {
+    "message": "Ganancia de salida"
   }
 }

@@ -220,3 +220,11 @@ test('tono: pitchRatio', () => {
   close(B.pitchRatio(7), 1.4983, 1e-4);
   // describePitch (translated text) is tested in i18n.test.js.
 });
+
+test('formatFreqUnit: frequencies with their unit, for tooltips and screen readers', () => {
+  assert.equal(B.formatFreqUnit(31.5), '31.5 Hz');
+  assert.equal(B.formatFreqUnit(500), '500 Hz');
+  assert.equal(B.formatFreqUnit(1000), '1 kHz');
+  assert.equal(B.formatFreqUnit(1250), '1.25 kHz');
+  assert.equal(B.formatFreqUnit(12500), '12.5 kHz');
+});

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Better screen reader support: each fader is announced by its name and value (for example "1 kHz, +3 dB" or "Output gain, 0 dB"), the ON key says whether it's pressed, and the status messages and the new pitch are read out.
+- Escape closes the panel and gives the focus back to the page. In the preset name field it only cancels the name.
+
 ## [1.0.4] - 2026-12-12
 
 ### Added
