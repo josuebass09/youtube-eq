@@ -1,8 +1,11 @@
 # Design system: the hybrid console
 
 The single source of truth for the panel's look and motion. Every colour, size, radius, shadow,
-duration and easing in `styles/panel.css` and `src/visualizer.js` comes from here.
-If you need a value that isn't listed, add it here first.
+duration and easing in `styles/panel.css`, `styles/theme-*.css`, `src/visualizer.js` and the options
+page comes from here. If you need a value that isn't listed, add it here first.
+
+The sections below describe the default theme, the studio console. The other themes keep its
+layout, sizes and motion, and change colours and materials: see [Themes](#themes).
 
 ## Theses (validated)
 
@@ -180,6 +183,59 @@ Contrast (computed with the WCAG formula):
 **Reduced motion** (`prefers-reduced-motion: reduce`):
 - The pulse is off and the light stays steady.
 - Faders, strips, curve and lamps change without transition.
+
+## Themes
+
+A theme is a set of overrides on `.panel[data-theme='<id>']`, in `styles/theme-<id>.css`:
+- **Tokens:** the same custom properties as the console. The names keep the console's roles: `--c-cyan` is
+  *information*, `--c-violet` is *boost*, `--c-blue` is *cut* and `--c-green` is *engaged*, whatever
+  colour the theme gives them.
+- **Materials:** overrides for the components whose material changes (cheeks, face, bar, keys,
+  fader parts, display).
+- **The spectrum:** the canvas reads `--viz-*` from the panel when the theme changes (`readPalette` in
+  `src/visualizer.js`): its colours, the bar colours at the bottom, middle and top, `--viz-bar-zones`
+  (`smooth` gradient or `hard` LED zones at 60 % and 85 %), `--viz-bar-shape` (`segments` or
+  `lines`), and the segment size `--viz-seg` / `--viz-gap`.
+- **What stays the same:** the layout, the sizes, the motion timings and reduced motion. Themes
+  never move things around, so switching is instant and nothing breaks.
+
+The theme is chosen on the options page (`options/`), saved in `chrome.storage.sync` (`theme`) and
+applied to open YouTube tabs right away. The page's previews are miniatures built from the same
+stylesheets.
+
+| Theme | Id | Thesis | Spectrum |
+|---|---|---|---|
+| Studio console (default) | `console` | The theses above: brushed aluminium, walnut, cream legends, cold neon. | Cyan→blue→violet segments, 3/2 px |
+| Sci-fi HUD | `hud` | A starship display: blue-black glass with a 16 px grid, ice hairlines, corners cut on the diagonal (12 px on the panel, 5 px on keys and windows), lime for what's engaged or boosted, blue for cuts. Screws become corner brackets, the cheeks become rails of lime light. Keys are outlined and have no travel; caps are hollow; strips are energy bars. | Thin lines, blue→ice→lime, a dash for each peak |
+| Cassette deck | `deck` | An 80s cassette deck: matte black plastic under a brushed aluminium top strip with black legends, aluminium side trims, a fluorescent (VFD) display in blue-green, red LEDs, black piano keys with 2 px travel, black plastic caps, strips as LED columns. Boost is amber, cut is blue. | LED ladder: green, amber from 60 %, red from 85 %, 2/2 px |
+
+**Sci-fi HUD colours:** face `#070b11`/`#0b121b`/`#04070b`, legend (ice) `#d6ecff`, legend-mute
+`#86a3bd`, information `#7fd8ff`, core `#eef9ff`, boost and engaged (lime) `#b6ff3b`, cut `#3f8cff`,
+gain cap `#ff6a3d`, outlines at rest `#2c4a66`, cap index line `#6fa6d2`, spectrum ghost `#1a3a55`.
+
+**Cassette deck colours:** face `#151517`/`#1c1c1f`/`#0f0f11`, legend `#e9e9e6`, legend-mute
+`#9a9c9f`, VFD `#5ef2d0`, core `#dcfff5`, boost (amber) `#ffb340`, cut `#2fb4ff`, engaged LED
+`#ff3b2f`, aluminium `#e1e3e6`/`#b7babf`/`#8d9096` with ink `#141517`, status on aluminium: warning
+`#4a2e00`, error `#701008`, ok `#123f0e`. Spectrum LEDs: green `rgb(61,255,110)`, amber
+`rgb(255,194,61)`, red `rgb(255,59,47)`, unlit `#0c2a1e`.
+
+Contrast (WCAG formula; the aluminium strip checked against its darker middle, `#a3a6ab`):
+
+| Pair | Ratio |
+|---|---|
+| HUD legend on face | 16.3 : 1 |
+| HUD legend-mute on face | 7.5 : 1 |
+| HUD information on glass | 12.7 : 1 |
+| Deck legend on face | 15.0 : 1 |
+| Deck legend-mute on face | 6.6 : 1 |
+| Deck ink on aluminium | 7.5 : 1 |
+| Deck warning / error / ok on aluminium | 5.1 / 4.9 / 4.9 : 1 |
+| Deck VFD on glass | 14.5 : 1 |
+
+**Adding a theme:** add its id to `THEMES` in `src/storage.js` (and in `tools/screenshots.js`),
+write `styles/theme-<id>.css`, list it in `web_accessible_resources`, add a card to
+`options/options.html` with its `theme<Name>` and `theme<Name>Desc` strings in every language, and
+document it here. `tests/manifest.test.js` checks that the pieces match.
 
 ## Components
 

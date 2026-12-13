@@ -104,7 +104,8 @@ async function launch(lang) {
       30000,
     );
 
-  return { browser, page, worker, send, errors };
+  const extId = new URL(swTarget.url()).host;
+  return { browser, page, worker, send, errors, extId };
 }
 
 /** Reads the panel's visible state (Shadow DOM). */
@@ -146,7 +147,7 @@ async function waitFor(fn, what, timeout = 8000) {
 }
 
 test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, async () => {
-  const { browser, page, worker, send, errors } = await launch('en');
+  const { browser, page, worker, send, errors, extId } = await launch('en');
   const en = messages('en');
   try {
     const name = await worker.evaluate(() => chrome.runtime.getManifest().name);
@@ -198,6 +199,28 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     // Pitch +1 semitone.
     await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.pitch button.step').click());
     await waitFor(async () => (await panelState(page)).pitch === '+1', 'tono +1');
+
+    step('themes');
+    // The options page sets the theme; the open YouTube tab follows, canvas palette included.
+    const themeOf = () =>
+      page.evaluate(() => {
+        const p = document.querySelector('#yteq-host').shadowRoot.querySelector('.panel');
+        return { id: p.dataset.theme, shape: getComputedStyle(p).getPropertyValue('--viz-bar-shape').trim() };
+      });
+    assert.deepEqual(await themeOf(), { id: 'console', shape: 'segments' });
+    const options = await browser.newPage();
+    await options.goto(`chrome-extension://${extId}/options/options.html`);
+    await options.waitForSelector('input[value="hud"]');
+    assert.equal(await options.$eval('input[value="console"]', (r) => r.checked), true, 'console is checked by default');
+    await options.click('input[value="hud"]');
+    await waitFor(async () => (await themeOf()).id === 'hud', 'the panel switches to the HUD theme');
+    assert.equal((await themeOf()).shape, 'lines');
+    await options.click('input[value="deck"]');
+    await waitFor(async () => (await themeOf()).id === 'deck', 'the panel switches to the cassette deck theme');
+    await options.click('input[value="console"]');
+    await waitFor(async () => (await themeOf()).id === 'console', 'back to the console theme');
+    await options.close();
+    await page.bringToFront();
 
     step('accessibility');
     // What a screen reader gets: each fader's frequency, value and orientation; the ON key's state;

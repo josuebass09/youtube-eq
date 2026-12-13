@@ -89,6 +89,8 @@
       this._returnFocus = null;
       this._pitchSaid = null;
       this.onFonts = null;
+      this.onTheme = null; // called when the theme (or its styles) changes
+      this.theme = null;
     }
 
     mount(parent) {
@@ -98,12 +100,22 @@
       for (const t of STOP_EVENTS) host.addEventListener(t, (e) => e.stopPropagation());
 
       this.root = host.attachShadow({ mode: 'open' });
-      const css = h('link', { rel: 'stylesheet', href: chrome.runtime.getURL('styles/panel.css') });
-      css.addEventListener('load', () => {
+      // The console styles, then each theme's overrides (all loaded, so switching is instant).
+      const sheets = ['styles/panel.css', ...S.THEMES.slice(1).map((id) => `styles/theme-${id}.css`)].map((f) =>
+        h('link', { rel: 'stylesheet', href: chrome.runtime.getURL(f) }),
+      );
+      let pending = sheets.length;
+      const loaded = () => {
+        if (--pending) return;
         this.cssReady = true;
         host.style.visibility = 'visible';
         this.clamp();
-      });
+        if (this.onTheme) this.onTheme(); // the canvas reads the theme's colours from the CSS
+      };
+      for (const l of sheets) {
+        l.addEventListener('load', loaded);
+        l.addEventListener('error', loaded); // a missing theme file must not hide the panel
+      }
       this.root.addEventListener('pointerdown', () => this.on.interact());
       // Escape closes the panel; focus goes back to where it was before it entered the panel.
       host.addEventListener('focusin', (e) => {
@@ -117,7 +129,7 @@
         if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
         else if (this.root.activeElement) this.root.activeElement.blur();
       });
-      this.root.append(css, this._build());
+      this.root.append(...sheets, this._build());
       this._setLayout(this.layout || {});
       // A small window narrows the panel too (CSS max-width): the responsive steps follow.
       new ResizeObserver(() => this._responsive()).observe(this.panelEl);
@@ -175,6 +187,11 @@
      */
     render(state, mode, device, pitch, glide) {
       this.state = state;
+      if (state.theme !== this.theme) {
+        this.theme = state.theme;
+        this.panelEl.dataset.theme = state.theme;
+        if (this.cssReady && this.onTheme) this.onTheme();
+      }
       if (glide && !reducedMotion()) {
         this.panelEl.classList.add('glide');
         clearTimeout(this._glideTimer);

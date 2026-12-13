@@ -10,11 +10,18 @@ const DEFAULT = readJson('manifest.json').default_locale;
 const base = readJson(`_locales/${DEFAULT}/messages.json`);
 const placeholdersOf = (entry) => Object.keys(entry.placeholders || {}).sort();
 
-/** Keys used in the code: t('key'), t(cond ? 'a' : 'b', ...), msg: 'key' and __MSG_key__. */
+/** Keys used in the code: t('key'), t(cond ? 'a' : 'b', ...), msg: 'key', __MSG_key__ and data-i18n="key". */
 function usedKeys() {
   const keys = new Set();
-  for (const f of fs.readdirSync(path.join(ROOT, 'src'))) {
-    const code = readText('src/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const scripts = [
+    ...fs.readdirSync(path.join(ROOT, 'src')).map((f) => 'src/' + f),
+    ...fs.readdirSync(path.join(ROOT, 'options')).filter((f) => f.endsWith('.js')).map((f) => 'options/' + f),
+  ];
+  for (const f of fs.readdirSync(path.join(ROOT, 'options')).filter((n) => n.endsWith('.html'))) {
+    for (const m of readText('options/' + f).matchAll(/data-i18n="(\w+)"/g)) keys.add(m[1]);
+  }
+  for (const f of scripts) {
+    const code = readText(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const m of code.matchAll(/\bt\(([^,)]*)/g)) {
       for (const k of m[1].matchAll(/'(\w+)'/g)) keys.add(k[1]);
     }

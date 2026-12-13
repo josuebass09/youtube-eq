@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="optionsTitle">Equalizer settings</title>
+    <!-- The previews use the panel's real styles, so they always match the themes. -->
+    <link rel="stylesheet" href="../styles/panel.css" />
+    <link rel="stylesheet" href="../styles/theme-hud.css" />
+    <link rel="stylesheet" href="../styles/theme-deck.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="optionsTitle">Equalizer settings</h1>
+      <fieldset class="themes">
+        <legend data-i18n="themeHeading">Theme</legend>
+        <label class="theme">
+          <input type="radio" name="theme" value="console" />
+          <span class="panel preview" data-theme="console" aria-hidden="true"></span>
+          <span class="name" data-i18n="themeConsole">Studio console</span>
+          <span class="desc" data-i18n="themeConsoleDesc"></span>
+        </label>
+        <label class="theme">
+          <input type="radio" name="theme" value="hud" />
+          <span class="panel preview" data-theme="hud" aria-hidden="true"></span>
+          <span class="name" data-i18n="themeHud">Sci-fi HUD</span>
+          <span class="desc" data-i18n="themeHudDesc"></span>
+        </label>
+        <label class="theme">
+          <input type="radio" name="theme" value="deck" />
+          <span class="panel preview" data-theme="deck" aria-hidden="true"></span>
+          <span class="name" data-i18n="themeDeck">Cassette deck</span>
+          <span class="desc" data-i18n="themeDeckDesc"></span>
+        </label>
+      </fieldset>
+      <p class="saved" role="status"></p>
+    </main>
+    <script src="../src/i18n.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

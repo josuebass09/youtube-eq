@@ -10,7 +10,9 @@
   const YTEQ = (root.YTEQ = root.YTEQ || {});
   const B = YTEQ.bands;
 
-  const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName'];
+  const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName', 'theme'];
+  // Panel themes (styles/theme-*.css); the first one is the default. The options page lists the same.
+  const THEMES = ['console', 'hud', 'deck'];
   const PRESET_PREFIX = 'preset:';
   const LEGACY_PRESETS_KEY = 'userPresets'; // up to 1.0.0: all presets in one item
   const MAX_PRESETS = 100; // ~50 KB with 31 bands and long names: always fits within 100 KB
@@ -37,6 +39,7 @@
       preampDb: 0,
       limiter: true,
       presetName: 'b:Flat',
+      theme: THEMES[0],
       userPresets: [],
     };
   }
@@ -53,6 +56,7 @@
     out.enabled = s.enabled !== false;
     out.limiter = s.limiter !== false;
     out.presetName = typeof s.presetName === 'string' ? s.presetName : '';
+    out.theme = THEMES.includes(s.theme) ? s.theme : THEMES[0];
     out.userPresets = applyPresetChanges([], Array.isArray(s.userPresets) ? s.userPresets : []);
     return out;
   }
@@ -376,6 +380,7 @@
 
   const api = {
     SYNC_KEYS,
+    THEMES,
     PRESET_PREFIX,
     MAX_PRESETS,
     NAME_MAX,

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { ROOT, listFiles } = require('./lib');
 
 let failed = 0;
-const files = listFiles(['background.js', 'src', 'tools', 'tests', 'e2e', 'eslint.config.js', 'manifest.json', '_locales']);
+const files = listFiles(['background.js', 'src', 'options', 'tools', 'tests', 'e2e', 'eslint.config.js', 'manifest.json', '_locales']);
 for (const rel of files) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   try {

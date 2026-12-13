@@ -42,7 +42,9 @@ flowchart LR
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
 | `src/visualizer.js` | Draws the segment spectrum (from the `AnalyserNode`) and the glowing response curve; runs the panel's single animation loop (spectrum, curve glide, bass pulse) | DOM |
-| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts, emits user actions | DOM |
+| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts and the theme stylesheets, applies the theme (`data-theme`), emits user actions | DOM |
+| `styles/panel.css`, `styles/theme-*.css` | The console's styles, then each theme's overrides (see [MASTER.md → Themes](../MASTER.md#themes)) | — |
+| `options/` | Options page: the theme choice, with miniature previews built from the panel's own stylesheets | Yes (E2E) |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |
 
@@ -62,7 +64,7 @@ source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ─
 
 ## Look and motion
 
-The panel's design system (colours, type, spacing, motion timings, physics constants) lives in [MASTER.md](../MASTER.md). Every value in `styles/panel.css` and `src/visualizer.js` comes from there.
+The panel's design system (colours, type, spacing, motion timings, physics constants) lives in [MASTER.md](../MASTER.md). Every value in `styles/panel.css`, `styles/theme-*.css` and `src/visualizer.js` comes from there. Themes override the console's tokens and materials on `.panel[data-theme]`; the spectrum takes its palette from the theme's `--viz-*` properties (`readPalette`).
 - **Structural changes** (switching band mode, limiter on/off, pitch on/off) are done with short fades (`wet`, `master`, `eqIn`) so they don't click.
 
 ### Starting audio
@@ -84,7 +86,7 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 
 | State | Stored in | Notes |
 |---|---|---|
-| `state`: enabled, mode, gains, preamp, limiter, selected preset | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
+| `state`: enabled, mode, gains, preamp, limiter, selected preset, theme | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
 | `state.userPresets` | `chrome.storage.sync`, one item per preset (`preset:<name>`) | `storage.sync` allows 8 KB per item and 100 KB in total, so a single list filled up at ~20 presets. Saved and deleted right away (no debounce); up to `MAX_PRESETS` (100). |
 | `device`: output gain | `chrome.storage.local` | Per computer, on purpose. |
 | `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`. |

@@ -399,6 +399,7 @@
         onPulse: (p) => panel.setPulse(p),
       });
       panel.onFonts = () => viz.refreshText();
+      panel.onTheme = () => viz.setPalette(YTEQ.readPalette(panel.panelEl));
     }
     if (panel) {
       if (open) {
