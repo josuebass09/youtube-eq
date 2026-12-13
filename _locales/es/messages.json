@@ -319,12 +319,6 @@
       }
     }
   },
-  "metersLabel": {
-    "message": "Medidor de loudness (LUFS)"
-  },
-  "metersTitle": {
-    "message": "Loudness después del EQ, en LUFS (los últimos 0,4 s). YouTube reproduce la música a unos −14 LUFS (▲). PEAK se enciende cuando el limitador recorta más de 1 dB o la señal llega a escala completa: si se queda encendido, baja Gan o las bandas."
-  },
   "compactTitle": {
     "message": "Vista compacta (solo espectro y medidor)"
   },
@@ -332,6 +326,6 @@
     "message": "Cambiar el tamaño del panel"
   },
   "resizeTitle": {
-    "message": "Arrastra para cambiar el tamaño del panel (también con las flechas). Doble clic: tamaño original."
+    "message": "Arrastra cualquier borde o esquina para cambiar el tamaño del panel; este agarre también responde a las flechas. Doble clic: tamaño original."
   }
 }

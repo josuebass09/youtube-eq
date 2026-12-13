@@ -9,20 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A loudness meter over the master section. Its needle shows the loudness in LUFS (the standard behind YouTube's volume normalization), with a mark at −14 LUFS, the level YouTube plays music at. PEAK lights up when the limiter is cutting more than 1 dB or the signal hits full scale.
-- The panel can be resized: drag the grip in its bottom-right corner (or focus it and use the arrow keys). Double-click it to get the original size back.
-- A compact view (the key next to ×) folds the panel down to the spectrum and the meter.
+- The panel can be resized from any side or corner, down to 460 px wide; the bottom-right grip also takes the arrow keys, and double-clicking it restores the original size. The layout adapts as it gets smaller (the bar wraps, the master section narrows), and the panel gets shorter by itself when the browser window is too short for it.
+- A compact view (the key next to ×) folds the panel down to the spectrum.
 - The panel remembers its size and view on each computer.
 
 ### Changed
 
 - The panel has a new look, inspired by a hybrid studio console. The faceplate is dark brushed aluminium with walnut sides, the legends are engraved in DIN, and the digital parts glow in cold neon:
   - The fader slots light up from 0 dB to the cap: violet when boosting, blue when cutting.
-  - The response curve glows over a segment spectrum with peak caps.
+  - The response curve glows over a segment spectrum with peak caps, now across the whole panel.
   - Faders and curve glide to their new position when you pick a preset, Flat or Auto.
   - The light pulses with the bass while the video plays.
   - The panel follows the system's *reduce motion* setting.
-- The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 114 KB.
+- The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 109 KB.
 
 ## [1.0.3] - 2026-12-08
 

@@ -389,14 +389,6 @@
       }
     }
   },
-  "metersLabel": {
-    "message": "Loudness meter (LUFS)",
-    "description": "Accessible name of the loudness meter."
-  },
-  "metersTitle": {
-    "message": "Loudness after the EQ, in LUFS (the last 0.4 s). YouTube plays music at about −14 LUFS (▲). PEAK lights up when the limiter is cutting more than 1 dB or the signal hits full scale: if it stays on, lower Gain or the bands.",
-    "description": "Tooltip of the loudness meter. LUFS and PEAK are the labels printed on it."
-  },
   "compactTitle": {
     "message": "Compact view (spectrum and meter only)",
     "description": "Tooltip of the key that folds the panel down to its top part."
@@ -406,7 +398,7 @@
     "description": "Accessible name of the grip in the bottom-right corner."
   },
   "resizeTitle": {
-    "message": "Drag to resize the panel (arrow keys work too). Double-click: original size.",
+    "message": "Drag any side or corner to resize the panel; this grip also takes the arrow keys. Double-click: original size.",
     "description": "Tooltip of the resize grip."
   }
 }

@@ -3,10 +3,7 @@
  *
  *   source → input → [pitch] → eqIn ─┬─ preamp → [N bands] → wet ──┐
  *                                    └──────────── dry ─────────────┴→ mix → boost → limiter → master → analyser → destination
- *                                                                                                  ├→ splitter → level L / level R
- *                                                                                                  └→ K-weighting → splitter → K L / K R
  *
- * - The level and K-weighted analysers only feed the loudness meter; they have no output.
  * - A/B bypass = wet/dry crossfade. Output gain (boost) and the limiter come after the
  *   mix: they raise the volume on both paths, so A/B compares only the EQ.
  * - Pitch shifting (AudioWorklet, see pitch-worklet.js) comes before the split: it applies with
@@ -103,29 +100,6 @@
       this.analyser.smoothingTimeConstant = 0.8;
       this.analyser.minDecibels = -100;
       this.analyser.maxDecibels = -20;
-      // Taps for the loudness meter. They only read the signal: nothing comes out of them.
-      // Level L/R: the raw samples (peak). K L/R: the same signal through the ITU-R BS.1770
-      // K-weighting (a +4 dB shelf above ~1.7 kHz, then a 38 Hz high-pass), for LUFS.
-      this.splitter = ctx.createChannelSplitter(2);
-      this.levelL = ctx.createAnalyser();
-      this.levelR = ctx.createAnalyser();
-      this.kShelf = ctx.createBiquadFilter();
-      this.kShelf.type = 'highshelf';
-      this.kShelf.frequency.value = 1681.97;
-      this.kShelf.gain.value = 4;
-      this.kHigh = ctx.createBiquadFilter();
-      this.kHigh.type = 'highpass';
-      this.kHigh.frequency.value = 38.135;
-      this.kHigh.Q.value = -6.015; // Web Audio takes this Q in dB: 0.5 linear
-      this.kSplitter = ctx.createChannelSplitter(2);
-      this.kL = ctx.createAnalyser();
-      this.kR = ctx.createAnalyser();
-      for (const a of [this.levelL, this.levelR, this.kL, this.kR]) {
-        a.fftSize = 2048;
-        a.smoothingTimeConstant = 0;
-      }
-      this._lvBuf = new Float32Array(2048);
-      this._lvPeak = 0;
 
       this.preamp.gain.value = dbToGain(this.cfg.preampDb);
       this.boost.gain.value = dbToGain(this.cfg.boostDb);
@@ -138,57 +112,12 @@
       this.dry.connect(this.mix);
       this.mix.connect(this.boost);
       this.master.connect(this.analyser);
-      this.master.connect(this.splitter);
-      this.splitter.connect(this.levelL, 0);
-      this.splitter.connect(this.levelR, 1);
-      this.master.connect(this.kShelf);
-      this.kShelf.connect(this.kHigh);
-      this.kHigh.connect(this.kSplitter);
-      this.kSplitter.connect(this.kL, 0);
-      this.kSplitter.connect(this.kR, 1);
       this.analyser.connect(ctx.destination);
       this._wireIn();
       this._rebuild();
       this._wireOut();
       if (this.cfg.pitch) this._syncPitch();
       return ctx;
-    }
-
-    /**
-     * Levels for the loudness meter, written into `out` (no allocation per frame), over the newest
-     * `seconds` of audio (the time since the last frame; at most the analysers' 2048 samples):
-     * z = K-weighted mean square summed over the channels (BS.1770: LUFS = -0.691 + 10·log10(z)),
-     * peak = highest raw sample (1 = full scale), reduction = limiter gain reduction in dB (<= 0).
-     */
-    readLevels(out, seconds) {
-      if (!this.ctx || !this.source) {
-        out.z = out.peak = out.reduction = 0;
-        return out;
-      }
-      const n = Math.max(128, Math.min(this._lvBuf.length, Math.round((seconds || 0) * this.ctx.sampleRate)));
-      out.z = this._scan(this.kL, n) + this._scan(this.kR, n); // a mono source leaves K R silent
-      this._lvPeak = 0;
-      this._scan(this.levelL, n);
-      this._scan(this.levelR, n);
-      out.peak = this._lvPeak;
-      out.reduction = this.cfg.limiter ? this.limiter.reduction : 0;
-      return out;
-    }
-
-    /** Mean square of the newest n samples of an analyser; also raises this._lvPeak. */
-    _scan(an, n) {
-      const buf = this._lvBuf;
-      an.getFloatTimeDomainData(buf);
-      let sum = 0;
-      let peak = this._lvPeak;
-      for (let i = buf.length - n; i < buf.length; i++) {
-        const v = buf[i];
-        sum += v * v;
-        const a = v < 0 ? -v : v;
-        if (a > peak) peak = a;
-      }
-      this._lvPeak = peak;
-      return sum / n;
     }
 
     resume() {

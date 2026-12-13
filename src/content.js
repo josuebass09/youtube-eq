@@ -5,7 +5,7 @@
   if (!YTEQ || YTEQ.started) return;
   YTEQ.started = true;
 
-  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Meters, Panel, toast, t } = YTEQ;
+  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, toast, t } = YTEQ;
   const LOG = '[YouTube EQ]';
   const engine = new AudioEngine({ pitchModuleUrl: chrome.runtime.getURL('src/pitch-worklet.js') });
 
@@ -159,8 +159,6 @@
     if (viz) viz.markDirty(glide);
   }
 
-  const readLevels = (out, seconds) => engine.readLevels(out, seconds);
-
   function model() {
     return {
       analyser: engine.attached ? engine.analyser : null,
@@ -172,7 +170,6 @@
       offsetDb: state.preampDb + device.boostDb, // the curve shows the total gain
       enabled: state.enabled,
       playing: !!video && !video.paused && !video.ended,
-      readLevels,
     };
   }
 
@@ -345,7 +342,6 @@
       panel.layout = S.sanitizeLayout(panelLocal);
       panel.mount(document.fullscreenElement || document.body);
       viz = new Visualizer(panel.canvas, model, {
-        meters: new Meters(panel.meterCanvas),
         onPulse: (p) => panel.setPulse(p),
       });
       panel.onFonts = () => viz.refreshText();

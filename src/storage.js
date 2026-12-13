@@ -267,7 +267,7 @@
    * default width), fh = fader height, dh = display height, compact = only the bar and the meter
    * bridge. Out-of-range or broken values fall back to the defaults.
    */
-  const LAYOUT = { W_MIN: 580, W_MAX: 4000, FH: [84, 140, 240], DH: [64, 112, 180] };
+  const LAYOUT = { W_MIN: 460, W_MAX: 4000, FH: [84, 140, 240], DH: [64, 112, 180] };
 
   function sanitizeLayout(raw) {
     const r = raw || {};

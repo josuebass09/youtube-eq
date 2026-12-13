@@ -1,7 +1,7 @@
 /*
  * Canvas: real-time spectrum (1/6-octave segment bars with peak caps) + the EQ's actual response
- * curve, glowing. Also runs the panel's single animation loop: it drives the loudness meter (meters.js)
- * and the bass pulse that the panel's neon follows. Colours and timings come from MASTER.md.
+ * curve, glowing. Also runs the panel's single animation loop, which drives the bass pulse that the
+ * panel's neon follows. Colours and timings come from MASTER.md.
  */
 (function (root) {
   'use strict';
@@ -57,14 +57,13 @@
 
   class Visualizer {
     /**
-     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, playing, readLevels }
-     * offsetDb = preamp + output gain (shifts the curve). opts: { meters, onPulse(p) }
+     * getModel() → { analyser, sampleRate, freqs, types, gains, q, offsetDb, enabled, playing }
+     * offsetDb = preamp + output gain (shifts the curve). opts: { onPulse(p) }
      */
     constructor(canvas, getModel, opts = {}) {
       this.canvas = canvas;
       this.g = canvas.getContext('2d');
       this.getModel = getModel;
-      this.meters = opts.meters || null;
       this.onPulse = opts.onPulse || null;
       this.visible = false;
       this.running = false;
@@ -99,8 +98,7 @@
 
     setVisible(v) {
       this.visible = v;
-      if (v && this.meters) this.meters.warmUp(performance.now());
-      this.update(v); // a short run even when paused: the meter lamps warm up
+      this.update(false);
     }
 
     /** The curve changed. glide = it came from a preset, Flat or Auto: it moves like a motorised fader. */
@@ -113,13 +111,12 @@
 
     /** Fonts arrived: redraw what caches text. */
     refreshText() {
-      if (this.meters) this.meters.invalidate();
       if (!this.running && this.visible) this.draw(performance.now());
     }
 
     /**
      * Starts/stops the loop. It runs while the panel and the tab are visible and the video plays, and
-     * a little longer while something still settles (needles, peak caps, curve glide, lamps).
+     * a little longer while something still settles (peak caps, curve glide).
      */
     update(kick) {
       const m = this.getModel();
@@ -180,11 +177,6 @@
       const m = this.getModel();
       const live = this.running && m.playing && !!m.analyser;
       let busy = false;
-
-      if (this.meters) {
-        busy = this.meters.step(now, dt, live ? m.readLevels : null) || busy;
-        this.meters.draw(now);
-      }
 
       const g = this.g;
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);

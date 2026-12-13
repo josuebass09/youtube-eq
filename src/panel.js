@@ -105,10 +105,12 @@
       this.root.addEventListener('pointerdown', () => this.on.interact());
       this.root.append(css, this._build());
       this._setLayout(this.layout || {});
-      // Narrow (resized, or a small window): the bar tightens. The class doesn't change the width.
-      new ResizeObserver(() => this.panelEl.classList.toggle('narrow', this.panelEl.offsetWidth < 760)).observe(
-        this.panelEl,
-      );
+      // Responsive steps (resized, or a small window). The classes never change the width itself.
+      new ResizeObserver(() => {
+        const w = this.panelEl.offsetWidth;
+        this.panelEl.classList.toggle('narrow', w < 760); // the bar tightens
+        this.panelEl.classList.toggle('tiny', w < 600); // the bar wraps, the master section narrows
+      }).observe(this.panelEl);
       (parent || document.body).append(host);
       loadFonts().then(() => this.onFonts && this.onFonts());
     }
@@ -185,9 +187,14 @@
       this._renderPresets(state);
     }
 
-    /** Keeps the panel inside the window; with no saved position it goes to the bottom right. */
+    /**
+     * Fits the panel to the window (see _fit) and keeps it inside; with no saved position it goes to
+     * the bottom right.
+     */
     clamp() {
-      if (!this.host || !this.open || !this.cssReady) return;
+      if (!this.host) return;
+      this._fit();
+      if (!this.open || !this.cssReady) return;
       const w = this.host.offsetWidth;
       const ht = this.host.offsetHeight;
       const maxX = Math.max(0, window.innerWidth - w);
@@ -275,15 +282,9 @@
       ]);
       this._initDrag(header);
 
-      // Meter bridge: spectrum display over the bands, loudness meter over the master section.
+      // Display bridge: the spectrum and the EQ curve, across the whole console.
       this.canvas = h('canvas', { class: 'viz' });
-      this.meterCanvas = h('canvas', { class: 'vu' });
-      const bridge = h('div', { class: 'bridge' }, [
-        h('div', { class: 'display' }, [this.canvas]),
-        h('div', { class: 'meters', role: 'img', 'aria-label': t('metersLabel'), title: t('metersTitle') }, [
-          this.meterCanvas,
-        ]),
-      ]);
+      const bridge = h('div', { class: 'bridge' }, [h('div', { class: 'display' }, [this.canvas])]);
 
       this.bandsEl = h('div', { class: 'bands' });
       const scale = h(
@@ -365,7 +366,13 @@
         ondblclick: () => this._setLayout({ w: null, fh: S.LAYOUT.FH[1], dh: S.LAYOUT.DH[1] }, true),
         onkeydown: (e) => this._resizeKey(e),
       });
-      this._initResize(this.grip);
+      this._initResize(this.grip, 'se');
+      // Every side and corner resizes too (invisible strips; the grip is the visible, keyboard one).
+      const edges = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((dir) => {
+        const edge = h('i', { class: 'edge ' + dir, 'aria-hidden': 'true' });
+        this._initResize(edge, dir);
+        return edge;
+      });
       this.panelEl = h('div', { class: 'panel', lang: t('langCode') }, [
         deco('cheek'),
         h('div', { class: 'face' }, [
@@ -379,6 +386,7 @@
           this.grip,
         ]),
         deco('cheek'),
+        ...edges,
       ]);
       return this.panelEl;
     }
@@ -529,7 +537,13 @@
 
     /** Applies (and with save, remembers) a size: { w, fh, dh, compact }, merged into the current one. */
     _setLayout(patch, save) {
-      const L = (this.layout = S.sanitizeLayout(Object.assign({}, this.layout, patch)));
+      this.layout = S.sanitizeLayout(Object.assign({}, this.layout, patch));
+      this.compactBtn.setAttribute('aria-pressed', String(this.layout.compact));
+      this.clamp();
+      if (save) this.on.moved(this.layout);
+    }
+
+    _applyVars(L) {
       const p = this.panelEl;
       p.style.setProperty('--fh', L.fh + 'px');
       p.style.setProperty('--display-h', L.dh + 'px');
@@ -537,14 +551,25 @@
       else p.style.removeProperty('width');
       p.classList.toggle('sized', !!L.w);
       p.classList.toggle('compact', L.compact);
-      this.compactBtn.setAttribute('aria-pressed', String(L.compact));
-      this.clamp();
-      if (save) this.on.moved(L);
     }
 
     /**
-     * The size for a grip moved by (dx, dy) from `from` (panel width w0): the width follows dx; the
-     * height goes to the faders and the display (only the display when compact).
+     * Puts the chosen size on the panel, shorter if the window is too short for it. The chosen size is kept
+     * and comes back when the window grows. The width already follows the window in CSS.
+     */
+    _fit() {
+      const L = this.layout;
+      if (!L || !this.panelEl) return;
+      this._applyVars(L);
+      if (!this.open || !this.cssReady) return;
+      const over = this.host.offsetHeight - window.innerHeight;
+      if (over > 0) this._applyVars(Object.assign({}, L, this._resized(L, null, 0, -over)));
+    }
+
+    /**
+     * The size for an edge moved by (dx, dy) from `from` (panel width w0, or null to keep the width):
+     * the width follows dx; the height goes to the faders and the display (only the display when
+     * compact).
      */
     _resized(from, w0, dx, dy) {
       const clamp = (v, [lo, , hi]) => Math.min(hi, Math.max(lo, v));
@@ -556,33 +581,49 @@
         fh = clamp(from.fh + dy * 0.55, FH);
         dh = clamp(from.dh + dy - (fh - from.fh), DH);
       }
-      return { w: Math.max(W_MIN, w0 + dx), fh, dh };
+      return { w: w0 == null ? from.w : Math.max(W_MIN, w0 + dx), fh, dh };
     }
 
-    _initResize(grip) {
-      grip.addEventListener('pointerdown', (e) => {
+    /** Resizing from a side or corner: dir is n, s, e, w or a corner (ne, nw, se, sw). */
+    _initResize(handle, dir) {
+      handle.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
-        grip.setPointerCapture(e.pointerId);
+        handle.setPointerCapture(e.pointerId);
         const from = Object.assign({}, this.layout);
         const w0 = this.panelEl.offsetWidth;
         const box = this.host.getBoundingClientRect();
-        const x0 = e.clientX;
-        const y0 = e.clientY;
-        // Grow only up to the window's edges, so the grip stays under the pointer.
-        const maxDx = Math.max(0, window.innerWidth - box.right);
-        const maxDy = Math.max(0, window.innerHeight - box.bottom);
-        const move = (ev) =>
-          this._setLayout(this._resized(from, w0, Math.min(maxDx, ev.clientX - x0), Math.min(maxDy, ev.clientY - y0)));
-        const up = () => {
-          grip.removeEventListener('pointermove', move);
-          grip.removeEventListener('pointerup', up);
-          grip.removeEventListener('pointercancel', up);
-          this.on.moved(this.layout);
+        const px = e.clientX;
+        const py = e.clientY;
+        const left = dir.includes('w');
+        const top = dir.includes('n');
+        const move = (ev) => {
+          // Growth stops at the window's edges, so the edge stays under the pointer.
+          let dw = 0;
+          let dh = 0;
+          if (dir.includes('e')) dw = Math.min(window.innerWidth - box.right, ev.clientX - px);
+          if (left) dw = Math.min(box.left, px - ev.clientX);
+          if (dir.includes('s')) dh = Math.min(window.innerHeight - box.bottom, ev.clientY - py);
+          if (top) dh = Math.min(box.top, py - ev.clientY);
+          this._setLayout(this._resized(from, w0, dw, dh));
+          if (left || top) {
+            // Dragging the left or top side: the opposite side stays where it was.
+            this.pos = {
+              x: left ? box.right - this.host.offsetWidth : this.pos.x,
+              y: top ? box.bottom - this.host.offsetHeight : this.pos.y,
+            };
+            this.clamp();
+          }
         };
-        grip.addEventListener('pointermove', move);
-        grip.addEventListener('pointerup', up);
-        grip.addEventListener('pointercancel', up);
+        const up = () => {
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', up);
+          handle.removeEventListener('pointercancel', up);
+          this.on.moved(Object.assign({}, this.layout, this.pos));
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+        handle.addEventListener('pointercancel', up);
       });
     }
 
@@ -595,7 +636,7 @@
       e.preventDefault();
     }
 
-    /** Folds the panel down to the bar and the meter bridge, or opens it again. */
+    /** Folds the panel down to the bar and the display, or opens it again. */
     _toggleCompact() {
       const before = this.host.offsetHeight;
       const low = this.pos && this.pos.y + before / 2 > window.innerHeight / 2;

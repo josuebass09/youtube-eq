@@ -54,8 +54,6 @@
   --c-screw-slot: #2a2a2a;
   --c-glass-top: #03060c;
   --c-glass-hover: #1d3142;
-  --c-bezel: #0f0f10;
-  --c-vu-unlit: #2a241a;
   --cyan-rgb: 61, 232, 255;
 
   /* ---------- type ---------- */
@@ -101,9 +99,10 @@
   --cap-w: 18px;
   --val-h: 16px;
   --band-w: 24px;
-  --master-w: 308px; /* the loudness meter, and the master section under it */
+  --master-w: 308px; /* the master section (Pre, Gain, pitch and its keys) */
   --display-h: 112px;
 
+  position: relative; /* for the resize edges */
   display: flex;
   color-scheme: dark;
   /* At least 1060px (fewer bands spread out), wider if 31 bands + the master section need it (its
@@ -311,6 +310,56 @@
   flex: 0 1 auto;
 }
 
+/* Tiny panel: the bar wraps (preset and its keys on a second row) and the master section narrows. */
+.tiny .bar {
+  flex-wrap: wrap;
+  row-gap: 3px; /* twice: around the zero-height line break below */
+}
+
+.tiny .fold {
+  order: 1;
+  margin-left: auto;
+}
+
+.tiny .close {
+  order: 1;
+}
+
+.tiny .spacer {
+  order: 2;
+  flex: 0 0 100%;
+  height: 0;
+}
+
+.tiny .preset,
+.tiny input.name {
+  order: 3;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.tiny .bar .key:not(.toggle, .fold, .close) {
+  order: 4;
+}
+
+.tiny .status {
+  order: 5;
+  flex: 1 1 100%;
+}
+
+.tiny .status:empty {
+  display: none;
+}
+
+.tiny {
+  --master-w: 236px;
+}
+
+.tiny .side-ctrls .key {
+  padding: 0 6px;
+}
+
 /* Lamps: light in 90 ms, cool down in 220 ms like a filament. */
 .lamp {
   flex: none;
@@ -413,7 +462,7 @@ input.name::placeholder {
   color: var(--c-green);
 }
 
-/* ---------- meter bridge: spectrum over the bands, loudness meter over the master section ---------- */
+/* ---------- display bridge: the spectrum and the curve, across the whole console ---------- */
 
 .bridge {
   display: flex;
@@ -453,25 +502,6 @@ input.name::placeholder {
   height: 100%;
   /* The segments and the curve emit light (Allowed patterns: neon only on light sources). */
   filter: drop-shadow(0 0 3px rgba(var(--cyan-rgb), 0.45));
-}
-
-.meters {
-  flex: 0 0 var(--master-w);
-  /* Never sized by the canvas's own pixels: with a fractional devicePixelRatio, the rounded canvas
-     size would feed back into the box (it grew a little every frame while resizing). */
-  min-width: 0;
-  display: flex;
-}
-
-.vu {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  height: var(--display-h);
-  border: 2px solid var(--c-bezel);
-  border-radius: var(--r-display);
-  box-shadow: 0 1px 0 var(--c-bevel);
-  background: var(--c-vu-unlit); /* face before the lamp lights */
 }
 
 /* ---------- channel strips ---------- */
@@ -837,6 +867,71 @@ input.name::placeholder {
 .grip:focus-visible {
   outline: 2px solid var(--c-legend);
   outline-offset: -2px;
+}
+
+/* Resize edges: invisible strips along every side and corner (the grip is the visible one). */
+.edge {
+  position: absolute;
+  z-index: 4;
+  touch-action: none;
+}
+
+.edge.n,
+.edge.s {
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.edge.e,
+.edge.w {
+  top: 12px;
+  bottom: 12px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.edge.n {
+  top: 0;
+}
+.edge.s {
+  bottom: 0;
+}
+.edge.e {
+  right: 0;
+}
+.edge.w {
+  left: 0;
+}
+
+.edge.ne,
+.edge.nw,
+.edge.se,
+.edge.sw {
+  width: 12px;
+  height: 12px;
+}
+
+.edge.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.edge.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.edge.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.edge.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
 }
 
 /* ---------- footer ---------- */

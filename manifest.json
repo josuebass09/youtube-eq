@@ -46,7 +46,6 @@
         "src/storage.js",
         "src/audio-engine.js",
         "src/visualizer.js",
-        "src/meters.js",
         "src/panel.js",
         "src/content.js"
       ],
