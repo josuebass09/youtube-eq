@@ -218,6 +218,9 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     );
     assert.match(String(valuetext), /^[+-]?\d+(\.\d)? dB$/, `1 kHz value text: ${valuetext}`);
     assert.match(String(band.description), /double-click = 0 dB/, `1 kHz description: ${band.description}`);
+    for (const name of [en.preampName.message, en.boostName.message]) {
+      assert.ok(ax.find((n) => n.role === 'slider' && n.name === name), `no slider named "${name}"`);
+    }
     const on = ax.find((n) => n.role === 'button' && n.name === 'ON');
     assert.equal(on && on.pressed, true, 'the ON key is a pressed toggle');
     const said = await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('[aria-live]').textContent);

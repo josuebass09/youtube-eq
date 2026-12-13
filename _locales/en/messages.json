@@ -404,5 +404,13 @@
   "expandTitle": {
     "message": "Unfold: show the faders again",
     "description": "Tooltip of the ▼ key next to ×, while the panel is folded down to the spectrum."
+  },
+  "preampName": {
+    "message": "Preamp",
+    "description": "Screen reader name of the preamp fader (contains the visible label \"Pre\")."
+  },
+  "boostName": {
+    "message": "Output gain",
+    "description": "Screen reader name of the output gain fader (contains the visible label \"Gain\")."
   }
 }

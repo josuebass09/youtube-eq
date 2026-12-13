@@ -310,6 +310,7 @@
       this.preampEl = this._fader({
         min: B.PREAMP_MIN,
         max: B.PREAMP_MAX,
+        name: t('preampName'),
         title: t('preampTitle'),
         oninput: (e) => this.on.preamp(Number(e.target.value)),
         ondblclick: () => this.on.preamp(0),
@@ -317,6 +318,7 @@
       this.boostEl = this._fader({
         min: B.BOOST_MIN,
         max: B.BOOST_MAX,
+        name: t('boostName'),
         title: t('boostTitle'),
         oninput: (e) => this.on.boost(Number(e.target.value)),
         ondblclick: () => this.on.boost(0),
@@ -418,7 +420,7 @@
         max,
         step: B.GAIN_STEP,
         title,
-        'aria-label': name, // h() skips it when there is no name (Pre and Gain are named by their tooltip)
+        'aria-label': name, // what a screen reader says; the tooltip becomes the description
         'aria-orientation': 'vertical',
         oninput,
         ondblclick,

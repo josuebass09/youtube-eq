@@ -330,5 +330,11 @@
   },
   "expandTitle": {
     "message": "Desplegar: mostrar otra vez los faders"
+  },
+  "preampName": {
+    "message": "Preamplificador"
+  },
+  "boostName": {
+    "message": "Ganancia de salida"
   }
 }
