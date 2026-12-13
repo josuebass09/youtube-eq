@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-12
+
 ### Added
 
 - Better screen reader support: each fader is announced by its name and value (for example "1 kHz, +3 dB" or "Output gain, 0 dB"), the ON key says whether it's pressed, and the status messages and the new pitch are read out.
 - Escape closes the panel and gives the focus back to the page. In the preset name field it only cancels the name.
+
+### Changed
+
+- Band tooltips show the frequency with its unit ("1 kHz" instead of "1k Hz").
 
 ## [1.0.4] - 2026-12-12
 
@@ -86,7 +92,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/josuebass09/youtube-eq/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/josuebass09/youtube-eq/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/josuebass09/youtube-eq/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/josuebass09/youtube-eq/compare/v1.0.1...v1.0.2
