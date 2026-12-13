@@ -457,6 +457,9 @@ input.name::placeholder {
 
 .meters {
   flex: 0 0 var(--master-w);
+  /* Never sized by the canvas's own pixels: with a fractional devicePixelRatio, the rounded canvas
+     size would feed back into the box (it grew a little every frame while resizing). */
+  min-width: 0;
   display: flex;
 }
 

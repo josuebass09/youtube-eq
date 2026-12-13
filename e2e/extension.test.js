@@ -226,7 +226,8 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
     step('31-band layout');
     // On a wide window, 31 bands fit next to the Spanish side column (longer labels) without scrolling,
     // and the panel goes back to its base width with fewer bands.
-    await page.setViewport({ width: 1280, height: 800 });
+    // A fractional devicePixelRatio (laptop screens at 125 %) once made the meter grow on its own.
+    await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1.25 });
     const layout = async (mode) => {
       await page.evaluate((mode) => {
         const sel = document.querySelector('#yteq-host').shadowRoot.querySelector('select:not(.preset)');
@@ -260,12 +261,21 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
           grip: [g.left + g.width / 2, g.top + g.height / 2],
           barOverflow: bar.scrollWidth - bar.clientWidth,
           body: getComputedStyle(r.querySelector('.body')).display,
+          meter: Math.round(r.querySelector('.meters').getBoundingClientRect().width),
+          side: Math.round(r.querySelector('.side').getBoundingClientRect().width),
         };
       });
     const full = await box();
     await page.mouse.move(...full.grip);
     await page.mouse.down();
-    await page.mouse.move(full.grip[0] - 800, full.grip[1] - 300, { steps: 6 });
+    // Slowly, checking that the meter stays as wide as the master section under it at every size.
+    for (let k = 1; k <= 12; k++) {
+      await page.mouse.move(full.grip[0] - 40 * k, full.grip[1] - 8 * k);
+      await sleep(80);
+      const b = await box();
+      assert.equal(b.meter, b.side, `step ${k}: meter ${b.meter}px wide over a ${b.side}px master section`);
+    }
+    await page.mouse.move(full.grip[0] - 800, full.grip[1] - 300, { steps: 4 });
     await page.mouse.up();
     const small = await box();
     assert.equal(small.w, 580, `smallest panel width: ${small.w}px`);
