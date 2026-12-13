@@ -130,10 +130,13 @@
     panel.setStatus(text, kind);
   }
 
+  // One timer for every brief notice: an older notice's timer must not erase a newer one early.
+  let flashTimer = null;
   function flash(text, kind) {
     if (!panel) return;
     panel.setStatus(text, kind);
-    setTimeout(updateStatus, 2000);
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(updateStatus, 2000);
   }
 
   function saveError(e) {

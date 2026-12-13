@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The panel follows the system's *reduce motion* setting.
 - The fonts (D-DIN and DSEG14, both under the SIL Open Font License) are bundled with the extension, so the zip is now about 109 KB.
 
+### Fixed
+
+- Saving two presets a moment apart could erase the second "saved" notice right away.
+
 ## [1.0.3] - 2026-12-08
 
 ### Fixed

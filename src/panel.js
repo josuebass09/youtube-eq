@@ -105,12 +105,8 @@
       this.root.addEventListener('pointerdown', () => this.on.interact());
       this.root.append(css, this._build());
       this._setLayout(this.layout || {});
-      // Responsive steps (resized, or a small window). The classes never change the width itself.
-      new ResizeObserver(() => {
-        const w = this.panelEl.offsetWidth;
-        this.panelEl.classList.toggle('narrow', w < 760); // the bar tightens
-        this.panelEl.classList.toggle('tiny', w < 600); // the bar wraps, the master section narrows
-      }).observe(this.panelEl);
+      // A small window narrows the panel too (CSS max-width): the responsive steps follow.
+      new ResizeObserver(() => this._responsive()).observe(this.panelEl);
       (parent || document.body).append(host);
       loadFonts().then(() => this.onFonts && this.onFonts());
     }
@@ -546,6 +542,14 @@
       if (save) this.on.moved(this.layout);
     }
 
+    /** Responsive steps by the panel's own width. The classes never change the width itself. */
+    _responsive() {
+      const w = this.panelEl.offsetWidth;
+      if (!w) return;
+      this.panelEl.classList.toggle('narrow', w < 760); // the bar tightens
+      this.panelEl.classList.toggle('tiny', w < 600); // the bar wraps, the master section narrows
+    }
+
     _applyVars(L) {
       const p = this.panelEl;
       p.style.setProperty('--fh', L.fh + 'px');
@@ -565,6 +569,7 @@
       if (!L || !this.panelEl) return;
       this._applyVars(L);
       if (!this.open || !this.cssReady) return;
+      this._responsive(); // now, not at the next frame: the height below depends on it
       const over = this.host.offsetHeight - window.innerHeight;
       if (over > 0) this._applyVars(Object.assign({}, L, this._resized(L, null, 0, -over)));
     }
