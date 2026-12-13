@@ -42,7 +42,7 @@ flowchart LR
 | `src/audio-engine.js` | Builds and rewires the Web Audio graph, click-free | Web Audio only |
 | `src/pitch-worklet.js` | Pitch shifter DSP; registered as AudioWorklet processor `yteq-pitch` | No (unit-tested in Node) |
 | `src/visualizer.js` | Draws the segment spectrum (from the `AnalyserNode`) and the glowing response curve; runs the panel's single animation loop (spectrum, curve glide, bass pulse) | DOM |
-| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts and the theme stylesheets, applies the theme (`data-theme`), emits user actions | DOM |
+| `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts and the theme stylesheets, applies the theme (`data-theme`) and has the ⚙ theme menu, emits user actions | DOM |
 | `styles/panel.css`, `styles/theme-*.css` | The console's styles, then each theme's overrides (see [MASTER.md → Themes](../MASTER.md#themes)) | — |
 | `options/` | Options page: the theme choice, with miniature previews built from the panel's own stylesheets | Yes (E2E) |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |

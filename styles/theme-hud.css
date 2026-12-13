@@ -5,7 +5,8 @@
  * The layout is the console's: only tokens and materials change.
  */
 
-.panel[data-theme='hud'] {
+.panel[data-theme='hud'],
+[data-theme='hud'] {
   --c-face: #070b11;
   --c-face-hi: #0b121b;
   --c-face-lo: #04070b;
@@ -58,7 +59,9 @@
   --viz-bar-hi: 182, 255, 59;
   --viz-bar-zones: smooth;
   --viz-bar-shape: lines;
+}
 
+.panel[data-theme='hud'] {
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 

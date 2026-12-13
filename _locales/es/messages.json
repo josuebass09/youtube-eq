@@ -413,5 +413,8 @@
   },
   "themeSaved": {
     "message": "Tema guardado. Las pestañas de YouTube abiertas lo usan al instante."
+  },
+  "settingsTitle": {
+    "message": "Ajustes: tema"
   }
 }

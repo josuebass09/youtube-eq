@@ -26,7 +26,7 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 - **Deep bass down to 20 Hz.** In 8/10/15-band modes the lowest band is a low-shelf (marked `↓`) that lifts everything below it; 31-band mode has an exact 20 Hz band for subwoofers.
 - **What you see is what you hear.** The glowing curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer.
 - **A studio-console panel:** faders that light up (violet when boosting, blue when cutting), segment displays and a spectrum that pulses with the bass. Resize it from any side or corner, or fold it down to the spectrum. It follows your system's *reduce motion* setting.
-- **Three themes:** studio console, sci-fi HUD and 80s cassette deck. Pick one in the extension's options (right-click the toolbar icon → *Options*); it follows you to your other computers.
+- **Three themes:** studio console, sci-fi HUD and 80s cassette deck. Pick one with the ⚙ key in the panel; it changes at once and follows you to your other computers (also in the extension's *Options*).
 - **Presets:** Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble — plus your own, synced across your computers with Chrome Sync. Export them to a `.json` file and import them anywhere else.
 - **Preamp with Auto** (lowers it just enough so the curve never goes above 0 dB) and a **limiter** to prevent clipping.
 - **Gain** (0 to +12 dB) for laptops that are too quiet. It sits before the limiter and is stored per computer.

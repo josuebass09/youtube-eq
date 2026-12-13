@@ -8,7 +8,8 @@
   box-sizing: border-box;
 }
 
-.panel {
+.panel,
+[data-theme='console'] {
   /* ---------- colour ---------- */
   --c-face: #26272a;
   --c-face-hi: #313236;
@@ -119,7 +120,10 @@
   --band-w: 24px;
   --master-w: 308px; /* the master section (Pre, Gain, pitch and its keys) */
   --display-h: 112px;
+}
 
+/* The tokens above also apply to any [data-theme] element (the theme menu's swatches). */
+.panel {
   position: relative; /* for the resize edges */
   display: flex;
   color-scheme: dark;
@@ -293,6 +297,122 @@
   letter-spacing: 0;
 }
 
+/* Gear key: opens the theme menu; lit while the menu is open. */
+.gear {
+  padding: 0 7px;
+}
+
+.gear svg {
+  display: block;
+}
+
+.gear[aria-expanded='true'] {
+  color: var(--c-cyan);
+}
+
+/* Theme menu: under the bar, right-aligned; one tile per theme, each with a swatch in its own
+   colours (the swatch carries data-theme, so it gets that theme's tokens). */
+.menu {
+  position: absolute;
+  top: 40px;
+  right: var(--s-3);
+  z-index: 6;
+  padding: var(--s-2);
+  background: linear-gradient(180deg, var(--c-face-hi), var(--c-face-lo));
+  border: 1px solid var(--c-bevel);
+  border-radius: var(--r-display);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+.menu-title {
+  margin: 0 2px 6px;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--c-legend-mute);
+}
+
+.theme-opts {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.theme-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 88px;
+  padding: 4px;
+  font: 700 var(--fs-s) / 1.2 var(--f-legend);
+  color: var(--c-legend);
+  text-align: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-display);
+  cursor: pointer;
+  transition: border-color var(--d-hover) ease-out;
+}
+
+.theme-opt:hover {
+  border-color: var(--c-bevel);
+}
+
+.theme-opt[aria-checked='true'] {
+  color: var(--c-cyan);
+  border-color: var(--c-cyan);
+}
+
+.theme-opt:focus-visible {
+  outline: 2px solid var(--c-legend);
+  outline-offset: 2px;
+}
+
+.swatch {
+  position: relative;
+  display: block;
+  width: 78px;
+  height: 36px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--c-face-hi), var(--c-face-lo));
+  border: 1px solid var(--c-bevel);
+  border-radius: var(--r-display);
+}
+
+/* The swatch's display: the theme's spectrum colours. */
+.swatch::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 6px;
+  height: 14px;
+  background:
+    linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) 6px 100% / 4px 70% no-repeat,
+    linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) 14px 100% / 4px 100% no-repeat,
+    linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) 22px 100% / 4px 55% no-repeat,
+    linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) 30px 100% / 4px 80% no-repeat,
+    linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) 38px 100% / 4px 40% no-repeat,
+    linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) 46px 100% / 4px 25% no-repeat,
+    var(--c-glass);
+  border: 1px solid var(--c-glass-edge);
+}
+
+/* Its keys: engaged, boost and cut. */
+.swatch::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  bottom: 5px;
+  width: 10px;
+  height: 5px;
+  background: var(--c-green);
+  box-shadow:
+    16px 0 0 var(--c-violet),
+    32px 0 0 var(--c-blue),
+    48px 0 0 var(--c-legend-mute);
+}
+
 /* Fold key: a chevron, up (fold the faders away) or down while folded (bring them back). */
 .fold {
   padding: 0 8px;
@@ -380,7 +500,7 @@
   display: none;
 }
 
-.narrow .bar .key:not(.fold, .close, .io) {
+.narrow .bar .key:not(.gear, .fold, .close, .io) {
   padding: 0 7px;
 }
 
@@ -408,9 +528,13 @@
   row-gap: 3px; /* twice: around the zero-height line break below */
 }
 
-.tiny .fold {
+.tiny .gear {
   order: 1;
   margin-left: auto;
+}
+
+.tiny .fold {
+  order: 1;
 }
 
 .tiny .close {
@@ -431,7 +555,7 @@
   min-width: 0;
 }
 
-.tiny .bar .key:not(.toggle, .fold, .close) {
+.tiny .bar .key:not(.toggle, .gear, .fold, .close) {
   order: 4;
 }
 

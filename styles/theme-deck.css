@@ -5,7 +5,8 @@
  * (Themes → Cassette deck). The layout is the console's: only tokens and materials change.
  */
 
-.panel[data-theme='deck'] {
+.panel[data-theme='deck'],
+[data-theme='deck'] {
   --c-face: #151517;
   --c-face-hi: #1c1c1f;
   --c-face-lo: #0f0f11;

@@ -221,6 +221,26 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     await waitFor(async () => (await themeOf()).id === 'console', 'back to the console theme');
     await options.close();
     await page.bringToFront();
+    // The panel's gear: the theme changes at once (in the same click), and the arrows move through themes.
+    const inPanel = (fn, arg) => page.evaluate(fn, arg);
+    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.gear').click());
+    assert.equal(await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.menu').hidden), false);
+    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.theme-opt[data-id="hud"]').click());
+    assert.deepEqual(await themeOf(), { id: 'hud', shape: 'lines' }, 'the theme applies in the same click');
+    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.theme-opt[data-id="hud"]').focus());
+    await page.keyboard.press('ArrowRight');
+    assert.equal((await themeOf()).id, 'deck', 'ArrowRight moves to the next theme');
+    await page.keyboard.press('Escape');
+    const afterEsc = await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.menu').hidden);
+    assert.equal(afterEsc, true, 'Escape closes the theme menu');
+    assert.ok((await panelState(page)).shown, 'and leaves the panel open');
+    await inPanel(() => {
+      const r = document.querySelector('#yteq-host').shadowRoot;
+      r.querySelector('.gear').click();
+      r.querySelector('.theme-opt[data-id="console"]').click();
+      r.querySelector('.gear').click();
+    });
+    assert.equal((await themeOf()).id, 'console');
 
     step('accessibility');
     // What a screen reader gets: each fader's frequency, value and orientation; the ON key's state;

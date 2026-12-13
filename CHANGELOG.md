@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Themes: besides the studio console, a **sci-fi HUD** (thin lines, cut corners, lime light, a line spectrum) and an **80s cassette deck** (matte black and aluminium, a fluorescent display, an LED-ladder spectrum, piano keys). Each one changes colours, materials and the spectrum; the layout stays the same.
-- An options page (right-click the toolbar icon → Options) to pick the theme, with a preview of each. The choice syncs across your computers and open YouTube tabs switch right away.
+- A ⚙ key in the panel opens the theme menu, with a swatch of each theme: the panel changes at once, and the choice syncs across your computers. The same choice is on the extension's options page (right-click the toolbar icon → Options).
 
 ## [1.0.7] - 2026-12-23
 

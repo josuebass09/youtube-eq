@@ -199,9 +199,12 @@ A theme is a set of overrides on `.panel[data-theme='<id>']`, in `styles/theme-<
 - **What stays the same:** the layout, the sizes, the motion timings and reduced motion. Themes
   never move things around, so switching is instant and nothing breaks.
 
-The theme is chosen on the options page (`options/`), saved in `chrome.storage.sync` (`theme`) and
-applied to open YouTube tabs right away. The page's previews are miniatures built from the same
-stylesheets.
+The theme is chosen with the ⚙ key in the panel's bar, which opens a menu under the bar with a swatch
+per theme: the theme applies in the same click, and the menu stays open to compare. It's saved in
+`chrome.storage.sync` (`theme`), so other open YouTube tabs and computers follow. The options page
+(`options/`) offers the same choice, with miniatures built from the same stylesheets. A swatch carries
+`data-theme`: theme tokens are defined on `[data-theme='<id>']` too, so it shows that theme's colours
+inside any panel.
 
 | Theme | Id | Thesis | Spectrum |
 |---|---|---|---|
@@ -247,6 +250,8 @@ Each interactive component has five states.
 | Lamp key (ON, limiter) | key plus lamp dot | as key | as key | as key, the lamp switches | — |
 | Window (`select`, name input) | recessed glass, cyan text (DSEG14 for the mode, D-DIN for the preset and the name) | glass edge lightens | outline | — | — |
 | Fader | slot, strip and cap drawn, transparent `input[type=range]` on top (named "1 kHz", `aria-valuetext` "+3 dB", vertical) | cap brightens | outline on the cap | cap brightens more | — |
+| Gear key | key with a drawn gear (SVG, `currentColor`), `aria-expanded` | as key | as key | as key; lit `--c-cyan` while the menu is open | — |
+| Theme menu | under the bar, right-aligned, face gradient, `--c-bevel` border; tiles of 88 px with a 78×36 swatch (`role="radio"`) | tile border `--c-bevel` | 2 px `--c-legend` outline | checked: text and border `--c-cyan`; arrows move and apply, Escape closes the menu only | — |
 | Fold key (compact view) | key with a chevron ▲, `aria-pressed`; folded: chevron ▼ in `--c-cyan`, tooltip says unfold | as key | as key | as key; the chevron flips (no transition) | — |
 | Resize grip | three engraved grooves in the bottom-right corner, 24 px hit area | grooves `brightness(1.7)` | 2 px `--c-legend` outline, inset | follows the pointer (direct manipulation, not an animation) | — |
 | Resize edge (each side and corner) | invisible 6 px strip / 12 px corner, resize cursor | cursor only | — (the grip is the keyboard handle) | follows the pointer | — |

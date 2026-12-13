@@ -506,5 +506,9 @@
   "themeSaved": {
     "message": "Theme saved. Open YouTube tabs switch to it right away.",
     "description": "Shown on the options page after choosing a theme."
+  },
+  "settingsTitle": {
+    "message": "Settings: theme",
+    "description": "Tooltip of the gear key that opens the theme menu."
   }
 }

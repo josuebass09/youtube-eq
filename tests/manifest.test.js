@@ -84,7 +84,9 @@ test('código: sin innerHTML, eval ni scripts remotos (Trusted Types de YouTube 
     const code = readText(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(code, /\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write/, `${f}: HTML como texto`);
     assert.doesNotMatch(code, /\beval\s*\(|new Function\s*\(/, `${f}: eval`);
-    assert.doesNotMatch(code, /https?:\/\//i, `${f}: URL externa (no se permite código ni datos remotos)`);
+    // The SVG namespace is an identifier for createElementNS, not something fetched.
+    const noNs = code.replaceAll("'http://www.w3.org/2000/svg'", "'svg-namespace'");
+    assert.doesNotMatch(noNs, /https?:\/\//i, `${f}: URL externa (no se permite código ni datos remotos)`);
   }
 });
 
