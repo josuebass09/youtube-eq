@@ -35,6 +35,7 @@ A real equalizer for YouTube and YouTube Music, with a frequency-response curve 
 • Preamp with Auto, limiter to prevent distortion, and extra gain for quiet laptops
 • Pitch shift from −12 to +12 semitones without changing speed — practise your instrument in any key
 • A/B bypass to compare with and without EQ (Alt+Shift+B)
+• Works with screen readers and the keyboard: every control announces its name and value, and Escape closes the panel
 • Works in fullscreen and on music.youtube.com
 
 Privacy first: only the "storage" permission, runs only on YouTube, no network requests, no analytics. Open source (MIT): https://github.com/josuebass09/youtube-eq
@@ -56,6 +57,7 @@ Un ecualizador de verdad para YouTube y YouTube Music, con una curva de respuest
 • Preamp con Auto, limitador contra la distorsión y ganancia extra para laptops con poco volumen
 • Cambio de tono de −12 a +12 semitonos sin cambiar la velocidad: practica tu instrumento en cualquier tonalidad
 • Bypass A/B para comparar con y sin EQ (Alt+Shift+B)
+• Funciona con lectores de pantalla y con el teclado: cada control anuncia su nombre y su valor, y Escape cierra el panel
 • Funciona en pantalla completa y en music.youtube.com
 
 Privacidad primero: solo el permiso "storage", corre solo en YouTube, sin peticiones de red ni analíticas. Código abierto (MIT): https://github.com/josuebass09/youtube-eq
