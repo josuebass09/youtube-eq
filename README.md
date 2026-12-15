@@ -99,6 +99,7 @@ npm run verify     # check + lint + unit tests + build
 | `npm run build` | Creates `dist/youtube-eq-<version>.zip` for the Chrome Web Store |
 | `npm run icons` | Regenerates `icons/*.png` |
 | `npm run screenshots` | Regenerates the Chrome Web Store screenshots in `docs/images/store/` |
+| `npm run promo` | Regenerates the Chrome Web Store promo images (440×280 and 1400×560) in `docs/images/store/` |
 
 After editing code, click ⟳ on the extension in `chrome://extensions` and reload the YouTube tab.
 

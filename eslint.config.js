@@ -46,8 +46,8 @@ module.exports = [
     },
   },
   {
-    // The E2E tests and the screenshot tool pass functions to page.evaluate()/worker.evaluate(), which run in the browser.
-    files: ['e2e/**/*.js', 'tools/screenshots.js'],
+    // The E2E tests and the screenshot and promo tools pass functions to page.evaluate()/worker.evaluate(), which run in the browser.
+    files: ['e2e/**/*.js', 'tools/screenshots.js', 'tools/promo.js'],
     languageOptions: {
       globals: { ...globals.browser, ...globals.webextensions },
     },
