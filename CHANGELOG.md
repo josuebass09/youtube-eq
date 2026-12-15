@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-14
+
 ### Changed
 
-- New icon: a small version of the panel, with walnut cheeks, faders set to an EQ curve and the curve glowing behind them. The 16 and 32 px sizes use fewer faders so they stay readable in the toolbar.
+- New icon: a small version of the panel, with walnut cheeks, faders set to an EQ curve and the curve glowing behind them. The 16 and 32 px sizes use fewer faders and a lighter face, so they stay readable on both light and dark toolbars.
 
 ## [1.0.5] - 2026-12-12
 
@@ -96,7 +98,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/josuebass09/youtube-eq/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/josuebass09/youtube-eq/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/josuebass09/youtube-eq/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/josuebass09/youtube-eq/compare/v1.0.2...v1.0.3
