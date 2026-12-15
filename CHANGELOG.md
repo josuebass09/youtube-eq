@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- New icon: a small version of the panel, with walnut cheeks, faders set to an EQ curve and the curve glowing behind them. The 16 and 32 px sizes use fewer faders so they stay readable in the toolbar.
+
 ## [1.0.5] - 2026-12-12
 
 ### Added
