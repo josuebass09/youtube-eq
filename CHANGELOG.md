@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-23
+
 ### Added
 
 - Themes: besides the studio console, **Holo 3D** (a graphite console with depth: raised keys that sink, block fader caps, and a spectrum of glass prisms in perspective with a ribbon curve) and an **80s cassette deck** (matte black and aluminium, a fluorescent display, an LED-ladder spectrum, piano keys). Each one changes colours, materials and the spectrum; the layout stays the same.
@@ -109,7 +111,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/josuebass09/youtube-eq/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/josuebass09/youtube-eq/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/josuebass09/youtube-eq/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/josuebass09/youtube-eq/compare/v1.0.4...v1.0.5
