@@ -36,6 +36,10 @@
       "description": "__MSG_cmdToggleBypass__"
     }
   },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": false
+  },
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
@@ -56,6 +60,8 @@
     {
       "resources": [
         "styles/panel.css",
+        "styles/theme-holo.css",
+        "styles/theme-deck.css",
         "src/pitch-worklet.js",
         "fonts/D-DIN.ttf",
         "fonts/D-DIN-Bold.ttf",

@@ -8,7 +8,7 @@ module.exports = [
   js.configs.recommended,
   {
     // Extension code: classic scripts (no modules, no build step) that share globalThis.YTEQ.
-    files: ['background.js', 'src/**/*.js'],
+    files: ['background.js', 'src/**/*.js', 'options/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',

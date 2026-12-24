@@ -1,0 +1,244 @@
+/*
+ * Theme "holo": a 3D console. A graphite slab with real thickness, lit from the top left: keycaps
+ * that stand off the face and sink when pressed, block fader caps with a top face, glowing tubes in
+ * deep slots, and a display sunk into the slab where the spectrum stands as 3D prisms on a stage,
+ * seen in perspective from above. Aqua for information, magenta for boost, indigo for cut, mint for
+ * what's engaged. Every value comes from MASTER.md (Themes → Holo 3D). The layout is the console's:
+ * only tokens and materials change.
+ */
+
+.panel[data-theme='holo'],
+[data-theme='holo'] {
+  --c-face: #1f232c;
+  --c-face-hi: #2a303b;
+  --c-face-lo: #171a21;
+  --c-edge-hi: #3e4655;
+  --c-edge-lo: #0a0c10;
+  --c-groove: #0e1015;
+  --c-bevel: #363d4b;
+  --c-well: #030409;
+  --c-glass: #05080f;
+  --c-glass-hi: #03050a;
+  --c-glass-edge: #000000;
+  --c-glass-top: #0a1122;
+  --c-glass-hover: #3a5f8a;
+  --c-legend: #e4e9f2;
+  --c-legend-mute: #9aa4b6;
+  --c-cyan: #4fd8ff; /* information: aqua */
+  --c-core: #e6fbff;
+  --c-violet: #ff4fd8; /* boost: magenta */
+  --c-blue: #7a78ff; /* cut: indigo */
+  --c-green: #3dffa8; /* engaged: mint */
+  --c-green-off: #16302a;
+  --c-key-hi: #3b4250;
+  --c-key-lo: #2a2f3a;
+  --c-key-edge: #0a0c10;
+  --c-cap-hi: #dde3ee; /* the cap's top face */
+  --c-cap-mid: #b9c1cf;
+  --c-cap-lo: #7b8494; /* its front */
+  --c-cap-foot: #59616f;
+  --c-cap-line: #f4f7fb;
+  --c-cap-pre-hi: #8a93a3;
+  --c-cap-pre: #4b5361;
+  --c-cap-pre-lo: #353b46;
+  --c-cap-gain-hi: #ff8db0;
+  --c-cap-gain: #d8336a;
+  --c-cap-gain-lo: #9c1f4a;
+  --c-screw-hi: #e3e9f3;
+  --c-screw-mid: #7f8899;
+  --c-screw-lo: #2b3039;
+  --c-screw-slot: #1a1d24;
+  --cyan-rgb: 79, 216, 255;
+  --violet-rgb: 255, 79, 216;
+  --blue-rgb: 122, 120, 255;
+  --green-rgb: 61, 255, 168;
+
+  --r-key: 4px;
+  --r-display: 6px;
+  --r-console: 12px;
+  /* Depth, in stacked 1 px shadows: the side of a keycap (4 px), of a fader cap (3 px), of the slab (6 px). */
+  --sh-key:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 0 #12151b,
+    0 2px 0 #12151b,
+    0 3px 0 #0e1015,
+    0 4px 0 #0b0c10,
+    0 6px 6px rgba(0, 0, 0, 0.5);
+  --sh-key-down:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 1px 0 #0b0c10,
+    0 2px 3px rgba(0, 0, 0, 0.5);
+  --sh-well:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  --sh-cap:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 1px 0 #2b303a,
+    0 2px 0 #22262e,
+    0 3px 0 #1a1d24,
+    0 7px 7px rgba(0, 0, 0, 0.6);
+  --sh-console:
+    0 2px 0 #12151b,
+    0 4px 0 #0e1015,
+    0 6px 0 #0a0b0f,
+    0 24px 44px rgba(0, 0, 0, 0.7),
+    0 8px 14px rgba(0, 0, 0, 0.5);
+
+  --viz-info: 79, 216, 255;
+  --viz-up: 255, 79, 216;
+  --viz-down: 122, 120, 255;
+  --viz-core: #e6fbff;
+  --viz-ghost: #1b2540;
+  --viz-mute: #9aa4b6;
+  --viz-bar-lo: 122, 120, 255;
+  --viz-bar-mid: 79, 216, 255;
+  --viz-bar-hi: 255, 79, 216;
+  --viz-bar-zones: smooth;
+  --viz-bar-shape: blocks;
+}
+
+/* The slab rises into place, tilted back, when it appears (or when the theme is chosen). */
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-theme='holo'] {
+    animation: holo-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes holo-rise {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(16deg) translateY(10px);
+  }
+}
+
+/* Side rails: rounded graphite bars, lit on top. */
+.panel[data-theme='holo'] .cheek {
+  flex-basis: 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 25%, rgba(0, 0, 0, 0.35)),
+    linear-gradient(90deg, #0c0e12, #3c4352 35%, #2a2f3a 62%, #0f1116);
+}
+
+/* Machined graphite, the light from the top left. */
+.panel[data-theme='holo'] .face {
+  background:
+    radial-gradient(140% 120% at 12% -20%, rgba(255, 255, 255, 0.07), transparent 55%),
+    linear-gradient(180deg, var(--c-face-hi), var(--c-face) 35%, var(--c-face-lo));
+  border-top-color: rgba(255, 255, 255, 0.14);
+  /* A bevel: lit on the top and left edges, in shadow on the bottom and right. */
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Extruded title: aqua letters with four layers of depth. */
+.panel[data-theme='holo'] .title {
+  color: #c4f4ff;
+  letter-spacing: 0.22em;
+  text-shadow:
+    0 1px 0 #3a8aa6,
+    0 2px 0 #2c6880,
+    0 3px 0 #1d4757,
+    0 5px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Keycaps stand 4 px off the face and sink 3 px. */
+.panel[data-theme='holo'] .key:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.panel[data-theme='holo'] .toggle.on,
+.panel[data-theme='holo'] .chk:has(input:checked) {
+  box-shadow:
+    var(--sh-key),
+    inset 0 0 10px rgba(var(--green-rgb), 0.2);
+}
+
+/* LEDs: glass domes. */
+.panel[data-theme='holo'] .lamp {
+  background: radial-gradient(circle at 35% 30%, #355a4d, var(--c-green-off) 70%);
+}
+
+.panel[data-theme='holo'] .toggle.on .lamp,
+.panel[data-theme='holo'] .chk:has(input:checked) .lamp {
+  background: radial-gradient(circle at 35% 30%, #effff8, var(--c-green) 55%, #17a46a);
+}
+
+/* The display: sunk into the slab, a glow on its floor (the stage itself is drawn on the canvas). */
+.panel[data-theme='holo'] .display {
+  background:
+    radial-gradient(120% 80% at 50% 115%, rgba(var(--blue-rgb), 0.2), transparent 60%),
+    linear-gradient(180deg, var(--c-glass-top), var(--c-glass));
+  /* Sunk 4 px into a chamfered frame: dark on the top lip, lit on the bottom one. */
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 3px #14171d,
+    0 -1px 0 3px #0b0d11,
+    0 1px 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.panel[data-theme='holo'] .display::after {
+  background: linear-gradient(172deg, rgba(255, 255, 255, 0.08), transparent 30%);
+}
+
+.panel[data-theme='holo'] .val {
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.panel[data-theme='holo'] .pitch-val {
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Faders: a deep slot, glowing tubes, block caps (a light top face over a darker front). */
+.panel[data-theme='holo'] .slot {
+  width: 8px;
+  margin-left: -4px;
+  box-shadow:
+    inset 0 2px 3px #000000,
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.08),
+    0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.panel[data-theme='holo'] .lt.up {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    var(--glow-up);
+}
+
+.panel[data-theme='holo'] .lt.dn {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    var(--glow-dn);
+}
+
+.panel[data-theme='holo'] .cap {
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--c-cap-hi), var(--c-cap-mid) 6px, var(--c-cap-lo) 6px, var(--c-cap-foot));
+}
+
+.panel[data-theme='holo'] .preamp .cap {
+  background: linear-gradient(180deg, var(--c-cap-pre-hi), var(--c-cap-pre-hi) 6px, var(--c-cap-pre) 6px, var(--c-cap-pre-lo));
+}
+
+.panel[data-theme='holo'] .boost .cap {
+  background: linear-gradient(180deg, var(--c-cap-gain-hi), var(--c-cap-gain-hi) 6px, var(--c-cap-gain) 6px, var(--c-cap-gain-lo));
+}
+
+/* The index line sits on the front face. */
+.panel[data-theme='holo'] .cap::after {
+  top: 11px;
+  left: 2px;
+  right: 2px;
+}

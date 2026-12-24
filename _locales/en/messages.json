@@ -470,5 +470,45 @@
   "boostName": {
     "message": "Output gain",
     "description": "Screen reader name of the output gain fader (contains the visible label \"Gain\")."
+  },
+  "optionsTitle": {
+    "message": "Equalizer settings",
+    "description": "Title of the options page."
+  },
+  "themeHeading": {
+    "message": "Theme",
+    "description": "Heading of the theme choice on the options page."
+  },
+  "themeConsole": {
+    "message": "Studio console",
+    "description": "Name of the default theme."
+  },
+  "themeConsoleDesc": {
+    "message": "Brushed metal, walnut sides and cold neon light.",
+    "description": "Description of the studio console theme."
+  },
+  "themeHolo": {
+    "message": "Holo 3D",
+    "description": "Name of the futuristic theme."
+  },
+  "themeHoloDesc": {
+    "message": "A 3D console: raised keys, block faders and a spectrum of glass prisms in perspective.",
+    "description": "Description of the 3D theme."
+  },
+  "themeDeck": {
+    "message": "Cassette deck",
+    "description": "Name of the 80s cassette deck theme."
+  },
+  "themeDeckDesc": {
+    "message": "80s hi-fi: matte black, aluminium, a fluorescent display and LED bars.",
+    "description": "Description of the cassette deck theme."
+  },
+  "themeSaved": {
+    "message": "Theme saved. Open YouTube tabs switch to it right away.",
+    "description": "Shown on the options page after choosing a theme."
+  },
+  "settingsTitle": {
+    "message": "Settings: theme",
+    "description": "Tooltip of the gear key that opens the theme menu."
   }
 }

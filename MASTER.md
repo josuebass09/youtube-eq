@@ -1,8 +1,11 @@
 # Design system: the hybrid console
 
 The single source of truth for the panel's look and motion. Every colour, size, radius, shadow,
-duration and easing in `styles/panel.css` and `src/visualizer.js` comes from here.
-If you need a value that isn't listed, add it here first.
+duration and easing in `styles/panel.css`, `styles/theme-*.css`, `src/visualizer.js` and the options
+page comes from here. If you need a value that isn't listed, add it here first.
+
+The sections below describe the default theme, the studio console. The other themes keep its
+layout, sizes and motion, and change colours and materials: see [Themes](#themes).
 
 ## Theses (validated)
 
@@ -181,6 +184,65 @@ Contrast (computed with the WCAG formula):
 - The pulse is off and the light stays steady.
 - Faders, strips, curve and lamps change without transition.
 
+## Themes
+
+A theme is a set of overrides on `.panel[data-theme='<id>']`, in `styles/theme-<id>.css`:
+- **Tokens:** the same custom properties as the console. The names keep the console's roles: `--c-cyan` is
+  *information*, `--c-violet` is *boost*, `--c-blue` is *cut* and `--c-green` is *engaged*, whatever
+  colour the theme gives them.
+- **Materials:** overrides for the components whose material changes (cheeks, face, bar, keys,
+  fader parts, display).
+- **The spectrum:** the canvas reads `--viz-*` from the panel when the theme changes (`readPalette` in
+  `src/visualizer.js`): its colours, the bar colours at the bottom, middle and top, `--viz-bar-zones`
+  (`smooth` gradient or `hard` LED zones at 60 % and 85 %), `--viz-bar-shape` (`segments` or
+  `blocks`), and the segment size `--viz-seg` / `--viz-gap`.
+- **What stays the same:** the layout, the sizes, the motion timings and reduced motion. Themes
+  never move things around, so switching is instant and nothing breaks.
+
+The theme is chosen with the ⚙ key in the panel's bar, which opens a menu under the bar with a swatch
+per theme: the theme applies in the same click, and the menu stays open to compare. It's saved in
+`chrome.storage.sync` (`theme`), so other open YouTube tabs and computers follow. The options page
+(`options/`) offers the same choice, with miniatures built from the same stylesheets. A swatch carries
+`data-theme`: theme tokens are defined on `[data-theme='<id>']` too, so it shows that theme's colours
+inside any panel.
+
+| Theme | Id | Thesis | Spectrum |
+|---|---|---|---|
+| Studio console (default) | `console` | The theses above: brushed aluminium, walnut, cream legends, cold neon. | Cyan→blue→violet segments, 3/2 px |
+| Holo 3D | `holo` | A 3D console: a graphite slab 6 px thick, lit from the top left, with bevelled edges and rounded graphite rails. Keycaps stand 4 px off the face (stacked 1 px shadows) and sink 3 px; fader caps are blocks, a light 6 px top face over a darker front, standing 3 px off the slot; the slots are 8 px deep trenches and the strips glowing tubes. The display is sunk into a chamfered frame. The title is extruded. Aqua for information, magenta for boost, indigo for cut, mint for what's engaged. The slab rises into place, tilted back 16°, in 280 ms when it appears (not with reduced motion). | Prisms in perspective (`blocks`): the eye above the display's centre, 1.5 display heights up; each back face is its front moved 5 % toward it, so the top and the side facing the centre show. Sides darkened 55 %, tops lightened 40 % (+35 % with the bass pulse), fronts indigo→aqua→magenta. Empty bars are glass columns, the bars reflect on a floor strip, peaks are floating slabs and the curve is a ribbon with depth |
+| Cassette deck | `deck` | An 80s cassette deck: matte black plastic under a brushed aluminium top strip with black legends, aluminium side trims, a fluorescent (VFD) display in blue-green, red LEDs, black piano keys with 2 px travel, black plastic caps, strips as LED columns. Boost is amber, cut is blue. | LED ladder: green, amber from 60 %, red from 85 %, 2/2 px |
+
+**Holo 3D colours:** face `#1f232c`/`#2a303b`/`#171a21`, legend `#e4e9f2`, legend-mute `#9aa4b6`,
+title `#c4f4ff` extruded in `#3a8aa6`/`#2c6880`/`#1d4757`, information (aqua) `#4fd8ff`, core
+`#e6fbff`, boost (magenta) `#ff4fd8`, cut (indigo) `#7a78ff`, engaged (mint) `#3dffa8`, keycaps
+`#3b4250`→`#2a2f3a` with sides `#12151b`/`#0e1015`/`#0b0c10`, fader caps `#dde3ee`/`#b9c1cf` on top
+and `#7b8494`/`#59616f` in front, gain cap `#ff8db0`/`#d8336a`/`#9c1f4a`, spectrum ghost `#1b2540`.
+
+**Cassette deck colours:** face `#151517`/`#1c1c1f`/`#0f0f11`, legend `#e9e9e6`, legend-mute
+`#9a9c9f`, VFD `#5ef2d0`, core `#dcfff5`, boost (amber) `#ffb340`, cut `#2fb4ff`, engaged LED
+`#ff3b2f`, aluminium `#e1e3e6`/`#b7babf`/`#8d9096` with ink `#141517`, status on aluminium: warning
+`#4a2e00`, error `#701008`, ok `#123f0e`. Spectrum LEDs: green `rgb(61,255,110)`, amber
+`rgb(255,194,61)`, red `rgb(255,59,47)`, unlit `#0c2a1e`.
+
+Contrast (WCAG formula; the aluminium strip checked against its darker middle, `#a3a6ab`):
+
+| Pair | Ratio |
+|---|---|
+| Holo legend on face | 12.9 : 1 |
+| Holo legend-mute on face / on its lighter top | 6.3 / 5.3 : 1 |
+| Holo legend on a keycap | 8.3 : 1 |
+| Holo information on glass | 12.0 : 1 |
+| Deck legend on face | 15.0 : 1 |
+| Deck legend-mute on face | 6.6 : 1 |
+| Deck ink on aluminium | 7.5 : 1 |
+| Deck warning / error / ok on aluminium | 5.1 / 4.9 / 4.9 : 1 |
+| Deck VFD on glass | 14.5 : 1 |
+
+**Adding a theme:** add its id to `THEMES` in `src/storage.js` (and in `tools/screenshots.js`),
+write `styles/theme-<id>.css`, list it in `web_accessible_resources`, add a card to
+`options/options.html` with its `theme<Name>` and `theme<Name>Desc` strings in every language, and
+document it here. `tests/manifest.test.js` checks that the pieces match.
+
 ## Components
 
 Each interactive component has five states.
@@ -191,6 +253,8 @@ Each interactive component has five states.
 | Lamp key (ON, limiter) | key plus lamp dot | as key | as key | as key, the lamp switches | — |
 | Window (`select`, name input) | recessed glass, cyan text (DSEG14 for the mode, D-DIN for the preset and the name) | glass edge lightens | outline | — | — |
 | Fader | slot, strip and cap drawn, transparent `input[type=range]` on top (named "1 kHz", `aria-valuetext` "+3 dB", vertical) | cap brightens | outline on the cap | cap brightens more | — |
+| Gear key | key with a drawn gear (SVG, `currentColor`), `aria-expanded` | as key | as key | as key; lit `--c-cyan` while the menu is open | — |
+| Theme menu | under the bar, right-aligned, face gradient, `--c-bevel` border; tiles of 88 px with a 78×36 swatch (`role="radio"`) | tile border `--c-bevel` | 2 px `--c-legend` outline | checked: text and border `--c-cyan`; arrows move and apply, Escape closes the menu only | — |
 | Fold key (compact view) | key with a chevron ▲, `aria-pressed`; folded: chevron ▼ in `--c-cyan`, tooltip says unfold | as key | as key | as key; the chevron flips (no transition) | — |
 | Resize grip | three engraved grooves in the bottom-right corner, 24 px hit area | grooves `brightness(1.7)` | 2 px `--c-legend` outline, inset | follows the pointer (direct manipulation, not an animation) | — |
 | Resize edge (each side and corner) | invisible 6 px strip / 12 px corner, resize cursor | cursor only | — (the grip is the keyboard handle) | follows the pointer | — |

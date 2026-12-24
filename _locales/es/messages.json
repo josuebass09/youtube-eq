@@ -386,5 +386,35 @@
   },
   "boostName": {
     "message": "Ganancia de salida"
+  },
+  "optionsTitle": {
+    "message": "Ajustes del ecualizador"
+  },
+  "themeHeading": {
+    "message": "Tema"
+  },
+  "themeConsole": {
+    "message": "Consola de estudio"
+  },
+  "themeConsoleDesc": {
+    "message": "Metal cepillado, laterales de nogal y luz de neón fría."
+  },
+  "themeHolo": {
+    "message": "Holo 3D"
+  },
+  "themeHoloDesc": {
+    "message": "Consola en 3D: teclas en relieve, faders de bloque y un espectro de prismas de cristal en perspectiva."
+  },
+  "themeDeck": {
+    "message": "Cassette deck"
+  },
+  "themeDeckDesc": {
+    "message": "Hi-fi de los 80: negro mate, aluminio, display fluorescente y barras de LED."
+  },
+  "themeSaved": {
+    "message": "Tema guardado. Las pestañas de YouTube abiertas lo usan al instante."
+  },
+  "settingsTitle": {
+    "message": "Ajustes: tema"
   }
 }

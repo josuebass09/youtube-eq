@@ -1,0 +1,229 @@
+/* Options page. The theme previews reuse the panel's styles (panel.css, theme-*.css). */
+
+/* A normal page (not a shadow root), so @font-face works here. */
+@font-face {
+  font-family: yteq-din;
+  src: url('../fonts/D-DIN.ttf');
+  font-weight: 400;
+}
+@font-face {
+  font-family: yteq-din;
+  src: url('../fonts/D-DIN-Bold.ttf');
+  font-weight: 700;
+}
+@font-face {
+  font-family: yteq-seg;
+  src: url('../fonts/DSEG14Classic-Regular.woff2');
+}
+
+:root {
+  color-scheme: dark;
+  --o-bg: #141416;
+  --o-card: #1b1b1e;
+  --o-line: #2e2e34;
+  --o-line-hover: #4a4a52;
+  --o-fg: #e8e6e1;
+  --o-mute: #a39d90;
+  --o-accent: #3de8ff;
+}
+
+body {
+  margin: 0;
+  background: var(--o-bg);
+  color: var(--o-fg);
+  font: 14px/1.45 yteq-din, Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+}
+
+h1 {
+  margin: 0 0 18px;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--o-mute);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.theme {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--o-card);
+  border: 1px solid var(--o-line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 120ms ease-out;
+}
+
+.theme:hover {
+  border-color: var(--o-line-hover);
+}
+
+.theme:has(input:checked) {
+  border-color: var(--o-accent);
+  box-shadow: 0 0 0 1px var(--o-accent);
+}
+
+.theme:has(input:focus-visible) {
+  outline: 2px solid var(--o-fg);
+  outline-offset: 2px;
+}
+
+/* The radio stays focusable and announced; the card shows its state. */
+.theme input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.desc {
+  color: var(--o-mute);
+  font-size: 13px;
+}
+
+.saved {
+  min-height: 1.45em;
+  margin: 16px 0 0;
+  color: var(--o-mute);
+}
+
+/* ---------- previews: a miniature panel per theme ---------- */
+
+.panel.preview {
+  --fh: 54px;
+  --cap-h: 10px;
+  --cap-w: 14px;
+  --display-h: 44px;
+
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 136px;
+  box-shadow: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.preview .face {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.preview .bar {
+  padding: 0 0 5px;
+  gap: 6px;
+  cursor: default;
+}
+
+.preview[data-theme='deck'] .bar {
+  margin: -6px -8px 0;
+  padding: 5px 8px;
+}
+
+.preview .key,
+.preview .win {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 6px;
+  font-size: 9px;
+}
+
+.preview .display {
+  flex: none;
+}
+
+.pv-spectrum {
+  position: absolute;
+  inset: 5px 6px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.pv-spectrum i {
+  flex: 1;
+  background: linear-gradient(to top, rgb(var(--viz-bar-lo)), rgb(var(--viz-bar-mid)) 55%, rgb(var(--viz-bar-hi))) bottom / 100% 34px no-repeat;
+  -webkit-mask: repeating-linear-gradient(to top, #000 0 calc(var(--viz-seg) * 1px), transparent calc(var(--viz-seg) * 1px) calc((var(--viz-seg) + var(--viz-gap)) * 1px));
+  mask: repeating-linear-gradient(to top, #000 0 calc(var(--viz-seg) * 1px), transparent calc(var(--viz-seg) * 1px) calc((var(--viz-seg) + var(--viz-gap)) * 1px));
+}
+
+.preview[data-theme='deck'] .pv-spectrum i {
+  background: linear-gradient(to top, rgb(var(--viz-bar-lo)) 0 60%, rgb(var(--viz-bar-mid)) 60% 85%, rgb(var(--viz-bar-hi)) 85%) bottom / 100% 34px no-repeat;
+}
+
+/* Prisms (Holo 3D): solid bars with a lit copy set off up and to the right as their depth. */
+.preview[data-theme='holo'] .pv-spectrum i {
+  flex: 0 0 5px;
+  margin-right: 4px;
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(2px -2px 0 rgba(var(--blue-rgb), 0.55));
+}
+
+.pv-spectrum i:nth-child(1) { height: 40%; }
+.pv-spectrum i:nth-child(2) { height: 62%; }
+.pv-spectrum i:nth-child(3) { height: 80%; }
+.pv-spectrum i:nth-child(4) { height: 72%; }
+.pv-spectrum i:nth-child(5) { height: 90%; }
+.pv-spectrum i:nth-child(6) { height: 66%; }
+.pv-spectrum i:nth-child(7) { height: 58%; }
+.pv-spectrum i:nth-child(8) { height: 74%; }
+.pv-spectrum i:nth-child(9) { height: 60%; }
+.pv-spectrum i:nth-child(10) { height: 50%; }
+.pv-spectrum i:nth-child(11) { height: 56%; }
+.pv-spectrum i:nth-child(12) { height: 44%; }
+.pv-spectrum i:nth-child(13) { height: 36%; }
+.pv-spectrum i:nth-child(14) { height: 30%; }
+.pv-spectrum i:nth-child(15) { height: 22%; }
+.pv-spectrum i:nth-child(16) { height: 16%; }
+
+.pv-faders {
+  display: flex;
+  gap: 16px;
+  padding: 0 10px;
+}
+
+.pv-faders .fader {
+  flex: none;
+  width: 16px;
+  --z: 0.5;
+}
+
+/* Fixed positions: two boosted, two cut, one flat (see .lt / .cap in panel.css). */
+.pv-faders .fader:nth-child(1) { --p: 0.15; --su: 0.7; --k: 0.7; }
+.pv-faders .fader:nth-child(2) { --p: 0.3; --su: 0.4; --k: 0.4; }
+.pv-faders .fader:nth-child(3) { --p: 0.7; --sd: 0.4; --k: 0.4; }
+.pv-faders .fader:nth-child(4) { --p: 0.5; }
+.pv-faders .fader:nth-child(5) { --p: 0.85; --sd: 0.7; --k: 0.7; }

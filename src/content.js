@@ -372,6 +372,14 @@
       renderUI(true);
     },
 
+    /** From the panel's gear menu: applied at once, then saved (and synced). */
+    theme(id) {
+      if (!S.THEMES.includes(id) || state.theme === id) return;
+      state.theme = id;
+      S.save({ theme: id });
+      renderUI();
+    },
+
     close() {
       setPanelOpen(false);
     },
@@ -399,6 +407,7 @@
         onPulse: (p) => panel.setPulse(p),
       });
       panel.onFonts = () => viz.refreshText();
+      panel.onTheme = () => viz.setPalette(YTEQ.readPalette(panel.panelEl));
     }
     if (panel) {
       if (open) {

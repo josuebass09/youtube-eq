@@ -20,6 +20,7 @@ const W = 1280;
 const H = 800;
 const RATE = 44100;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const THEMES = ['console', 'holo', 'deck']; // storage.THEMES; the first one is the default
 
 const CAPTIONS = {
   en: {
@@ -324,6 +325,21 @@ async function shoot(lang) {
           clip: { x: r.x - m, y: r.y - m, width: r.width + 2 * m, height: r.height + 2 * m },
         });
         console.log(path.relative(ROOT, readme));
+        if (lang === 'en') {
+          // The README's theme shots: the same frame in each of the other themes (set like the options page does).
+          for (const theme of THEMES.slice(1)) {
+            await worker.evaluate((theme) => chrome.storage.sync.set({ theme }), theme);
+            await sleep(2500);
+            const out = path.join(ROOT, 'docs', 'images', `theme-${theme}.png`);
+            await page.screenshot({
+              path: out,
+              clip: { x: r.x - m, y: r.y - m, width: r.width + 2 * m, height: r.height + 2 * m },
+            });
+            console.log(path.relative(ROOT, out));
+          }
+          await worker.evaluate((theme) => chrome.storage.sync.set({ theme }), THEMES[0]);
+          await sleep(1000);
+        }
       }
       if (shot.pitch) {
         for (let i = 0; i < shot.pitch; i++) await clickInPanel(page, '.pitch button.step', 1); // ▼

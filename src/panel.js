@@ -60,6 +60,30 @@
     return fontsReady;
   }
 
+  // The theme menu: each theme's name and description (options page strings).
+  const THEME_TEXT = {
+    console: ['themeConsole', 'themeConsoleDesc'],
+    holo: ['themeHolo', 'themeHoloDesc'],
+    deck: ['themeDeck', 'themeDeckDesc'],
+  };
+
+  /** A gear drawn with the DOM (no innerHTML): a ring, a hub and eight teeth, in currentColor. */
+  function gearIcon() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    };
+    const svg = el('svg', { viewBox: '0 0 16 16', width: '13', height: '13', 'aria-hidden': 'true' });
+    for (let i = 0; i < 8; i++) {
+      svg.append(el('rect', { x: '6.9', y: '0.8', width: '2.2', height: '3.4', rx: '0.4', fill: 'currentColor', transform: `rotate(${i * 45} 8 8)` }));
+    }
+    svg.append(el('circle', { cx: '8', cy: '8', r: '4.6', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' }));
+    svg.append(el('circle', { cx: '8', cy: '8', r: '1.6', fill: 'currentColor' }));
+    return svg;
+  }
+
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GLIDE_MS = 260; // --d-glide (220 ms) plus a margin before the transition is switched off
   const CLOSE_MS = 120; // --d-close
@@ -68,7 +92,7 @@
     /**
      * handlers: gain(i, db), mode(n), preset(id), savePreset(name), deletePreset(id),
      * exportPresets(), importPresets(file), preamp(db), autoPreamp(), boost(db), limiter(on),
-     * enabled(on), pitch(st), reset(), close(), moved(pos or layout), interact()
+     * enabled(on), pitch(st), reset(), theme(id), close(), moved(pos or layout), interact()
      */
     constructor(handlers) {
       this.on = handlers;
@@ -89,6 +113,8 @@
       this._returnFocus = null;
       this._pitchSaid = null;
       this.onFonts = null;
+      this.onTheme = null; // called when the theme (or its styles) changes
+      this.theme = null;
     }
 
     mount(parent) {
@@ -98,16 +124,30 @@
       for (const t of STOP_EVENTS) host.addEventListener(t, (e) => e.stopPropagation());
 
       this.root = host.attachShadow({ mode: 'open' });
-      const css = h('link', { rel: 'stylesheet', href: chrome.runtime.getURL('styles/panel.css') });
-      css.addEventListener('load', () => {
+      // The console styles, then each theme's overrides (all loaded, so switching is instant).
+      const sheets = ['styles/panel.css', ...S.THEMES.slice(1).map((id) => `styles/theme-${id}.css`)].map((f) =>
+        h('link', { rel: 'stylesheet', href: chrome.runtime.getURL(f) }),
+      );
+      let pending = sheets.length;
+      const loaded = () => {
+        if (--pending) return;
         this.cssReady = true;
         host.style.visibility = 'visible';
         this.clamp();
-      });
+        if (this.onTheme) this.onTheme(); // the canvas reads the theme's colours from the CSS
+      };
+      for (const l of sheets) {
+        l.addEventListener('load', loaded);
+        l.addEventListener('error', loaded); // a missing theme file must not hide the panel
+      }
       this.root.addEventListener('pointerdown', () => this.on.interact());
       // Escape closes the panel; focus goes back to where it was before it entered the panel.
       host.addEventListener('focusin', (e) => {
         if (e.relatedTarget && e.relatedTarget !== host) this._returnFocus = e.relatedTarget;
+      });
+      // A press outside the open theme menu (and its gear) closes the menu.
+      this.root.addEventListener('pointerdown', (e) => {
+        if (!this.menuEl.hidden && !this.menuEl.contains(e.target) && !this.gearBtn.contains(e.target)) this._menu(false);
       });
       this.root.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || e.defaultPrevented || !this.open) return;
@@ -117,7 +157,7 @@
         if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
         else if (this.root.activeElement) this.root.activeElement.blur();
       });
-      this.root.append(css, this._build());
+      this.root.append(...sheets, this._build());
       this._setLayout(this.layout || {});
       // A small window narrows the panel too (CSS max-width): the responsive steps follow.
       new ResizeObserver(() => this._responsive()).observe(this.panelEl);
@@ -143,6 +183,7 @@
     /** Fades out (--d-close), then leaves the page layout. */
     hide() {
       const wasOpen = this.open;
+      if (this.menuEl) this._menu(false);
       this.open = false;
       this._cancelSave();
       if (!this.host) return;
@@ -175,6 +216,16 @@
      */
     render(state, mode, device, pitch, glide) {
       this.state = state;
+      if (state.theme !== this.theme) {
+        this.theme = state.theme;
+        this.panelEl.dataset.theme = state.theme;
+        for (const b of this.themeBtns) {
+          const on = b.dataset.id === state.theme;
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1; // the radio group is one tab stop
+        }
+        if (this.cssReady && this.onTheme) this.onTheme();
+      }
       if (glide && !reducedMotion()) {
         this.panelEl.classList.add('glide');
         clearTimeout(this._glideTimer);
@@ -301,6 +352,39 @@
         [h('i', { class: 'ico', 'aria-hidden': 'true' })],
       );
       this.statusEl = h('span', { class: 'status', role: 'status' }); // read out by screen readers
+      this.gearBtn = h(
+        'button',
+        {
+          class: 'key gear',
+          title: t('settingsTitle'),
+          'aria-label': t('settingsTitle'),
+          'aria-expanded': 'false',
+          'aria-controls': 'yteq-settings',
+          // detail 0 = opened with the keyboard: then the focus moves into the menu.
+          onclick: (e) => this._menu(this.menuEl.hidden, e.detail === 0),
+        },
+        [gearIcon()],
+      );
+      this.themeBtns = S.THEMES.map((id) =>
+        h(
+          'button',
+          {
+            class: 'theme-opt',
+            role: 'radio',
+            'aria-checked': 'false',
+            tabindex: '-1',
+            title: t(THEME_TEXT[id][1]),
+            'data-id': id,
+            onclick: () => this.on.theme(id),
+            onkeydown: (e) => this._themeKey(e, id),
+          },
+          [h('span', { class: 'swatch', 'data-theme': id, 'aria-hidden': 'true' }), h('span', { text: t(THEME_TEXT[id][0]) })],
+        ),
+      );
+      this.menuEl = h('div', { class: 'menu', id: 'yteq-settings', hidden: true }, [
+        h('div', { class: 'menu-title', id: 'yteq-theme-label', text: t('themeHeading') }),
+        h('div', { class: 'theme-opts', role: 'radiogroup', 'aria-labelledby': 'yteq-theme-label' }, this.themeBtns),
+      ]);
       this.compactBtn = h(
         'button',
         {
@@ -326,6 +410,7 @@
         this.fileInput,
         h('span', { class: 'spacer' }),
         this.statusEl,
+        this.gearBtn,
         this.compactBtn,
         h('button', { class: 'key close', title: t('closeTitle'), text: '×', onclick: () => this.on.close() }),
       ]);
@@ -432,6 +517,7 @@
           deco('screw tr'),
           deco('screw bl'),
           header,
+          this.menuEl,
           bridge,
           h('div', { class: 'body' }, [scale, this.bandsEl, side]),
           h('div', { class: 'foot', text: t('footer') }),
@@ -594,6 +680,38 @@
         this._confirmDel = null;
         this.delBtn.textContent = t('delete');
       }, 3000);
+    }
+
+    // ---------- theme menu ----------
+
+    /** Opens or closes the theme menu; with focus, the current theme gets the keyboard focus. */
+    _menu(open, focus) {
+      this.menuEl.hidden = !open;
+      this.gearBtn.setAttribute('aria-expanded', String(open));
+      if (open && focus) {
+        const cur = this.themeBtns.find((b) => b.dataset.id === this.theme) || this.themeBtns[0];
+        cur.focus({ preventScroll: true });
+      }
+    }
+
+    /** A radio group: the arrows move to the next theme and apply it; Escape closes the menu. */
+    _themeKey(e, id) {
+      const ids = S.THEMES;
+      const i = ids.indexOf(id);
+      let next;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = ids[(i + 1) % ids.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = ids[(i - 1 + ids.length) % ids.length];
+      else if (e.key === 'Home') next = ids[0];
+      else if (e.key === 'End') next = ids[ids.length - 1];
+      else if (e.key === 'Escape') {
+        e.preventDefault(); // closes the menu only; the panel stays open
+        this._menu(false);
+        this.gearBtn.focus({ preventScroll: true });
+        return;
+      } else return;
+      e.preventDefault();
+      this.on.theme(next);
+      this.themeBtns[ids.indexOf(next)].focus({ preventScroll: true });
     }
 
     // ---------- size ----------

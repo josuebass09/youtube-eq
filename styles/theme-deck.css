@@ -1,0 +1,169 @@
+/*
+ * Theme "deck": an 80s cassette deck. Matte black faceplate under a brushed aluminium top strip,
+ * aluminium side trims, a fluorescent (VFD) display in blue-green, an LED-ladder spectrum (green,
+ * amber, red), plastic piano keys and LED-segment fader strips. Every value comes from MASTER.md
+ * (Themes → Cassette deck). The layout is the console's: only tokens and materials change.
+ */
+
+.panel[data-theme='deck'],
+[data-theme='deck'] {
+  --c-face: #151517;
+  --c-face-hi: #1c1c1f;
+  --c-face-lo: #0f0f11;
+  --c-edge-hi: #2c2d31;
+  --c-edge-lo: #050506;
+  --c-groove: #050506;
+  --c-bevel: #2a2b2f;
+  --c-well: #020203;
+  --c-glass: #020807;
+  --c-glass-hi: #010504;
+  --c-glass-edge: #000000;
+  --c-glass-top: #031210;
+  --c-glass-hover: #1c4a40;
+  --c-legend: #e9e9e6;
+  --c-legend-mute: #9a9c9f;
+  --c-cyan: #5ef2d0; /* VFD blue-green: information */
+  --c-core: #dcfff5;
+  --c-violet: #ffb340; /* boost: amber */
+  --c-blue: #2fb4ff; /* cut: blue */
+  --c-green: #ff3b2f; /* engaged: red LED */
+  --c-green-off: #3a1210;
+  --c-warn: #ffc23d;
+  --c-key-hi: #2c2d31;
+  --c-key-lo: #18191b;
+  --c-key-edge: #000000;
+  --c-cap-hi: #3a3b3f;
+  --c-cap-mid: #222326;
+  --c-cap-lo: #18191b;
+  --c-cap-foot: #101113;
+  --c-cap-line: #f2f2ee;
+  --c-cap-pre: #2a2b2e;
+  --c-cap-pre-hi: #3a3b3f;
+  --c-cap-pre-lo: #222326;
+  --c-alu-hi: #e1e3e6;
+  --c-alu: #b7babf;
+  --c-alu-lo: #8d9096;
+  --c-alu-ink: #141517;
+  --c-alu-warn: #4a2e00;
+  --c-alu-err: #701008;
+  --c-alu-ok: #123f0e;
+  --cyan-rgb: 94, 242, 208;
+  --violet-rgb: 255, 179, 64;
+  --blue-rgb: 47, 180, 255;
+  --green-rgb: 255, 59, 47;
+
+  --ls-caps: 0.14em;
+  --r-key: 1px;
+  --r-display: 1px;
+  --r-console: 3px;
+  --sh-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #000000;
+  --sh-key-down: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 1px 0 #000000;
+
+  --viz-info: 94, 242, 208;
+  --viz-up: 255, 179, 64;
+  --viz-down: 47, 180, 255;
+  --viz-core: #dcfff5;
+  --viz-ghost: #0c2a1e;
+  --viz-mute: #9a9c9f;
+  --viz-bar-lo: 61, 255, 110;
+  --viz-bar-mid: 255, 194, 61;
+  --viz-bar-hi: 255, 59, 47;
+  --viz-bar-zones: hard;
+  --viz-bar-shape: segments;
+  --viz-seg: 2;
+  --viz-gap: 2;
+}
+
+/* Aluminium side trims instead of walnut. */
+.panel[data-theme='deck'] .cheek {
+  flex-basis: 8px;
+  background: linear-gradient(90deg, var(--c-alu-lo), var(--c-alu-hi) 50%, var(--c-alu-lo));
+}
+
+/* Matte black plastic with a fine grain. */
+.panel[data-theme='deck'] .face {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, var(--c-face-hi), var(--c-face-lo));
+}
+
+.panel[data-theme='deck'] .screw {
+  display: none;
+}
+
+/* The top strip: brushed aluminium, legends in black, from edge to edge of the faceplate. */
+.panel[data-theme='deck'] .bar {
+  margin: calc(-1 * var(--s-2)) calc(-1 * var(--s-3)) 0;
+  padding: 7px calc(var(--s-3) + 6px) 7px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--c-alu-hi), var(--c-alu) 55%, var(--c-alu-lo));
+  border-bottom: 1px solid #000000;
+  box-shadow: 0 1px 0 var(--c-bevel);
+}
+
+.panel[data-theme='deck'] .title {
+  color: var(--c-alu-ink);
+  letter-spacing: 0.3em;
+}
+
+.panel[data-theme='deck'] .bar .status {
+  color: var(--c-alu-ink);
+}
+.panel[data-theme='deck'] .bar .status.warn {
+  color: var(--c-alu-warn);
+}
+.panel[data-theme='deck'] .bar .status.err {
+  color: var(--c-alu-err);
+}
+.panel[data-theme='deck'] .bar .status.ok {
+  color: var(--c-alu-ok);
+}
+
+/* Piano keys: long black plastic, deeper travel. */
+.panel[data-theme='deck'] .key {
+  border-color: var(--c-key-edge);
+  font-weight: 700;
+}
+
+.panel[data-theme='deck'] .key:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.panel[data-theme='deck'] .bar .key:focus-visible,
+.panel[data-theme='deck'] .bar .win:focus-visible {
+  outline-color: var(--c-alu-ink);
+}
+
+/* LEDs are round and small. */
+.panel[data-theme='deck'] .lamp {
+  width: 6px;
+  height: 6px;
+}
+
+/* VFD glass: no reflection, the glow does the work. */
+.panel[data-theme='deck'] .display {
+  border-color: #000000;
+}
+
+.panel[data-theme='deck'] .display::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%);
+}
+
+/* Fader slot with an aluminium edge; the strips become LED columns. */
+.panel[data-theme='deck'] .slot {
+  box-shadow:
+    inset 0 1px 2px #000000,
+    0 0 0 1px #3a3b3f;
+}
+
+.panel[data-theme='deck'] .lt {
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 5px);
+  mask: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 5px);
+}
+
+.panel[data-theme='deck'] .bands .cap {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--c-cap-hi), var(--c-cap-mid) 48%, var(--c-cap-lo) 52%, var(--c-cap-foot));
+}

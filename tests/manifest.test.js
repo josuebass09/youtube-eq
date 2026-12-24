@@ -75,11 +75,32 @@ test('manifest: textos traducidos y dentro de los límites de la Web Store', () 
 });
 
 test('código: sin innerHTML, eval ni scripts remotos (Trusted Types de YouTube y políticas MV3)', () => {
-  const files = ['background.js', ...fs.readdirSync(path.join(ROOT, 'src')).map((f) => 'src/' + f)];
+  const files = [
+    'background.js',
+    ...fs.readdirSync(path.join(ROOT, 'src')).map((f) => 'src/' + f),
+    ...fs.readdirSync(path.join(ROOT, 'options')).filter((f) => f.endsWith('.js')).map((f) => 'options/' + f),
+  ];
   for (const f of files) {
     const code = readText(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(code, /\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write/, `${f}: HTML como texto`);
     assert.doesNotMatch(code, /\beval\s*\(|new Function\s*\(/, `${f}: eval`);
-    assert.doesNotMatch(code, /https?:\/\//i, `${f}: URL externa (no se permite código ni datos remotos)`);
+    // The SVG namespace is an identifier for createElementNS, not something fetched.
+    const noNs = code.replaceAll("'http://www.w3.org/2000/svg'", "'svg-namespace'");
+    assert.doesNotMatch(noNs, /https?:\/\//i, `${f}: URL externa (no se permite código ni datos remotos)`);
   }
+});
+
+test('themes: the options page offers exactly the themes storage accepts, each with its stylesheet', () => {
+  const { storage: S } = require('./helpers').load(['bands.js', 'presets.js', 'storage.js']);
+  const html = readText('options/options.html');
+  const offered = [...html.matchAll(/name="theme" value="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(offered, [...S.THEMES]);
+  const manifest = JSON.parse(readText('manifest.json'));
+  const resources = manifest.web_accessible_resources.flatMap((w) => w.resources);
+  for (const id of S.THEMES.slice(1)) {
+    assert.ok(fs.existsSync(path.join(ROOT, `styles/theme-${id}.css`)), `styles/theme-${id}.css is missing`);
+    assert.ok(resources.includes(`styles/theme-${id}.css`), `styles/theme-${id}.css is not web-accessible`);
+    assert.match(html, new RegExp(`theme-${id}\\.css`), `the options page doesn't load theme-${id}.css`);
+  }
+  assert.equal(manifest.options_ui.page, 'options/options.html');
 });
