@@ -144,6 +144,16 @@
     panel.setStatus(S.isQuotaError(e) ? t('errSyncFull') : t('errSave', [e && e.message]), 'err');
   }
 
+  /** Hands a text file to the browser's downloads (no "downloads" permission needed). */
+  function downloadFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
   // ---------- state ----------
 
   function applyAll(prevCount) {
@@ -253,6 +263,47 @@
         () => flash(t('presetDeleted', [name]), 'ok'),
         (e) => {
           state.userPresets = S.applyPresetChanges(state.userPresets, { [name]: old });
+          renderUI();
+          saveError(e);
+        },
+      );
+    },
+
+    /** Downloads the user presets as a JSON file, to load them in Chrome on another computer. */
+    exportPresets() {
+      const list = state.userPresets;
+      if (!list.length) return flash(t('exportNone'), 'warn');
+      const day = new Date().toISOString().slice(0, 10);
+      downloadFile(`youtube-eq-presets-${day}.json`, S.exportPresets(list), 'application/json');
+      flash(t('presetsExported', [list.length]), 'ok');
+    },
+
+    /** Adds the presets of an exported file; one with the name of a saved preset replaces it. */
+    async importPresets(file) {
+      let parsed;
+      try {
+        if (file.size > S.IMPORT_MAX_BYTES) throw new Error('file too big');
+        parsed = S.parseImport(await file.text());
+      } catch (e) {
+        console.warn(LOG, 'archivo de presets no válido', e);
+        return flash(t('importInvalid'), 'err');
+      }
+      if (!parsed.presets.length) return flash(t('importNone'), 'err');
+      const plan = S.planImport(state.userPresets, parsed.presets);
+      if (!plan.presets.length) return flash(t('presetLimit', [S.MAX_PRESETS]), 'err');
+      const old = {};
+      for (const p of plan.presets) old[p.name] = P.find('u:' + p.name, state.userPresets);
+      state.userPresets = S.applyPresetChanges(state.userPresets, plan.presets);
+      renderUI();
+      S.savePresets(plan.presets).then(
+        () => {
+          const n = plan.presets.length;
+          if (plan.dropped) flash(t('importPartial', [n, plan.dropped, S.MAX_PRESETS]), 'warn');
+          else flash(t('presetsImported', [n]), 'ok');
+        },
+        (e) => {
+          // Chrome didn't save them: the list goes back to showing what's actually stored.
+          state.userPresets = S.applyPresetChanges(state.userPresets, old);
           renderUI();
           saveError(e);
         },

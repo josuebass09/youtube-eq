@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Export and import your presets: the two keys next to Delete save them to a `.json` file and load them back, for example in Chrome on another computer or another operating system. Chrome Sync doesn't carry presets to a copy of the extension loaded from another folder. Importing replaces a preset with the same name and keeps the rest.
+
 ## [1.0.6] - 2026-12-14
 
 ### Changed

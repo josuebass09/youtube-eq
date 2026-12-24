@@ -67,8 +67,8 @@
   class Panel {
     /**
      * handlers: gain(i, db), mode(n), preset(id), savePreset(name), deletePreset(id),
-     * preamp(db), autoPreamp(), boost(db), limiter(on), enabled(on), pitch(st), reset(),
-     * close(), moved(pos or layout), interact()
+     * exportPresets(), importPresets(file), preamp(db), autoPreamp(), boost(db), limiter(on),
+     * enabled(on), pitch(st), reset(), close(), moved(pos or layout), interact()
      */
     constructor(handlers) {
       this.on = handlers;
@@ -268,6 +268,38 @@
         title: t('deleteTitle'),
         onclick: () => this._deleteClick(),
       });
+      // Export / import the user presets as a file: Chrome Sync doesn't carry them to a copy of the
+      // extension loaded from another folder (another id), e.g. the same extension on another OS.
+      this.exportBtn = h(
+        'button',
+        {
+          class: 'key io export',
+          title: t('exportTitle'),
+          'aria-label': t('exportTitle'),
+          onclick: () => this.on.exportPresets(),
+        },
+        [h('i', { class: 'ico', 'aria-hidden': 'true' })],
+      );
+      this.fileInput = h('input', {
+        type: 'file',
+        accept: '.json,application/json',
+        hidden: true,
+        onchange: (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = ''; // choosing the same file again fires change again
+          if (file) this.on.importPresets(file);
+        },
+      });
+      this.importBtn = h(
+        'button',
+        {
+          class: 'key io import',
+          title: t('importTitle'),
+          'aria-label': t('importTitle'),
+          onclick: () => this.fileInput.click(),
+        },
+        [h('i', { class: 'ico', 'aria-hidden': 'true' })],
+      );
       this.statusEl = h('span', { class: 'status', role: 'status' }); // read out by screen readers
       this.compactBtn = h(
         'button',
@@ -289,6 +321,9 @@
         this.nameInput,
         this.saveBtn,
         this.delBtn,
+        this.exportBtn,
+        this.importBtn,
+        this.fileInput,
         h('span', { class: 'spacer' }),
         this.statusEl,
         this.compactBtn,
@@ -518,6 +553,8 @@
       this.saving = true;
       this.presetSel.hidden = true;
       this.delBtn.hidden = true;
+      this.exportBtn.hidden = true;
+      this.importBtn.hidden = true;
       this.nameInput.hidden = false;
       const cur = this.state.presetName;
       this.nameInput.value = cur.startsWith('u:') ? cur.slice(2) : '';
@@ -536,6 +573,8 @@
       this.saving = false;
       this.presetSel.hidden = false;
       this.delBtn.hidden = false;
+      this.exportBtn.hidden = false;
+      this.importBtn.hidden = false;
       this.nameInput.hidden = true;
       this.saveBtn.textContent = t('save');
     }

@@ -454,3 +454,78 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
     await browser.close();
   }
 });
+
+test('e2e: exportar e importar presets con un archivo', { timeout: 60000 }, async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const { browser, page, worker, send, errors } = await launch('en');
+  const en = messages('en');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yteq-e2e-'));
+  const syncAll = () => worker.evaluate(() => chrome.storage.sync.get(null));
+  const status = async () => (await panelState(page)).status;
+  const clickButton = (title) =>
+    page.evaluate((title) => {
+      const r = document.querySelector('#yteq-host').shadowRoot;
+      [...r.querySelectorAll('button')].find((el) => el.title === title).click();
+    }, title);
+  const chooseFile = async (file) => {
+    const [chooser] = await Promise.all([page.waitForFileChooser(), clickButton(en.importTitle.message)]);
+    await chooser.accept([file]);
+  };
+  try {
+    const a = { name: 'JBL 1000', points: [[20, 0], [50, 6], [1000, 0]], preampDb: 2.5 };
+    const b = { name: 'Voz', points: [[2500, 3]], preampDb: -3 };
+    await worker.evaluate((a, b) => chrome.storage.sync.set({ 'preset:JBL 1000': a, 'preset:Voz': b }), a, b);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await send('toggle-panel');
+    await waitFor(async () => {
+      const st = await panelState(page);
+      return st && st.shown && st.presets.includes('Voz');
+    }, 'panel con los presets');
+
+    step('exportar');
+    const cdp = await browser.target().createCDPSession();
+    await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
+    await clickButton(en.exportTitle.message);
+    const exported = await waitFor(
+      () => fs.readdirSync(dir).find((f) => /^youtube-eq-presets-\d{4}-\d\d-\d\d\.json$/.test(f)),
+      'archivo exportado',
+    );
+    assert.equal(await status(), en.presetsExported.message.replace('$COUNT$', '2'));
+    const file = JSON.parse(fs.readFileSync(path.join(dir, exported), 'utf8'));
+    assert.equal(file.format, 'youtube-eq-presets');
+    assert.deepEqual(file.presets, [a, b]);
+
+    step('importar');
+    // Another computer: one preset changed and a new one.
+    const changed = { name: 'Voz', points: [[2500, 5]], preampDb: -5 };
+    const added = { name: 'Nuevo', points: [[60, 4]], preampDb: -4 };
+    const toImport = path.join(dir, 'import.json');
+    fs.writeFileSync(toImport, JSON.stringify(Object.assign(file, { presets: [changed, added] })));
+    await chooseFile(toImport);
+    await waitFor(
+      async () => (await status()) === en.presetsImported.message.replace('$COUNT$', '2'),
+      'importados',
+    );
+    const all = await syncAll();
+    assert.deepEqual(all['preset:Voz'], changed);
+    assert.deepEqual(all['preset:Nuevo'], added);
+    assert.deepEqual(all['preset:JBL 1000'], a);
+    assert.ok((await panelState(page)).presets.includes('Nuevo'));
+
+    step('archivo que no es de presets');
+    const junk = path.join(dir, 'junk.json');
+    fs.writeFileSync(junk, 'not json at all');
+    await chooseFile(junk);
+    await waitFor(async () => (await status()) === en.importInvalid.message, 'aviso de archivo inválido');
+
+    assert.deepEqual(
+      errors.filter((e) => !/archivo de presets no válido/.test(e)),
+      [],
+      'errores en consola',
+    );
+  } finally {
+    await browser.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

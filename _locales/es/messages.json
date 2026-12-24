@@ -59,6 +59,56 @@
   "deleteConfirm": {
     "message": "¿Seguro?"
   },
+  "exportTitle": {
+    "message": "Exportar tus presets a un archivo (para cargarlos en Chrome de otra computadora)"
+  },
+  "importTitle": {
+    "message": "Importar presets desde un archivo exportado"
+  },
+  "exportNone": {
+    "message": "Todavía no tienes presets propios para exportar"
+  },
+  "presetsExported": {
+    "message": "$COUNT$ presets exportados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "presetsImported": {
+    "message": "$COUNT$ presets importados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "importPartial": {
+    "message": "$COUNT$ presets importados, $DROPPED$ quedaron fuera (límite: $MAX$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "90"
+      },
+      "dropped": {
+        "content": "$2",
+        "example": "5"
+      },
+      "max": {
+        "content": "$3",
+        "example": "100"
+      }
+    }
+  },
+  "importInvalid": {
+    "message": "Ese archivo no es de presets"
+  },
+  "importNone": {
+    "message": "Ese archivo no tiene presets válidos"
+  },
   "closeTitle": {
     "message": "Cerrar (Alt+Shift+E)"
   },
