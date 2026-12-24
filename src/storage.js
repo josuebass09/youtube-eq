@@ -15,6 +15,10 @@
   const LEGACY_PRESETS_KEY = 'userPresets'; // up to 1.0.0: all presets in one item
   const MAX_PRESETS = 100; // ~50 KB with 31 bands and long names: always fits within 100 KB
   const NAME_MAX = 40;
+  const MAX_POINTS = 64; // presets saved here have up to 31; more would not fit the 8 KB per item
+  const EXPORT_FORMAT = 'youtube-eq-presets';
+  const EXPORT_VERSION = 1;
+  const IMPORT_MAX_BYTES = 1024 * 1024; // 100 presets of 31 bands take about 60 KB
   const WRITER = Math.random().toString(36).slice(2);
   const DEBOUNCE_MS = 600; // storage.sync limits writes per minute
   const DEVICE_KEY = 'device';
@@ -60,7 +64,7 @@
   /** A valid preset ({ name, points: [[hz, dB], …], preampDb }) or null. Never trust stored data. */
   function sanitizePreset(p) {
     if (!p || typeof p.name !== 'string' || !p.name || p.name.length > NAME_MAX) return null;
-    if (!Array.isArray(p.points)) return null;
+    if (!Array.isArray(p.points) || p.points.length > MAX_POINTS) return null;
     const points = p.points
       .filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && pt[0] > 0 && Number.isFinite(pt[1]))
       .map((pt) => [pt[0], B.clampGain(pt[1])]);
@@ -158,6 +162,78 @@
 
   function deletePreset(name) {
     return write(() => chrome.storage.sync.remove(presetKey(name)));
+  }
+
+  // ---------- export / import ----------
+
+  /** Contents of an exported file: the user presets, readable and with a format version. */
+  function exportPresets(list, date) {
+    const data = {
+      format: EXPORT_FORMAT,
+      version: EXPORT_VERSION,
+      exported: (date || new Date()).toISOString(),
+      presets: applyPresetChanges([], list || []),
+    };
+    return JSON.stringify(data, null, 2) + '\n';
+  }
+
+  /**
+   * Presets in an imported file. It accepts an export ({ format, presets: [...] }), a bare array of
+   * presets, or a chrome.storage.sync dump ({ "preset:<name>": preset, … }). Invalid presets are
+   * skipped. A repeated name keeps the last one. Throws if the text is not JSON or is too big.
+   * Returns { presets (sorted by name), skipped }.
+   */
+  function parseImport(text) {
+    if (typeof text !== 'string' || text.length > IMPORT_MAX_BYTES) throw new Error('invalid file');
+    const data = JSON.parse(text);
+    let raw = [];
+    if (Array.isArray(data)) raw = data;
+    else if (data && typeof data === 'object') {
+      if (Array.isArray(data.presets)) raw = data.presets;
+      else {
+        if (Array.isArray(data[LEGACY_PRESETS_KEY])) raw = raw.concat(data[LEGACY_PRESETS_KEY]);
+        for (const k of Object.keys(data)) {
+          const p = data[k];
+          if (k.startsWith(PRESET_PREFIX) && p && typeof p === 'object') {
+            raw.push(Object.assign({}, p, { name: k.slice(PRESET_PREFIX.length) }));
+          }
+        }
+      }
+    }
+    const presets = applyPresetChanges([], raw);
+    return { presets, skipped: raw.filter((p) => !sanitizePreset(p)).length };
+  }
+
+  /**
+   * Which imported presets fit: one with the name of a saved preset replaces it, and new names go in
+   * until there are MAX_PRESETS. Returns { presets, dropped }.
+   */
+  function planImport(current, incoming) {
+    const names = new Set((current || []).map((p) => p.name));
+    let room = MAX_PRESETS - names.size;
+    const presets = [];
+    let dropped = 0;
+    for (const p of incoming) {
+      if (names.has(p.name)) presets.push(p);
+      else if (room > 0) {
+        presets.push(p);
+        room--;
+      } else dropped++;
+    }
+    return { presets, dropped };
+  }
+
+  /** Save several presets (each in its own item) in a single write. */
+  function savePresets(list) {
+    const items = {};
+    for (const preset of list) {
+      const p = sanitizePreset(preset);
+      if (!p) return Promise.reject(new Error('invalid preset'));
+      items[presetKey(p.name)] = p;
+    }
+    if (!Object.keys(items).length) return Promise.resolve();
+    items._rev = stamp();
+    return write(() => chrome.storage.sync.set(items));
   }
 
   /** Is storage.sync full (rather than just hitting the writes-per-minute limit)? */
@@ -303,6 +379,9 @@
     PRESET_PREFIX,
     MAX_PRESETS,
     NAME_MAX,
+    MAX_POINTS,
+    EXPORT_FORMAT,
+    IMPORT_MAX_BYTES,
     defaults,
     sanitize,
     sanitizePreset,
@@ -314,6 +393,10 @@
     flush,
     savePreset,
     deletePreset,
+    exportPresets,
+    parseImport,
+    planImport,
+    savePresets,
     isQuotaError,
     onRemoteChange,
     applyRemote,

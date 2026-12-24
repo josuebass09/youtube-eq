@@ -261,3 +261,97 @@ test('storage: sanitizeLayout keeps valid sizes and falls back on broken or out-
   const junk = plain(storage.sanitizeLayout({ w: 'wide', fh: NaN, dh: null }));
   assert.deepEqual(junk, { w: null, fh: FH[1], dh: DH[1], compact: false });
 });
+
+// ---------- export / import ----------
+
+test('export/import: lo exportado se vuelve a importar igual (formato con versión)', () => {
+  const { storage: S, presets: P } = tab(fakeChrome());
+  const list = [bigPreset(P, 2), { name: 'Bajos', points: [[60, 6], [1000, 0]], preampDb: -6 }];
+  const text = S.exportPresets(list, new Date('2026-12-23T12:00:00Z'));
+  const file = JSON.parse(text);
+  assert.equal(file.format, S.EXPORT_FORMAT);
+  assert.equal(file.version, 1);
+  assert.equal(file.exported, '2026-12-23T12:00:00.000Z');
+  assert.deepEqual(file.presets.map((p) => p.name), ['Bajos', list[0].name]); // sorted by name
+
+  const back = S.parseImport(text);
+  assert.equal(back.skipped, 0);
+  assert.deepEqual(plain(back.presets), plain(S.applyPresetChanges([], list)));
+});
+
+test('import: acepta una lista sola y un volcado de chrome.storage.sync; salta los presets malos', () => {
+  const { storage: S } = tab(fakeChrome());
+  const good = { name: 'Voz', points: [[2500, 3]], preampDb: -3 };
+  assert.deepEqual(plain(S.parseImport(JSON.stringify([good])).presets), [good]);
+
+  // What a copy of chrome.storage.sync looks like: settings + one item per preset (+ the 1.0.0 list).
+  const dump = {
+    enabled: true,
+    mode: 31,
+    gains: new Array(31).fill(1),
+    'preset:JBL 1000': { name: 'JBL 1000', points: [[20, 0], [50, 6]], preampDb: 2.5 },
+    'preset:Otro nombre': { name: 'ignorado', points: [[100, 2]], preampDb: 0 }, // the key's name wins
+    userPresets: [good],
+  };
+  const r = S.parseImport(JSON.stringify(dump));
+  assert.deepEqual(plain(r.presets.map((p) => p.name)), ['JBL 1000', 'Otro nombre', 'Voz']);
+  assert.equal(r.skipped, 0);
+
+  const bad = [
+    good,
+    { name: 'x'.repeat(S.NAME_MAX + 1), points: [[100, 1]] }, // name too long
+    { name: 'Sin puntos', points: [] },
+    { name: 'Demasiados', points: Array.from({ length: S.MAX_POINTS + 1 }, (_, i) => [20 + i, 1]) },
+    null,
+    'texto',
+  ];
+  const r2 = S.parseImport(JSON.stringify({ format: S.EXPORT_FORMAT, version: 1, presets: bad }));
+  assert.deepEqual(plain(r2.presets.map((p) => p.name)), ['Voz']);
+  assert.equal(r2.skipped, 5);
+  // Gains out of range are clamped, as with stored presets.
+  assert.deepEqual(plain(S.parseImport('[{"name":"Fuerte","points":[[60,99]]}]').presets[0].points), [[60, 12]]);
+});
+
+test('import: rechaza lo que no es JSON y los archivos enormes', () => {
+  const { storage: S } = tab(fakeChrome());
+  assert.throws(() => S.parseImport('no es json'));
+  assert.throws(() => S.parseImport(' '.repeat(S.IMPORT_MAX_BYTES + 1) + '[]'));
+  assert.throws(() => S.parseImport(null));
+  assert.deepEqual(plain(S.parseImport('{"algo": 1}')), { presets: [], skipped: 0 });
+});
+
+test('import: un nombre que ya existe lo reemplaza sin ocupar lugar; los nuevos llegan hasta el límite', () => {
+  const { storage: S, presets: P } = tab(fakeChrome());
+  const current = Array.from({ length: S.MAX_PRESETS - 2 }, (_, i) => bigPreset(P, i));
+  const incoming = [bigPreset(P, 0), bigPreset(P, 500), bigPreset(P, 501), bigPreset(P, 502)];
+  const plan = S.planImport(current, incoming);
+  assert.deepEqual(
+    plain(plan.presets.map((p) => p.name)),
+    [incoming[0].name, incoming[1].name, incoming[2].name], // the replacement + 2 new ones fit
+  );
+  assert.equal(plan.dropped, 1);
+  assert.equal(S.planImport([], incoming).dropped, 0);
+});
+
+test('import: savePresets guarda todo en una sola escritura y las otras pestañas lo ven', async () => {
+  const fake = fakeChrome({ 'preset:Viejo': { name: 'Viejo', points: [[60, 1]], preampDb: 0 } });
+  const { storage: S, presets: P } = tab(fake);
+  const other = tab(fake).storage;
+  let state = await other.load();
+  other.onRemoteChange((partial) => (state = other.applyRemote(state, partial)));
+
+  const list = Array.from({ length: 30 }, (_, i) => bigPreset(P, i)).concat([
+    { name: 'Viejo', points: [[60, 5]], preampDb: -5 },
+  ]);
+  await S.savePresets(list);
+  assert.equal(fake.calls.set, 1);
+  assert.equal(state.userPresets.length, 31);
+  assert.deepEqual(plain(state.userPresets.find((p) => p.name === 'Viejo').points), [[60, 5]]);
+
+  await assert.rejects(S.savePresets([{ name: '', points: [] }]), /invalid preset/);
+  await S.savePresets([]); // nothing to write
+  assert.equal(fake.calls.set, 1);
+
+  fake.failNext.set = new Error('QUOTA_BYTES quota exceeded');
+  await assert.rejects(S.savePresets([bigPreset(P, 99)]), (e) => S.isQuotaError(e));
+});

@@ -297,6 +297,62 @@
   transform: translateY(-2px) rotate(225deg);
 }
 
+/*
+ * Export / import keys: a tray with an arrow going into it (export = save a file) or coming out of
+ * it (import = load a file). Drawn with borders, like the fold chevron: no icon font, no SVG.
+ */
+.io {
+  padding: 0 7px;
+}
+
+.io .ico {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 5px;
+  margin-top: 8px;
+  border: 2px solid currentColor;
+  border-top: 0;
+}
+
+.io .ico::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  width: 2px;
+  height: 8px;
+  background: currentColor;
+}
+
+.io .ico::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  width: 4px;
+  height: 4px;
+  border-left: 2px solid currentColor;
+  border-top: 2px solid currentColor;
+}
+
+.export .ico::before {
+  top: -9px;
+}
+
+.export .ico::after {
+  top: -6px;
+  transform: rotate(225deg);
+}
+
+.import .ico::before {
+  top: -7px;
+}
+
+.import .ico::after {
+  top: -8px;
+  transform: rotate(45deg);
+}
+
 /* Narrow panel (resized, or a small window): the bar tightens so every key still fits. */
 .narrow .bar {
   gap: 6px;
@@ -306,8 +362,12 @@
   display: none;
 }
 
-.narrow .bar .key:not(.fold, .close) {
+.narrow .bar .key:not(.fold, .close, .io) {
   padding: 0 7px;
+}
+
+.narrow .io {
+  padding: 0 5px;
 }
 
 .narrow .preset {

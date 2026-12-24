@@ -77,6 +77,64 @@
     "message": "Sure?",
     "description": "Delete button label asking for a second click. Keep it short."
   },
+  "exportTitle": {
+    "message": "Export your presets to a file (to load them in Chrome on another computer)",
+    "description": "Tooltip and screen reader name of the export key (tray with an arrow going in)."
+  },
+  "importTitle": {
+    "message": "Import presets from an exported file",
+    "description": "Tooltip and screen reader name of the import key (tray with an arrow coming out)."
+  },
+  "exportNone": {
+    "message": "No presets of your own to export yet",
+    "description": "Status when Export is pressed with no user presets."
+  },
+  "presetsExported": {
+    "message": "$COUNT$ presets exported",
+    "description": "Confirmation status after exporting.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "presetsImported": {
+    "message": "$COUNT$ presets imported",
+    "description": "Confirmation status after importing.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "importPartial": {
+    "message": "$COUNT$ presets imported, $DROPPED$ left out (limit: $MAX$)",
+    "description": "Status when an import would go over the preset limit.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "90"
+      },
+      "dropped": {
+        "content": "$2",
+        "example": "5"
+      },
+      "max": {
+        "content": "$3",
+        "example": "100"
+      }
+    }
+  },
+  "importInvalid": {
+    "message": "That file isn't a presets file",
+    "description": "Error status when the chosen file can't be read as JSON."
+  },
+  "importNone": {
+    "message": "No valid presets in that file",
+    "description": "Error status when the file has no valid presets."
+  },
   "closeTitle": {
     "message": "Close (Alt+Shift+E)",
     "description": "Tooltip of the close (×) button."
