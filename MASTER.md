@@ -195,7 +195,7 @@ A theme is a set of overrides on `.panel[data-theme='<id>']`, in `styles/theme-<
 - **The spectrum:** the canvas reads `--viz-*` from the panel when the theme changes (`readPalette` in
   `src/visualizer.js`): its colours, the bar colours at the bottom, middle and top, `--viz-bar-zones`
   (`smooth` gradient or `hard` LED zones at 60 % and 85 %), `--viz-bar-shape` (`segments` or
-  `lines`), and the segment size `--viz-seg` / `--viz-gap`.
+  `blocks`), and the segment size `--viz-seg` / `--viz-gap`.
 - **What stays the same:** the layout, the sizes, the motion timings and reduced motion. Themes
   never move things around, so switching is instant and nothing breaks.
 
@@ -209,12 +209,14 @@ inside any panel.
 | Theme | Id | Thesis | Spectrum |
 |---|---|---|---|
 | Studio console (default) | `console` | The theses above: brushed aluminium, walnut, cream legends, cold neon. | Cyan→blue→violet segments, 3/2 px |
-| Sci-fi HUD | `hud` | A starship display: blue-black glass with a 16 px grid, ice hairlines, corners cut on the diagonal (12 px on the panel, 5 px on keys and windows), lime for what's engaged or boosted, blue for cuts. Screws become corner brackets, the cheeks become rails of lime light. Keys are outlined and have no travel; caps are hollow; strips are energy bars. | Thin lines, blue→ice→lime, a dash for each peak |
+| Holo 3D | `holo` | A 3D console: a graphite slab 6 px thick, lit from the top left, with bevelled edges and rounded graphite rails. Keycaps stand 4 px off the face (stacked 1 px shadows) and sink 3 px; fader caps are blocks, a light 6 px top face over a darker front, standing 3 px off the slot; the slots are 8 px deep trenches and the strips glowing tubes. The display is sunk into a chamfered frame. The title is extruded. Aqua for information, magenta for boost, indigo for cut, mint for what's engaged. The slab rises into place, tilted back 16°, in 280 ms when it appears (not with reduced motion). | Prisms in perspective (`blocks`): the eye above the display's centre, 1.5 display heights up; each back face is its front moved 5 % toward it, so the top and the side facing the centre show. Sides darkened 55 %, tops lightened 40 % (+35 % with the bass pulse), fronts indigo→aqua→magenta. Empty bars are glass columns, the bars reflect on a floor strip, peaks are floating slabs and the curve is a ribbon with depth |
 | Cassette deck | `deck` | An 80s cassette deck: matte black plastic under a brushed aluminium top strip with black legends, aluminium side trims, a fluorescent (VFD) display in blue-green, red LEDs, black piano keys with 2 px travel, black plastic caps, strips as LED columns. Boost is amber, cut is blue. | LED ladder: green, amber from 60 %, red from 85 %, 2/2 px |
 
-**Sci-fi HUD colours:** face `#070b11`/`#0b121b`/`#04070b`, legend (ice) `#d6ecff`, legend-mute
-`#86a3bd`, information `#7fd8ff`, core `#eef9ff`, boost and engaged (lime) `#b6ff3b`, cut `#3f8cff`,
-gain cap `#ff6a3d`, outlines at rest `#2c4a66`, cap index line `#6fa6d2`, spectrum ghost `#1a3a55`.
+**Holo 3D colours:** face `#1f232c`/`#2a303b`/`#171a21`, legend `#e4e9f2`, legend-mute `#9aa4b6`,
+title `#c4f4ff` extruded in `#3a8aa6`/`#2c6880`/`#1d4757`, information (aqua) `#4fd8ff`, core
+`#e6fbff`, boost (magenta) `#ff4fd8`, cut (indigo) `#7a78ff`, engaged (mint) `#3dffa8`, keycaps
+`#3b4250`→`#2a2f3a` with sides `#12151b`/`#0e1015`/`#0b0c10`, fader caps `#dde3ee`/`#b9c1cf` on top
+and `#7b8494`/`#59616f` in front, gain cap `#ff8db0`/`#d8336a`/`#9c1f4a`, spectrum ghost `#1b2540`.
 
 **Cassette deck colours:** face `#151517`/`#1c1c1f`/`#0f0f11`, legend `#e9e9e6`, legend-mute
 `#9a9c9f`, VFD `#5ef2d0`, core `#dcfff5`, boost (amber) `#ffb340`, cut `#2fb4ff`, engaged LED
@@ -226,9 +228,10 @@ Contrast (WCAG formula; the aluminium strip checked against its darker middle, `
 
 | Pair | Ratio |
 |---|---|
-| HUD legend on face | 16.3 : 1 |
-| HUD legend-mute on face | 7.5 : 1 |
-| HUD information on glass | 12.7 : 1 |
+| Holo legend on face | 12.9 : 1 |
+| Holo legend-mute on face / on its lighter top | 6.3 / 5.3 : 1 |
+| Holo legend on a keycap | 8.3 : 1 |
+| Holo information on glass | 12.0 : 1 |
 | Deck legend on face | 15.0 : 1 |
 | Deck legend-mute on face | 6.6 : 1 |
 | Deck ink on aluminium | 7.5 : 1 |

@@ -399,11 +399,11 @@
   "themeConsoleDesc": {
     "message": "Metal cepillado, laterales de nogal y luz de neón fría."
   },
-  "themeHud": {
-    "message": "HUD sci-fi"
+  "themeHolo": {
+    "message": "Holo 3D"
   },
-  "themeHudDesc": {
-    "message": "Pantalla de nave espacial: líneas finas, esquinas cortadas y luz lima."
+  "themeHoloDesc": {
+    "message": "Consola en 3D: teclas en relieve, faders de bloque y un espectro de prismas de cristal en perspectiva."
   },
   "themeDeck": {
     "message": "Cassette deck"

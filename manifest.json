@@ -60,7 +60,7 @@
     {
       "resources": [
         "styles/panel.css",
-        "styles/theme-hud.css",
+        "styles/theme-holo.css",
         "styles/theme-deck.css",
         "src/pitch-worklet.js",
         "fonts/D-DIN.ttf",

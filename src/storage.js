@@ -12,7 +12,7 @@
 
   const SYNC_KEYS = ['enabled', 'mode', 'gains', 'preampDb', 'limiter', 'presetName', 'theme'];
   // Panel themes (styles/theme-*.css); the first one is the default. The options page lists the same.
-  const THEMES = ['console', 'hud', 'deck'];
+  const THEMES = ['console', 'holo', 'deck'];
   const PRESET_PREFIX = 'preset:';
   const LEGACY_PRESETS_KEY = 'userPresets'; // up to 1.0.0: all presets in one item
   const MAX_PRESETS = 100; // ~50 KB with 31 bands and long names: always fits within 100 KB

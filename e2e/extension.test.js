@@ -210,11 +210,11 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     assert.deepEqual(await themeOf(), { id: 'console', shape: 'segments' });
     const options = await browser.newPage();
     await options.goto(`chrome-extension://${extId}/options/options.html`);
-    await options.waitForSelector('input[value="hud"]');
+    await options.waitForSelector('input[value="holo"]');
     assert.equal(await options.$eval('input[value="console"]', (r) => r.checked), true, 'console is checked by default');
-    await options.click('input[value="hud"]');
-    await waitFor(async () => (await themeOf()).id === 'hud', 'the panel switches to the HUD theme');
-    assert.equal((await themeOf()).shape, 'lines');
+    await options.click('input[value="holo"]');
+    await waitFor(async () => (await themeOf()).id === 'holo', 'the panel switches to the 3D theme');
+    assert.equal((await themeOf()).shape, 'blocks');
     await options.click('input[value="deck"]');
     await waitFor(async () => (await themeOf()).id === 'deck', 'the panel switches to the cassette deck theme');
     await options.click('input[value="console"]');
@@ -225,9 +225,9 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     const inPanel = (fn, arg) => page.evaluate(fn, arg);
     await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.gear').click());
     assert.equal(await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.menu').hidden), false);
-    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.theme-opt[data-id="hud"]').click());
-    assert.deepEqual(await themeOf(), { id: 'hud', shape: 'lines' }, 'the theme applies in the same click');
-    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.theme-opt[data-id="hud"]').focus());
+    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.theme-opt[data-id="holo"]').click());
+    assert.deepEqual(await themeOf(), { id: 'holo', shape: 'blocks' }, 'the theme applies in the same click');
+    await inPanel(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.theme-opt[data-id="holo"]').focus());
     await page.keyboard.press('ArrowRight');
     assert.equal((await themeOf()).id, 'deck', 'ArrowRight moves to the next theme');
     await page.keyboard.press('Escape');

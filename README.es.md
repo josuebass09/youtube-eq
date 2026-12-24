@@ -26,7 +26,7 @@ Hasta 31 bandas, curva de respuesta real, sin rastreo, sin peticiones de red, si
 - **Bajos hasta 20 Hz.** En 8/10/15 bandas la banda más baja es low-shelf (etiqueta `↓`) y sube todo lo que está por debajo; en 31 bandas hay una banda exacta en 20 Hz, el modo más preciso para subwoofer.
 - **Lo que ves es lo que suena.** La curva luminosa es la respuesta combinada de todos los filtros (las bandas vecinas se suman), dibujada sobre un analizador de espectro en vivo.
 - **Un panel de consola de estudio:** faders que se iluminan (violeta al subir, azul al bajar), displays de segmentos y un espectro que late con los bajos. Cambia su tamaño desde cualquier borde o esquina, o pliégalo para ver solo el espectro. Respeta la opción de *reducir movimiento* de tu sistema.
-- **Tres temas:** consola de estudio, HUD sci-fi y cassette deck de los 80. Elígelo con la tecla ⚙ del panel; cambia al instante y te sigue a tus otras computadoras (también en las *Opciones* de la extensión).
+- **Tres temas:** consola de estudio, Holo 3D y cassette deck de los 80. Elígelo con la tecla ⚙ del panel; cambia al instante y te sigue a tus otras computadoras (también en las *Opciones* de la extensión).
 - **Presets:** Flat, Parlantes, Subwoofer, Bass Boost, Voz, Loudness, Agudos, y los tuyos, sincronizados entre tus computadoras con Chrome Sync. Puedes exportarlos a un archivo `.json` e importarlos en otro lado.
 - **Preamp con Auto** (lo baja lo justo para que la curva no pase de 0 dB) y **limitador** contra la distorsión.
 - **Ganancia** (0 a +12 dB) para cuando a la computadora le falta volumen. Va antes del limitador y se guarda por computadora.
@@ -36,7 +36,7 @@ Hasta 31 bandas, curva de respuesta real, sin rastreo, sin peticiones de red, si
 - Interfaz en **español e inglés** (se aceptan más idiomas: [es una excelente primera contribución](CONTRIBUTING.md#translations)).
 
 <p align="center">
-  <img src="docs/images/theme-hud.png" alt="El tema HUD sci-fi: cristal negro azulado, líneas finas color hielo, esquinas cortadas, faders iluminados en lima y un espectro de líneas" width="420">
+  <img src="docs/images/theme-holo.png" alt="El tema Holo 3D: una consola de grafito con teclas en relieve, faders de bloque y un espectro de prismas de cristal en perspectiva" width="420">
   <img src="docs/images/theme-deck.png" alt="El tema cassette deck: negro mate con una franja de aluminio, un display fluorescente verde azulado y un espectro de LEDs verdes" width="420">
 </p>
 

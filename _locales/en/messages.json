@@ -487,13 +487,13 @@
     "message": "Brushed metal, walnut sides and cold neon light.",
     "description": "Description of the studio console theme."
   },
-  "themeHud": {
-    "message": "Sci-fi HUD",
+  "themeHolo": {
+    "message": "Holo 3D",
     "description": "Name of the futuristic theme."
   },
-  "themeHudDesc": {
-    "message": "A starship display: thin lines, cut corners and lime light.",
-    "description": "Description of the sci-fi HUD theme."
+  "themeHoloDesc": {
+    "message": "A 3D console: raised keys, block faders and a spectrum of glass prisms in perspective.",
+    "description": "Description of the 3D theme."
   },
   "themeDeck": {
     "message": "Cassette deck",

@@ -31,6 +31,9 @@
   const PULSE_RELEASE = 0.25;
   const BASS_LO = 30;
   const BASS_HI = 120;
+  // Blocks: the eye sits above the display's centre (1.5 heights up); a prism's back face is its
+  // front moved this fraction of the way toward that point.
+  const PERSP_K = 0.05;
 
   // The console theme's palette. A theme sets its own in CSS (--viz-* on .panel); see readPalette.
   const DEFAULT_PALETTE = {
@@ -44,7 +47,7 @@
     mid: '63,109,255',
     hi: '163,92,255',
     zones: false,
-    lines: false,
+    blocks: false,
     seg: 3,
     gap: 2,
   };
@@ -67,7 +70,7 @@
       mid: rgb('--viz-bar-mid', d.mid),
       hi: rgb('--viz-bar-hi', d.hi),
       zones: v('--viz-bar-zones') === 'hard',
-      lines: v('--viz-bar-shape') === 'lines',
+      blocks: v('--viz-bar-shape') === 'blocks',
       seg: num('--viz-seg', d.seg),
       gap: num('--viz-gap', d.gap),
     };
@@ -146,6 +149,8 @@
       this.ghost = null;
       this.litGrad = null;
       this.fillGrad = null;
+      this.reflGrad = null;
+      this.barGeomW = 0;
       if (!this.running && this.visible) this.draw(performance.now());
     }
 
@@ -198,6 +203,7 @@
       this.ghost = null;
       this.litGrad = null;
       this.fillGrad = null;
+      this.reflGrad = null;
     }
 
     _x(f) {
@@ -258,24 +264,54 @@
       g.textAlign = 'left';
     }
 
-    /** Bar geometry: segments stacked from the bottom of the bar area (lines: one step per pixel). */
+    /** Bar geometry: segments stacked from the bottom of the bar area (blocks: one step per pixel,
+        and room above for the prisms' top faces). */
     _barArea() {
-      const top = 6;
+      const blocks = this.pal.blocks;
+      const top = 6 + (blocks ? Math.ceil((1.5 * this.h + 6) * PERSP_K) + 1 : 0);
       const bottom = this.h - LABEL_H;
-      const step = this.pal.lines ? 1 : this.pal.seg + this.pal.gap;
-      const segs = Math.max(1, Math.floor((bottom - top + (this.pal.lines ? 0 : this.pal.gap)) / step));
-      return { bottom, segs, step, seg: this.pal.lines ? 1 : this.pal.seg };
+      const step = blocks ? 1 : this.pal.seg + this.pal.gap;
+      const segs = Math.max(1, Math.floor((bottom - top + (blocks ? 0 : this.pal.gap)) / step));
+      return { bottom, segs, step, seg: blocks ? 1 : this.pal.seg };
     }
 
-    /** Segment s of a bar (0 = bottom), or with `lines` the bar from the bottom up to n steps, as rects. */
+    /** Segments from..to of a bar (0 = bottom), as rects. */
     _rects(g, x, w, from, to, area) {
       const { bottom, step, seg } = area;
-      if (this.pal.lines) {
-        const lw = Math.max(1, Math.min(2, w * 0.4));
-        g.rect(x + (w - lw) / 2, bottom - to * step, lw, (to - from) * step);
+      for (let s = from; s < to; s++) g.rect(x, bottom - s * step - seg, w, seg);
+    }
+
+    /**
+     * One face of a bar seen as a prism, in perspective from above the display's centre: the top
+     * shows, and the side that faces the centre. face: 'front' | 'top' | 'side'.
+     */
+    _face(g, face, x, w, top, bottom) {
+      if (face === 'front') {
+        g.rect(x, top, w, bottom - top);
         return;
       }
-      for (let s = from; s < to; s++) g.rect(x, bottom - s * step - seg, w, seg);
+      const vx = this.w / 2;
+      const vy = -1.5 * this.h;
+      const tb = top + (vy - top) * PERSP_K; // the top edge, at the back
+      if (face === 'top') {
+        g.moveTo(x, top);
+        g.lineTo(x + (vx - x) * PERSP_K, tb);
+        g.lineTo(x + w + (vx - x - w) * PERSP_K, tb);
+        g.lineTo(x + w, top);
+      } else {
+        const sx = x + w / 2 < vx ? x + w : x;
+        const bx = sx + (vx - sx) * PERSP_K;
+        g.moveTo(sx, top);
+        g.lineTo(bx, tb);
+        g.lineTo(bx, bottom + (vy - bottom) * PERSP_K);
+        g.lineTo(sx, bottom);
+      }
+      g.closePath();
+    }
+
+    /** A point moved toward the eye like a prism's back face (blocks), as [x, y]. */
+    _back(x, y) {
+      return [x + (this.w / 2 - x) * PERSP_K, y + (-1.5 * this.h - y) * PERSP_K];
     }
 
     /** Bar positions, computed once per size (nothing is allocated per frame). */
@@ -289,7 +325,8 @@
         const x0 = this._x(f0);
         const x1 = this._x(f0 * ratio);
         this.barX[b] = x0 + 0.5;
-        this.barW[b] = Math.max(1, x1 - x0 - 1.5);
+        // Prisms are narrower, so their sides show between them.
+        this.barW[b] = Math.max(1, this.pal.blocks ? (x1 - x0) * 0.62 - 0.5 : x1 - x0 - 1.5);
       }
       this.barGeomW = this.w;
     }
@@ -303,7 +340,50 @@
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const area = this._barArea();
       g.fillStyle = this.pal.ghost;
-      g.globalAlpha = this.pal.lines ? 0.35 : 0.55;
+      if (this.pal.blocks) {
+        // The stage: a floor strip under the bars, its edges and lines receding toward the eye.
+        const { bottom } = area;
+        const [bx0, fb] = this._back(0, bottom);
+        const [bx1] = this._back(this.w, bottom);
+        const info = this.pal.info;
+        g.beginPath();
+        g.moveTo(0, bottom);
+        g.lineTo(bx0, fb);
+        g.lineTo(bx1, fb);
+        g.lineTo(this.w, bottom);
+        g.closePath();
+        g.fillStyle = `rgba(${info},0.07)`;
+        g.fill();
+        g.beginPath();
+        g.moveTo(0, bottom + 0.5);
+        g.lineTo(this.w, bottom + 0.5);
+        g.moveTo(bx0, fb + 0.5);
+        g.lineTo(bx1, fb + 0.5);
+        for (const [f] of GRID_F) {
+          const x = this._x(f);
+          const [bx] = this._back(x, bottom);
+          g.moveTo(x, bottom);
+          g.lineTo(bx, fb);
+        }
+        g.lineWidth = 1;
+        g.strokeStyle = `rgba(${info},0.3)`;
+        g.stroke();
+        // Empty glass columns: full-height prisms, the sides darker than the fronts, the tops catching light.
+        const top = bottom - area.segs;
+        for (const [face, fill, a] of [
+          ['side', this.pal.ghost, 0.3],
+          ['front', this.pal.ghost, 0.45],
+          ['top', `rgb(${info})`, 0.16],
+        ]) {
+          g.fillStyle = fill;
+          g.globalAlpha = a;
+          g.beginPath();
+          for (let b = 0; b < BARS; b++) this._face(g, face, this.barX[b], this.barW[b], top, bottom);
+          g.fill();
+        }
+        return c;
+      }
+      g.globalAlpha = 0.55;
       g.beginPath();
       for (let b = 0; b < BARS; b++) this._rects(g, this.barX[b], this.barW[b], 0, area.segs, area);
       g.fill();
@@ -369,6 +449,7 @@
         }
         this.litGrad = gr;
       }
+      if (P.blocks) return this._drawBlocks(g, m, area) || busy;
       let any = false;
       g.beginPath();
       for (let b = 0; b < BARS; b++) {
@@ -387,14 +468,76 @@
         const s = Math.round(this.peaks[b] * segs) - 1;
         if (s < 0) continue;
         caps = true;
-        if (P.lines) g.rect(this.barX[b], bottom - (s + 1) * step - 1, this.barW[b], 2);
-        else this._rects(g, this.barX[b], this.barW[b], s, s + 1, area);
+        this._rects(g, this.barX[b], this.barW[b], s, s + 1, area);
       }
       g.fillStyle = P.core;
       g.globalAlpha = 0.85;
       if (caps) g.fill();
       g.globalAlpha = 1;
       return busy || any || caps;
+    }
+
+    /**
+     * The 3D spectrum: lit prisms (sides, then tops, then fronts, so nearer faces cover farther ones),
+     * their reflection on the floor under the bars, and floating peak slabs. Returns true while lit.
+     */
+    _drawBlocks(g, m, area) {
+      const { bottom, segs } = area;
+      const P = this.pal;
+      const lit = (b) => Math.round(this.bars[b] * segs);
+      let any = false;
+      for (let b = 0; b < BARS; b++) if (lit(b)) any = true;
+      g.globalAlpha = m.enabled ? 1 : 0.5;
+      if (any) {
+        // Reflection: the bars' feet mirrored into the label strip, fading out.
+        if (!this.reflGrad) {
+          const gr = g.createLinearGradient(0, bottom, 0, this.h);
+          gr.addColorStop(0, `rgba(${P.lo},0.35)`);
+          gr.addColorStop(1, `rgba(${P.lo},0)`);
+          this.reflGrad = gr;
+        }
+        g.beginPath();
+        for (let b = 0; b < BARS; b++) {
+          const n = lit(b);
+          if (n) g.rect(this.barX[b], bottom + 1, this.barW[b], Math.min(n, LABEL_H));
+        }
+        g.fillStyle = this.reflGrad;
+        g.fill();
+        const shade = [
+          ['side', 'rgba(0,0,0,0.55)'],
+          ['top', `rgba(255,255,255,${0.4 + 0.35 * this.pulse})`],
+          ['front', null],
+        ];
+        for (const [face, over] of shade) {
+          g.beginPath();
+          for (let b = 0; b < BARS; b++) {
+            const n = lit(b);
+            if (n) this._face(g, face, this.barX[b], this.barW[b], bottom - n, bottom);
+          }
+          g.fillStyle = this.litGrad;
+          g.fill();
+          if (over) {
+            g.fillStyle = over;
+            g.fill();
+          }
+        }
+      }
+      // Peak caps: thin slabs that float, then fall.
+      let caps = false;
+      for (const [face, fill, a] of [['top', `rgb(${P.info})`, 0.55], ['front', P.core, 0.95]]) {
+        g.beginPath();
+        for (let b = 0; b < BARS; b++) {
+          const s = Math.round(this.peaks[b] * segs);
+          if (s < 1) continue;
+          caps = true;
+          this._face(g, face, this.barX[b], this.barW[b], bottom - s - 2, bottom - s);
+        }
+        g.fillStyle = fill;
+        g.globalAlpha = a * (m.enabled ? 1 : 0.6);
+        if (caps) g.fill();
+      }
+      g.globalAlpha = 1;
+      return any || caps;
     }
 
     _setBar(b, v, now, dt) {
@@ -460,6 +603,36 @@
 
       const y0 = this._yCurve(0);
       const clampY = (db) => this._yCurve(Math.max(-CURVE_RANGE, Math.min(CURVE_RANGE, db)));
+      const P = this.pal;
+      if (P.blocks && m.enabled) {
+        // A ribbon: the curve with depth, its back edge receding toward the eye like the prisms'.
+        const n = this.curve.length;
+        const vx = this.w / 2;
+        const vy = -1.5 * this.h;
+        const bx = (x) => x + (vx - x) * PERSP_K;
+        const by = (y) => y + (vy - y) * PERSP_K;
+        g.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = this._x(this.curveF[i]);
+          const y = clampY(this.curve[i]);
+          if (i === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        for (let i = n - 1; i >= 0; i--) g.lineTo(bx(this._x(this.curveF[i])), by(clampY(this.curve[i])));
+        g.closePath();
+        g.fillStyle = `rgba(${P.info},0.14)`;
+        g.fill();
+        g.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = bx(this._x(this.curveF[i]));
+          const y = by(clampY(this.curve[i]));
+          if (i === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.lineWidth = 1;
+        g.strokeStyle = `rgba(${P.info},0.4)`;
+        g.stroke();
+      }
       g.beginPath();
       for (let i = 0; i < this.curve.length; i++) {
         const x = this._x(this.curveF[i]);
@@ -476,7 +649,6 @@
         g.setLineDash([]);
         return busy;
       }
-      const P = this.pal;
       g.lineWidth = 5;
       g.strokeStyle = `rgba(${P.info},0.28)`;
       g.stroke();

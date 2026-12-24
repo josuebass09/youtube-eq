@@ -183,15 +183,13 @@ legend {
   background: linear-gradient(to top, rgb(var(--viz-bar-lo)) 0 60%, rgb(var(--viz-bar-mid)) 60% 85%, rgb(var(--viz-bar-hi)) 85%) bottom / 100% 34px no-repeat;
 }
 
-/* Line spectrum (HUD). */
-.preview[data-theme='hud'] .pv-spectrum {
-  justify-content: space-around;
-}
-
-.preview[data-theme='hud'] .pv-spectrum i {
-  flex: 0 0 2px;
+/* Prisms (Holo 3D): solid bars with a lit copy set off up and to the right as their depth. */
+.preview[data-theme='holo'] .pv-spectrum i {
+  flex: 0 0 5px;
+  margin-right: 4px;
   -webkit-mask: none;
   mask: none;
+  filter: drop-shadow(2px -2px 0 rgba(var(--blue-rgb), 0.55));
 }
 
 .pv-spectrum i:nth-child(1) { height: 40%; }

@@ -63,7 +63,7 @@
   // The theme menu: each theme's name and description (options page strings).
   const THEME_TEXT = {
     console: ['themeConsole', 'themeConsoleDesc'],
-    hud: ['themeHud', 'themeHudDesc'],
+    holo: ['themeHolo', 'themeHoloDesc'],
     deck: ['themeDeck', 'themeDeckDesc'],
   };
 

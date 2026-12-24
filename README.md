@@ -26,7 +26,7 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 - **Deep bass down to 20 Hz.** In 8/10/15-band modes the lowest band is a low-shelf (marked `↓`) that lifts everything below it; 31-band mode has an exact 20 Hz band for subwoofers.
 - **What you see is what you hear.** The glowing curve is the combined response of all filters (neighbouring bands add up), drawn over a live spectrum analyzer.
 - **A studio-console panel:** faders that light up (violet when boosting, blue when cutting), segment displays and a spectrum that pulses with the bass. Resize it from any side or corner, or fold it down to the spectrum. It follows your system's *reduce motion* setting.
-- **Three themes:** studio console, sci-fi HUD and 80s cassette deck. Pick one with the ⚙ key in the panel; it changes at once and follows you to your other computers (also in the extension's *Options*).
+- **Three themes:** studio console, Holo 3D and 80s cassette deck. Pick one with the ⚙ key in the panel; it changes at once and follows you to your other computers (also in the extension's *Options*).
 - **Presets:** Flat, Speakers, Subwoofer, Bass Boost, Voice, Loudness, Treble — plus your own, synced across your computers with Chrome Sync. Export them to a `.json` file and import them anywhere else.
 - **Preamp with Auto** (lowers it just enough so the curve never goes above 0 dB) and a **limiter** to prevent clipping.
 - **Gain** (0 to +12 dB) for laptops that are too quiet. It sits before the limiter and is stored per computer.
@@ -36,7 +36,7 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 - **English and Spanish** UI (more languages welcome — [it's a great first contribution](CONTRIBUTING.md#translations)).
 
 <p align="center">
-  <img src="docs/images/theme-hud.png" alt="The sci-fi HUD theme: blue-black glass, thin ice-blue lines, cut corners, lime-lit faders and a line spectrum" width="420">
+  <img src="docs/images/theme-holo.png" alt="The Holo 3D theme: a graphite console with raised keys, block fader caps and a spectrum of glass prisms in perspective" width="420">
   <img src="docs/images/theme-deck.png" alt="The cassette deck theme: matte black with an aluminium top strip, a blue-green fluorescent display and a green LED spectrum" width="420">
 </p>
 

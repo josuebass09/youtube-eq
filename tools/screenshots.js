@@ -20,7 +20,7 @@ const W = 1280;
 const H = 800;
 const RATE = 44100;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const THEMES = ['console', 'hud', 'deck']; // storage.THEMES; the first one is the default
+const THEMES = ['console', 'holo', 'deck']; // storage.THEMES; the first one is the default
 
 const CAPTIONS = {
   en: {
