@@ -91,7 +91,7 @@ function bigPreset(P, i) {
 
 const tick = () => new Promise((r) => setImmediate(r));
 
-test('storage: un item por preset, 100 presets de 31 bandas entran (con una sola lista no pasaba de ~20)', async () => {
+test('storage: one item per preset fits 100 31-band presets', async () => {
   const fake = fakeChrome();
   const { storage: S, presets: P } = tab(fake);
   const all = [];
@@ -103,7 +103,7 @@ test('storage: un item por preset, 100 presets de 31 bandas entran (con una sola
   // The old format (all in one item) didn't fit even a quarter of them.
   assert.ok(itemBytes('userPresets', all.slice(0, 25)) > QUOTA_BYTES_PER_ITEM);
   // MAX_PRESETS leaves plenty of headroom within the 100 KB total.
-  assert.ok(fake.bytes() < QUOTA_BYTES * 0.6, `usa ${fake.bytes()} bytes`);
+  assert.ok(fake.bytes() < QUOTA_BYTES * 0.6, `uses ${fake.bytes()} bytes`);
 
   const state = await tab(fake).storage.load();
   assert.equal(state.userPresets.length, S.MAX_PRESETS);
@@ -114,7 +114,7 @@ test('storage: un item por preset, 100 presets de 31 bandas entran (con una sola
   assert.deepEqual(plain(state.userPresets[0]), plain(S.sanitizePreset(all[0])));
 });
 
-test('storage: migra el formato viejo ("userPresets") a un item por preset, una sola vez', async () => {
+test('storage: migrates legacy "userPresets" to one item per preset only once', async () => {
   const a = { name: 'Bajos', points: [[60, 6], [1000, 0]], preampDb: -6 };
   const b = { name: 'Agudos', points: [[8000, 4]], preampDb: -3 };
   const fake = fakeChrome({ mode: 31, presetName: 'u:Bajos', userPresets: [a, b] });
@@ -130,11 +130,11 @@ test('storage: migra el formato viejo ("userPresets") a un item por preset, una 
 
   const writes = { ...fake.calls };
   const again = await tab(fake).storage.load();
-  assert.deepEqual(fake.calls, writes, 'la segunda carga no escribe nada');
+  assert.deepEqual(fake.calls, writes, 'the second load performs no writes');
   assert.deepEqual(plain(again.userPresets), plain(state.userPresets));
 });
 
-test('storage: en la migración, si el preset ya tiene su item (otra computadora), gana el item', async () => {
+test('storage: an existing preset item from another device wins during migration', async () => {
   const viejo = { name: 'Voz', points: [[2000, 3]], preampDb: 0 };
   const nuevo = { name: 'Voz', points: [[2000, 6]], preampDb: -4 };
   const fake = fakeChrome({ userPresets: [viejo], 'preset:Voz': nuevo });
@@ -144,7 +144,7 @@ test('storage: en la migración, si el preset ya tiene su item (otra computadora
   assert.equal('userPresets' in fake.data(), false);
 });
 
-test('storage: si la migración falla, los presets se leen igual y se reintenta en la próxima carga', async () => {
+test('storage: failed migration keeps presets readable and retries on the next load', async () => {
   const p = { name: 'Mío', points: [[100, 5]], preampDb: -5 };
   const fake = fakeChrome({ userPresets: [p] });
   fake.failNext.set = new Error('MAX_WRITE_OPERATIONS_PER_MINUTE quota exceeded');
@@ -159,7 +159,7 @@ test('storage: si la migración falla, los presets se leen igual y se reintenta 
   assert.deepEqual(fake.data()['preset:Mío'], p);
 });
 
-test('storage: savePreset rechaza si storage.sync está lleno, e isQuotaError lo reconoce', async () => {
+test('storage: savePreset rejects when storage.sync is full and isQuotaError recognizes the error', async () => {
   // Other data until only 200 bytes of the 100 KB are left free.
   const relleno = {};
   for (let i = 0; i < 12; i++) relleno[`x${i}`] = 'x'.repeat(8000);
@@ -179,7 +179,7 @@ test('storage: savePreset rechaza si storage.sync está lleno, e isQuotaError lo
   await assert.rejects(S.savePreset({ name: '', points: [] }), /invalid preset/);
 });
 
-test('storage: deletePreset borra solo ese item', async () => {
+test('storage: deletePreset removes only the selected item', async () => {
   const fake = fakeChrome({
     'preset:A': { name: 'A', points: [[100, 1]], preampDb: 0 },
     'preset:B': { name: 'B', points: [[100, 2]], preampDb: 0 },
@@ -190,7 +190,7 @@ test('storage: deletePreset borra solo ese item', async () => {
   assert.deepEqual(Object.keys(fake.data()).sort(), ['mode', 'preset:B']);
 });
 
-test('storage: los presets guardados en otra pestaña llegan por onRemoteChange (y no el eco propio)', async () => {
+test('storage: onRemoteChange receives presets saved in other tabs and ignores local writes', async () => {
   const fake = fakeChrome();
   const A = tab(fake);
   const B = tab(fake);
@@ -206,7 +206,7 @@ test('storage: los presets guardados en otra pestaña llegan por onRemoteChange 
   const p = A.presets.fromGains('Fiesta', [100, 1000], [6, -2], -6);
   await A.storage.savePreset(p);
   await tick();
-  assert.equal(seenA.length, 0, 'la pestaña que guarda ignora su propio eco');
+  assert.equal(seenA.length, 0, 'the tab that saved the preset ignores its own update');
   assert.deepEqual(plain(stateB.userPresets.map((x) => x.name)), ['Fiesta']);
   assert.deepEqual(plain(stateB.userPresets[0].points), [[100, 6], [1000, -2]]);
 
@@ -215,7 +215,7 @@ test('storage: los presets guardados en otra pestaña llegan por onRemoteChange 
   await tick();
   assert.equal(stateB.presetName, 'u:Fiesta');
   assert.equal(stateB.gains[0], 1);
-  assert.equal(stateB.userPresets.length, 1, 'cambiar ajustes no toca los presets');
+  assert.equal(stateB.userPresets.length, 1, 'changing settings leaves presets alone');
 
   await A.storage.deletePreset('Fiesta');
   await tick();
@@ -223,7 +223,7 @@ test('storage: los presets guardados en otra pestaña llegan por onRemoteChange 
   assert.deepEqual(plain(seenB.at(-1)), { presetChanges: { Fiesta: null } });
 });
 
-test('storage: sanitizePreset y applyPresetChanges validan, ordenan, reemplazan y borran', () => {
+test('storage: sanitizePreset and applyPresetChanges validate, sort, replace and delete presets', () => {
   const { storage: S } = tab(fakeChrome());
   assert.equal(S.sanitizePreset(null), null);
   assert.equal(S.sanitizePreset({ name: '', points: [[100, 1]] }), null);
@@ -243,7 +243,7 @@ test('storage: sanitizePreset y applyPresetChanges validan, ordenan, reemplazan 
   assert.equal(list.find((p) => p.name === 'b').points[0][1], 5);
   list = S.applyPresetChanges(list, { A: null, noExiste: null });
   assert.deepEqual(plain(list.map((p) => p.name)), ['b']);
-  assert.equal(S.applyPresetChanges(list, [{ name: 'b', points: 'mal' }]).length, 1, 'un array nunca borra');
+  assert.equal(S.applyPresetChanges(list, [{ name: 'b', points: 'mal' }]).length, 1, 'an array never deletes presets');
 });
 
 test('storage: sanitizeLayout keeps valid sizes and falls back on broken or out-of-range ones', () => {
@@ -264,7 +264,7 @@ test('storage: sanitizeLayout keeps valid sizes and falls back on broken or out-
 
 // ---------- export / import ----------
 
-test('export/import: lo exportado se vuelve a importar igual (formato con versión)', () => {
+test('export/import: versioned presets survive a round trip', () => {
   const { storage: S, presets: P } = tab(fakeChrome());
   const list = [bigPreset(P, 2), { name: 'Bajos', points: [[60, 6], [1000, 0]], preampDb: -6 }];
   const text = S.exportPresets(list, new Date('2026-12-23T12:00:00Z'));
@@ -279,7 +279,7 @@ test('export/import: lo exportado se vuelve a importar igual (formato con versi�
   assert.deepEqual(plain(back.presets), plain(S.applyPresetChanges([], list)));
 });
 
-test('import: acepta una lista sola y un volcado de chrome.storage.sync; salta los presets malos', () => {
+test('import: accepts a plain list or chrome.storage.sync dump and skips invalid presets', () => {
   const { storage: S } = tab(fakeChrome());
   const good = { name: 'Voz', points: [[2500, 3]], preampDb: -3 };
   assert.deepEqual(plain(S.parseImport(JSON.stringify([good])).presets), [good]);
@@ -312,7 +312,7 @@ test('import: acepta una lista sola y un volcado de chrome.storage.sync; salta l
   assert.deepEqual(plain(S.parseImport('[{"name":"Fuerte","points":[[60,99]]}]').presets[0].points), [[60, 12]]);
 });
 
-test('import: rechaza lo que no es JSON y los archivos enormes', () => {
+test('import: rejects invalid JSON and oversized files', () => {
   const { storage: S } = tab(fakeChrome());
   assert.throws(() => S.parseImport('no es json'));
   assert.throws(() => S.parseImport(' '.repeat(S.IMPORT_MAX_BYTES + 1) + '[]'));
@@ -320,7 +320,7 @@ test('import: rechaza lo que no es JSON y los archivos enormes', () => {
   assert.deepEqual(plain(S.parseImport('{"algo": 1}')), { presets: [], skipped: 0 });
 });
 
-test('import: un nombre que ya existe lo reemplaza sin ocupar lugar; los nuevos llegan hasta el límite', () => {
+test('import: replacements use no extra slots and new presets stop at the limit', () => {
   const { storage: S, presets: P } = tab(fakeChrome());
   const current = Array.from({ length: S.MAX_PRESETS - 2 }, (_, i) => bigPreset(P, i));
   const incoming = [bigPreset(P, 0), bigPreset(P, 500), bigPreset(P, 501), bigPreset(P, 502)];
@@ -333,7 +333,7 @@ test('import: un nombre que ya existe lo reemplaza sin ocupar lugar; los nuevos 
   assert.equal(S.planImport([], incoming).dropped, 0);
 });
 
-test('import: savePresets guarda todo en una sola escritura y las otras pestañas lo ven', async () => {
+test('import: savePresets writes once and other tabs see the changes', async () => {
   const fake = fakeChrome({ 'preset:Viejo': { name: 'Viejo', points: [[60, 1]], preampDb: 0 } });
   const { storage: S, presets: P } = tab(fake);
   const other = tab(fake).storage;
