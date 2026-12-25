@@ -19,13 +19,13 @@ const { bands: B, presets: P, storage: S } = load('bands.js', 'presets.js', 'sto
 const arr = (a) => Array.from(a); // the vm's arrays come from another realm
 const close = (a, b, eps, msg = '') => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} ≉ ${b} (±${eps})`);
 
-test('modos: cantidad de bandas y orden ascendente', () => {
+test('modes: band count and ascending frequencies', () => {
   assert.deepEqual(arr(B.MODE_LIST), [8, 10, 15, 31]);
   for (const n of B.MODE_LIST) {
     const m = B.getMode(n);
     assert.equal(m.count, n);
     assert.equal(m.freqs.length, n);
-    for (let i = 1; i < n; i++) assert.ok(m.freqs[i] > m.freqs[i - 1], `modo ${n} desordenado en ${i}`);
+    for (let i = 1; i < n; i++) assert.ok(m.freqs[i] > m.freqs[i - 1], `mode ${n} is out of order at index ${i}`);
   }
   const m31 = B.getMode(31);
   assert.equal(m31.freqs[0], 20);
@@ -35,7 +35,7 @@ test('modos: cantidad de bandas y orden ascendente', () => {
   assert.equal(B.isValidMode(9), false);
 });
 
-test('Q según ancho de banda en octavas', () => {
+test('Q from bandwidth in octaves', () => {
   close(B.qForOctaves(1), 1.4142, 1e-3);
   close(B.qForOctaves(2 / 3), 2.145, 1e-3);
   close(B.qForOctaves(1 / 3), 4.318, 1e-3);
@@ -43,7 +43,7 @@ test('Q según ancho de banda en octavas', () => {
   close(B.getMode(31).q, 4.318, 1e-3);
 });
 
-test('clampGain / clampPreamp: rango, paso 0.5, sin -0', () => {
+test('clampGain / clampPreamp: range, 0.5 steps and no negative zero', () => {
   assert.equal(B.clampGain(13), 12);
   assert.equal(B.clampGain(-40), -12);
   assert.equal(B.clampGain(2.3), 2.5);
@@ -54,66 +54,66 @@ test('clampGain / clampPreamp: rango, paso 0.5, sin -0', () => {
   assert.equal(B.clampPreamp(10), 6);
 });
 
-test('remap: identidad con las mismas frecuencias', () => {
+test('remap: identical frequencies preserve gains', () => {
   const f = B.getMode(15).freqs;
   const g = arr(f).map((_, i) => (i % 5) - 2);
   assert.deepEqual(arr(B.remap(f, g, f)), g);
 });
 
-test('remap: clamp en los extremos', () => {
+test('remap: clamps at the endpoints', () => {
   assert.deepEqual(arr(B.remap([100, 1000], [3, -2], [20, 50, 5000, 20000])), [3, 3, -2, -2]);
 });
 
-test('remap: interpola en escala logarítmica', () => {
+test('remap: interpolates on a logarithmic scale', () => {
   close(B.remap([100, 400], [0, 6], [200])[0], 3, 1e-9);
   close(B.remap([100, 400], [0, 6], [141.42])[0], 1.5, 1e-3);
 });
 
-test('remap: un solo punto = curva constante', () => {
+test('remap: a single point gives a constant curve', () => {
   assert.deepEqual(arr(B.remap([1000], [4], [20, 1000, 20000])), [4, 4, 4]);
 });
 
-test('remap 10 → 31 → 10 conserva la forma', () => {
+test('remap 10 → 31 → 10 preserves the curve shape', () => {
   const g = [6, 4.5, 2, 0, -1.5, -3, 0, 2.5, 4, 6];
   const back = B.remapGains(31, B.remapGains(10, g, 31), 10);
   assert.equal(back.length, 10);
-  back.forEach((v, i) => close(v, g[i], 0.5, `banda ${i}`));
+  back.forEach((v, i) => close(v, g[i], 0.5, `band ${i}`));
 });
 
-test('remap 31 → 8: mantiene el signo de una curva suave', () => {
+test('remap 31 → 8 preserves the sign of a smooth curve', () => {
   const f31 = B.getMode(31).freqs;
   const g31 = f31.map((f) => (f < 300 ? 6 : f > 3000 ? -6 : 0));
   const g8 = B.remapGains(31, g31, 8);
-  assert.ok(g8[0] > 0 && g8[1] > 0, 'bajos positivos');
-  assert.ok(g8[6] < 0 && g8[7] < 0, 'agudos negativos');
+  assert.ok(g8[0] > 0 && g8[1] > 0, 'positive bass gain');
+  assert.ok(g8[6] < 0 && g8[7] < 0, 'negative treble gain');
 });
 
-test('respuesta peaking: ganancia exacta en f0, ~0 dB lejos', () => {
+test('peaking response: exact gain at f0 and about 0 dB far away', () => {
   for (const g of [-12, -6, 6, 12]) close(B.peakingResponseDb(1000, 1000, g, 1.414, 48000), g, 1e-6, `g=${g}`);
   close(B.peakingResponseDb(16000, 1000, 12, 4.318, 48000), 0, 0.3);
   close(B.peakingResponseDb(30, 1000, 12, 4.318, 44100), 0, 0.3);
   assert.equal(B.peakingResponseDb(500, 1000, 0, 1.4, 48000), 0);
-  assert.equal(B.peakingResponseDb(500, 30000, 6, 1.4, 48000), 0, 'f0 sobre Nyquist = sin efecto');
+  assert.equal(B.peakingResponseDb(500, 30000, 6, 1.4, 48000), 0, 'f0 above Nyquist has no effect');
 });
 
-test('curveDb: suma bandas + offset', () => {
+test('curveDb: sums the band responses and offset', () => {
   const c = B.curveDb([1000], [1000], [6], 1.414, 48000, -3);
   close(c[0], 3, 1e-4);
   const flat = B.curveDb(B.logspace(20, 20000, 50), [100, 1000], [0, 0], 1.414, 48000, -2);
   for (const v of flat) close(v, -2, 1e-9);
 });
 
-test('tipos de banda: low-shelf abajo en 8/10/15, todo peaking en 31', () => {
+test('band types: low shelf first in 8/10/15, all peaking in 31', () => {
   for (const n of [8, 10, 15]) {
     const t = arr(B.getMode(n).types);
     assert.equal(t.length, n);
-    assert.equal(t[0], 'lowshelf', `modo ${n}`);
-    assert.ok(t.slice(1).every((x) => x === 'peaking'), `modo ${n}`);
+    assert.equal(t[0], 'lowshelf', `mode ${n}`);
+    assert.ok(t.slice(1).every((x) => x === 'peaking'), `mode ${n}`);
   }
   assert.ok(arr(B.getMode(31).types).every((x) => x === 'peaking'));
 });
 
-test('respuesta low-shelf: ganancia completa abajo, mitad en f0, ~0 arriba', () => {
+test('low-shelf response: full gain at low frequencies, half at f0 and about 0 dB at high frequencies', () => {
   for (const g of [-12, 6, 12]) {
     close(B.lowshelfResponseDb(2, 31.5, g, 48000), g, 0.05, `DC g=${g}`);
     close(B.lowshelfResponseDb(31.5, 31.5, g, 48000), g / 2, 1e-3, `f0 g=${g}`);
@@ -124,25 +124,25 @@ test('respuesta low-shelf: ganancia completa abajo, mitad en f0, ~0 arriba', () 
   assert.equal(B.bandResponseDb('peaking', 900, 1000, 6, 1.4, 48000), B.peakingResponseDb(900, 1000, 6, 1.4, 48000));
 });
 
-test('20 Hz: banda más baja en +12 llega a 20 Hz en todos los modos', () => {
+test('20 Hz: boosting the lowest band by 12 dB reaches 20 Hz in every mode', () => {
   for (const n of B.MODE_LIST) {
     const m = B.getMode(n);
     const g = m.freqs.map((_, i) => (i === 0 ? 12 : 0));
     const at20 = B.curveDb([20], m.freqs, g, m.q, 48000, 0, m.types)[0];
     // With peaking (before the low-shelf), modes 8/10/15 only reached 4.5–6.2 dB at 20 Hz.
-    assert.ok(at20 >= 8, `modo ${n}: ${at20.toFixed(1)} dB en 20 Hz`);
-    if (n === 31) close(at20, 12, 1e-3, 'modo 31 exacto');
+    assert.ok(at20 >= 8, `mode ${n}: ${at20.toFixed(1)} dB at 20 Hz`);
+    if (n === 31) close(at20, 12, 1e-3, 'exact gain in 31-band mode');
   }
 });
 
-test('logspace: extremos y crecimiento geométrico', () => {
+test('logspace: endpoints and geometric progression', () => {
   const f = B.logspace(20, 20000, 4);
   close(f[0], 20, 1e-3);
   close(f[1], 200, 1e-2);
   close(f[3], 20000, 1e-1);
 });
 
-test('formatos de frecuencia y dB', () => {
+test('frequency and dB formatting', () => {
   assert.equal(B.formatFreq(31.5), '31.5');
   assert.equal(B.formatFreq(500), '500');
   assert.equal(B.formatFreq(1000), '1k');
@@ -156,7 +156,7 @@ test('formatos de frecuencia y dB', () => {
   assert.equal(B.formatDb(-12), '-12');
 });
 
-test('presets incluidos: válidos en todos los modos', () => {
+test('built-in presets are valid in every mode', () => {
   for (const p of P.BUILTIN) {
     for (const n of B.MODE_LIST) {
       const g = P.toGains(p.points, B.getMode(n).freqs);
@@ -167,7 +167,7 @@ test('presets incluidos: válidos en todos los modos', () => {
   assert.deepEqual(arr(P.toGains(P.find('b:Flat').points, B.getMode(31).freqs)), new Array(31).fill(0));
 });
 
-test('presets: find por id incluido y de usuario', () => {
+test('presets: finds built-in and user presets by ID', () => {
   const mine = [P.fromGains('Mío', [100, 1000], [3, -1], -3)];
   assert.equal(P.find('b:Bass Boost').name, 'Bass Boost');
   assert.equal(P.find('u:Mío', mine).preampDb, -3);
@@ -176,7 +176,7 @@ test('presets: find por id incluido y de usuario', () => {
   assert.equal(P.find(undefined), null);
 });
 
-test('storage.sanitize: corrige datos inválidos', () => {
+test('storage.sanitize: corrects invalid data', () => {
   const d = S.sanitize({});
   assert.equal(d.mode, 10);
   assert.equal(d.gains.length, 10);
@@ -192,20 +192,20 @@ test('storage.sanitize: corrige datos inválidos', () => {
   assert.ok(ok.gains.every((v) => v === 12));
 });
 
-test('clampBoost: 0 a +12 dB, paso 0.5, nunca negativo', () => {
+test('clampBoost: 0 to +12 dB in 0.5 steps, never negative', () => {
   assert.equal(B.clampBoost(-3), 0);
   assert.equal(B.clampBoost(20), 12);
   assert.equal(B.clampBoost(3.3), 3.5);
   assert.equal(B.clampBoost(undefined), 0);
 });
 
-test('storage.sanitizeDevice: ganancia válida por computadora', () => {
+test('storage.sanitizeDevice: validates per-device gain', () => {
   assert.deepEqual({ ...S.sanitizeDevice(undefined) }, { boostDb: 0 });
   assert.deepEqual({ ...S.sanitizeDevice({ boostDb: 6, _w: 'x' }) }, { boostDb: 6 });
   assert.deepEqual({ ...S.sanitizeDevice({ boostDb: 99 }) }, { boostDb: 12 });
 });
 
-test('tono: clampPitch en semitonos enteros de -12 a +12', () => {
+test('pitch: clampPitch limits whole semitones to the range -12 to +12', () => {
   assert.equal(B.clampPitch(3), 3);
   assert.equal(B.clampPitch(-1.4), -1);
   assert.equal(B.clampPitch(40), 12);
@@ -214,7 +214,7 @@ test('tono: clampPitch en semitonos enteros de -12 a +12', () => {
   assert.equal(B.clampPitch('x'), 0);
 });
 
-test('tono: pitchRatio', () => {
+test('pitch: pitchRatio', () => {
   close(B.pitchRatio(12), 2, 1e-12);
   close(B.pitchRatio(-12), 0.5, 1e-12);
   close(B.pitchRatio(7), 1.4983, 1e-4);

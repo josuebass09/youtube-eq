@@ -48,13 +48,13 @@ function amp(sig, f, start, n) {
   return (2 * Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2))) / n;
 }
 
-test('ventana: 4096 a 44.1/48 kHz, 8192 a 96 kHz', () => {
+test('window size: 4096 at 44.1/48 kHz, 8192 at 96 kHz', () => {
   assert.equal(fftSizeFor(44100), 4096);
   assert.equal(fftSizeFor(48000), 4096);
   assert.equal(fftSizeFor(96000), 8192);
 });
 
-test('mueve la nota a la frecuencia correcta sin perder volumen', () => {
+test('shifts the note to the target frequency without losing volume', () => {
   const x = sines([440], 0.3, 1.5);
   for (const st of [-12, -5, -1, 1, 2, 7, 12]) {
     const y = run(x, Math.pow(2, st / 12));
@@ -62,13 +62,13 @@ test('mueve la nota a la frecuencia correcta sin perder volumen', () => {
     // 100 ms windows: steady volume, no beating
     for (let s = 24000; s + 4800 <= y.length; s += 4800) {
       const a = amp(y, target, s, 4800);
-      assert.ok(Math.abs(a - 0.3) < 0.01, `${st} st: amplitud ${a.toFixed(4)} en ${s}`);
+      assert.ok(Math.abs(a - 0.3) < 0.01, `${st} st: amplitude ${a.toFixed(4)} at ${s}`);
     }
-    assert.ok(amp(y, 440, 24000, 24000) < 0.01, `${st} st: queda 440 Hz original`);
+    assert.ok(amp(y, 440, 24000, 24000) < 0.01, `${st} st: original 440 Hz tone remains`);
   }
 });
 
-test('bajos: notas graves del bajo (E1) bajan 1 tono limpias', () => {
+test('bass: shifts low E (E1) down a whole tone cleanly', () => {
   const freqs = [41.2, 82.4, 123.6];
   const y = run(sines(freqs, 0.2, 3), Math.pow(2, -2 / 12));
   for (const f of freqs) {
@@ -77,14 +77,14 @@ test('bajos: notas graves del bajo (E1) bajan 1 tono limpias', () => {
   }
 });
 
-test('al subir no genera aliasing audible', () => {
+test('shifting up produces no audible aliasing', () => {
   // 20 kHz shifted up 5 semitones is out of band: it must not come back mirrored as 21.3 kHz
   const r = Math.pow(2, 5 / 12);
   const y = run(sines([20000], 0.3, 1), r);
   assert.ok(amp(y, SR - 20000 * r, 24000, 24000) < 0.01);
 });
 
-test('silencio, cambios de tono en vivo y reset: sin NaN ni saltos', () => {
+test('silence, live pitch changes and reset produce no NaNs or spikes', () => {
   const x = sines([220, 660], 0.3, 2);
   x.fill(0, 0, 20000); // starts in silence
   const steps = [1, 1.0595, 0.5, 2, 0.749, 1.335];
@@ -94,12 +94,12 @@ test('silencio, cambios de tono en vivo y reset: sin NaN ni saltos', () => {
     assert.ok(Number.isFinite(v));
     peak = Math.max(peak, Math.abs(v));
   }
-  assert.ok(peak < 0.9, `pico ${peak}`);
+  assert.ok(peak < 0.9, `peak ${peak}`);
 
   const sh = new PitchShifter(N);
   const out = new Float32Array(128);
   for (let i = 0; i < 100; i++) sh.process(x.subarray(30000 + i * 128, 30128 + i * 128), out, 1.2);
   sh.reset();
   sh.process(new Float32Array(128), out, 1.2);
-  assert.ok(out.every((v) => v === 0), 'después de reset no sale audio viejo');
+  assert.ok(out.every((v) => v === 0), 'no stale audio after reset');
 });
