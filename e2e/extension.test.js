@@ -506,10 +506,12 @@ test('e2e: export and import presets with a file', { timeout: 60000 }, async () 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yteq-e2e-'));
   const syncAll = () => worker.evaluate(() => chrome.storage.sync.get(null));
   const status = async () => (await panelState(page)).status;
+  // Returns the status right after the click: notices are cleared after 2 s, so a later read can miss them.
   const clickButton = (title) =>
     page.evaluate((title) => {
       const r = document.querySelector('#yteq-host').shadowRoot;
       [...r.querySelectorAll('button')].find((el) => el.title === title).click();
+      return r.querySelector('.status').textContent;
     }, title);
   const chooseFile = async (file) => {
     const [chooser] = await Promise.all([page.waitForFileChooser(), clickButton(en.importTitle.message)]);
@@ -529,12 +531,11 @@ test('e2e: export and import presets with a file', { timeout: 60000 }, async () 
     step('export');
     const cdp = await browser.target().createCDPSession();
     await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
-    await clickButton(en.exportTitle.message);
+    assert.equal(await clickButton(en.exportTitle.message), en.presetsExported.message.replace('$COUNT$', '2'));
     const exported = await waitFor(
       () => fs.readdirSync(dir).find((f) => /^youtube-eq-presets-\d{4}-\d\d-\d\d\.json$/.test(f)),
       'exported file',
     );
-    assert.equal(await status(), en.presetsExported.message.replace('$COUNT$', '2'));
     const file = JSON.parse(fs.readFileSync(path.join(dir, exported), 'utf8'));
     assert.equal(file.format, 'youtube-eq-presets');
     assert.deepEqual(file.presets, [a, b]);
