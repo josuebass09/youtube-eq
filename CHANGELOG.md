@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-30
+
 ### Added
 
 - French and Brazilian Portuguese translations of the interface, following the browser language.
@@ -115,7 +117,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.8...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.9...HEAD
+[1.0.9]: https://github.com/josuebass09/youtube-eq/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/josuebass09/youtube-eq/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/josuebass09/youtube-eq/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/josuebass09/youtube-eq/compare/v1.0.5...v1.0.6
