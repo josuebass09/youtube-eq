@@ -150,7 +150,7 @@ test('storage: failed migration keeps presets readable and retries on the next l
   fake.failNext.set = new Error('MAX_WRITE_OPERATIONS_PER_MINUTE quota exceeded');
   const warnings = [];
   const state = await tab(fake, { console: { warn: (...a) => warnings.push(a.join(' ')) } }).storage.load();
-  assert.match(warnings.join('\n'), /no se pudieron migrar/);
+  assert.match(warnings.join('\n'), /could not migrate/);
   assert.deepEqual(plain(state.userPresets), [p]);
   assert.ok('userPresets' in fake.data());
 

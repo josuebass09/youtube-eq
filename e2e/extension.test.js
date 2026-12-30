@@ -564,7 +564,7 @@ test('e2e: export and import presets with a file', { timeout: 60000 }, async () 
     await waitFor(async () => (await status()) === en.importInvalid.message, 'invalid file warning');
 
     assert.deepEqual(
-      errors.filter((e) => !/archivo de presets no válido/.test(e)),
+      errors.filter((e) => !/invalid presets file/.test(e)),
       [],
       'console errors',
     );

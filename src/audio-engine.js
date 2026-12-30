@@ -22,7 +22,7 @@
   const REWIRE_MS = 25;
 
   async function addWorklet(ctx, url) {
-    if (!url) throw new Error('falta la URL del módulo de tono');
+    if (!url) throw new Error('missing pitch module URL');
     try {
       await ctx.audioWorklet.addModule(url);
     } catch (e) {
