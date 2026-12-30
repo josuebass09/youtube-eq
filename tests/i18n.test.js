@@ -31,34 +31,34 @@ function usedKeys() {
   return keys;
 }
 
-test('i18n: cada clave usada en el código existe en el idioma por defecto', () => {
+test('i18n: every key used in the code exists in the default locale', () => {
   const used = usedKeys();
-  assert.ok(used.size > 40, 'el extractor de claves no encontró casi nada');
-  for (const k of used) assert.ok(base[k], `falta "${k}" en _locales/${DEFAULT}/messages.json`);
+  assert.ok(used.size > 40, 'the key extractor found too few keys');
+  for (const k of used) assert.ok(base[k], `missing "${k}" in _locales/${DEFAULT}/messages.json`);
 });
 
-test('i18n: no hay claves sin usar en el idioma por defecto', () => {
+test('i18n: the default locale has no unused keys', () => {
   const used = usedKeys();
-  for (const k of Object.keys(base)) assert.ok(used.has(k), `"${k}" no se usa en el código: bórrala`);
+  for (const k of Object.keys(base)) assert.ok(used.has(k), `remove unused key "${k}"`);
 });
 
 for (const lang of locales()) {
-  test(`i18n [${lang}]: mismas claves y placeholders que "${DEFAULT}", sin textos vacíos`, () => {
+  test(`i18n [${lang}]: matches the keys and placeholders in "${DEFAULT}" and has no empty messages`, () => {
     const msgs = readJson(`_locales/${lang}/messages.json`);
     for (const [k, entry] of Object.entries(base)) {
-      assert.ok(msgs[k], `[${lang}] falta "${k}"`);
-      assert.ok(String(msgs[k].message || '').trim(), `[${lang}] "${k}" está vacío`);
-      assert.deepEqual(placeholdersOf(msgs[k]), placeholdersOf(entry), `[${lang}] placeholders de "${k}"`);
+      assert.ok(msgs[k], `[${lang}] missing "${k}"`);
+      assert.ok(String(msgs[k].message || '').trim(), `[${lang}] "${k}" is empty`);
+      assert.deepEqual(placeholdersOf(msgs[k]), placeholdersOf(entry), `[${lang}] placeholders for "${k}"`);
       for (const name of placeholdersOf(entry)) {
-        assert.match(msgs[k].message, new RegExp(`\\$${name}\\$`, 'i'), `[${lang}] "${k}" no usa $${name}$`);
+        assert.match(msgs[k].message, new RegExp(`\\$${name}\\$`, 'i'), `[${lang}] "${k}" does not use $${name}$`);
       }
     }
-    for (const k of Object.keys(msgs)) assert.ok(base[k], `[${lang}] "${k}" sobra (no existe en "${DEFAULT}")`);
-    assert.equal(msgs.langCode.message, lang.replace('_', '-'), `[${lang}] langCode debe ser "${lang}"`);
+    for (const k of Object.keys(msgs)) assert.ok(base[k], `[${lang}] extra key "${k}" is absent from "${DEFAULT}"`);
+    assert.equal(msgs.langCode.message, lang.replace('_', '-'), `[${lang}] incorrect langCode for "${lang}"`);
   });
 }
 
-test('i18n: describePitch arma el texto con las traducciones', () => {
+test('i18n: describePitch builds the description from translated messages', () => {
   const { bands: B } = load(['bands.js']);
   const es = makeT('es');
   const en = makeT('en');
@@ -74,12 +74,12 @@ test('i18n: describePitch arma el texto con las traducciones', () => {
   for (let st = -12; st <= 12; st++) {
     for (const lang of locales()) {
       const text = B.describePitch(st, makeT(lang));
-      assert.doesNotMatch(text, /pitch[A-Z]|\$/, `[${lang}] ${st}: clave o placeholder sin resolver: ${text}`);
+      assert.doesNotMatch(text, /pitch[A-Z]|\$/, `[${lang}] ${st}: unresolved key or placeholder: ${text}`);
     }
   }
 });
 
-test('i18n: src/i18n.js usa chrome.i18n y cae a la clave si falta el texto', () => {
+test('i18n: src/i18n.js uses chrome.i18n and falls back to the key for missing messages', () => {
   const getMessage = (key, subs) => (key === 'hello' ? `Hola ${subs[0]}` : '');
   const { t } = load(['i18n.js'], { chrome: { i18n: { getMessage } } });
   assert.equal(t('hello', ['mundo']), 'Hola mundo');

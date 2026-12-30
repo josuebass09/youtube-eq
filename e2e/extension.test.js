@@ -100,7 +100,7 @@ async function launch(lang) {
           );
           return ok.some(Boolean);
         }, type),
-      `una pestaña que reciba "${type}"`,
+      `a tab that receives "${type}"`,
       30000,
     );
 
@@ -143,17 +143,17 @@ async function waitFor(fn, what, timeout = 8000) {
     if (last) return last;
     await sleep(150);
   }
-  throw new Error(`timeout esperando: ${what}`);
+  throw new Error(`timed out waiting for ${what}`);
 }
 
-test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, async () => {
+test('e2e [en]: panel, audio, presets, modes, A/B and pitch', { timeout: 60000 }, async () => {
   const { browser, page, worker, send, errors, extId } = await launch('en');
   const en = messages('en');
   try {
     const name = await worker.evaluate(() => chrome.runtime.getManifest().name);
     assert.equal(name, en.extName.message);
 
-    step('abrir panel');
+    step('open panel');
     await send('toggle-panel');
     let s = await waitFor(async () => {
       const st = await panelState(page);
@@ -162,17 +162,17 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     assert.equal(s.lang, 'en');
     assert.equal(s.bands, 10);
     assert.equal(s.footer, en.footer.message);
-    assert.ok(s.presets.includes(en.presetSpeakers.message), 'nombres de presets traducidos');
+    assert.ok(s.presets.includes(en.presetSpeakers.message), 'translated preset names');
     const unresolved = s.texts.filter((t) => /^[a-z]+[A-Z]\w*$/.test(t) || /\$\w+\$/.test(t));
-    assert.deepEqual(unresolved, [], 'textos sin traducir (clave en vez de texto)');
+    assert.deepEqual(unresolved, [], 'untranslated strings (keys displayed instead of messages)');
 
-    step('reproducir');
+    step('play');
     // Play: with the panel open the audio gets hooked up and the status stays empty (no warnings).
     await page.mouse.click(20, 20); // user gesture (corner of the video, outside the panel)
     await page.evaluate(() => document.querySelector('video').play());
-    await waitFor(async () => (await panelState(page)).status === '', 'audio enganchado (status vacío)');
+    await waitFor(async () => (await panelState(page)).status === '', 'audio connected (empty status)');
 
-    step('modo 31 + preset');
+    step('31-band mode and preset');
     // 31-band mode and Subwoofer preset: bass boosted.
     await page.evaluate(() => {
       const r = document.querySelector('#yteq-host').shadowRoot;
@@ -186,7 +186,7 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     });
     s = await panelState(page);
     assert.equal(s.bands, 31);
-    assert.ok(s.gains[0] > 0, `20 Hz debería subir con Subwoofer (gains: ${s.gains.slice(0, 4)})`);
+    assert.ok(s.gains[0] > 0, `Subwoofer should boost 20 Hz (gains: ${s.gains.slice(0, 4)})`);
 
     step('A/B');
     // A/B with the shortcut.
@@ -195,10 +195,10 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     await send('toggle-bypass');
     await waitFor(async () => (await panelState(page)).toggle === 'ON', 'bypass ON');
 
-    step('tono');
+    step('pitch');
     // Pitch +1 semitone.
     await page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.pitch button.step').click());
-    await waitFor(async () => (await panelState(page)).pitch === '+1', 'tono +1');
+    await waitFor(async () => (await panelState(page)).pitch === '+1', 'pitch +1');
 
     step('themes');
     // The options page sets the theme; the open YouTube tab follows, canvas palette included.
@@ -286,18 +286,18 @@ test('e2e [en]: panel, audio, presets, modos, A/B y tono', { timeout: 60000 }, a
     await send('toggle-panel');
     await waitFor(async () => (await panelState(page)).shown, 'panel open again');
 
-    step('cerrar');
+    step('close panel');
     // Close.
     await send('toggle-panel');
-    await waitFor(async () => !(await panelState(page)).shown, 'panel oculto');
+    await waitFor(async () => !(await panelState(page)).shown, 'panel hidden');
 
-    assert.deepEqual(errors, [], 'errores en consola');
+    assert.deepEqual(errors, [], 'console errors');
   } finally {
     await browser.close();
   }
 });
 
-test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
+test('e2e [es]: the UI appears in Spanish', { timeout: 60000 }, async () => {
   const { browser, page, send, errors } = await launch('es');
   const es = messages('es');
   try {
@@ -413,7 +413,7 @@ test('e2e [es]: la interfaz sale en español', { timeout: 60000 }, async () => {
   }
 });
 
-test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 bandas, borrar)', { timeout: 120000 }, async () => {
+test('e2e: real chrome.storage.sync presets (migration, 40 presets with 31 bands, deletion)', { timeout: 120000 }, async () => {
   const { browser, page, worker, send, errors } = await launch('en');
   const en = messages('en');
   const syncAll = () => worker.evaluate(() => chrome.storage.sync.get(null));
@@ -429,7 +429,7 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
       times,
     );
   try {
-    step('formato viejo');
+    step('legacy format');
     // What 1.0.0 stored: all presets in a single item ("userPresets").
     const legacy = { name: 'Legacy', points: [[60, 6], [1000, -3]], preampDb: -6 };
     await worker.evaluate((p) => chrome.storage.sync.set({ mode: 31, presetName: 'u:Legacy', userPresets: [p] }), legacy);
@@ -437,19 +437,19 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
     const migrated = await waitFor(async () => {
       const all = await syncAll();
       return !('userPresets' in all) && all['preset:Legacy'] ? all : null;
-    }, 'migración a un item por preset');
+    }, 'migration to one item per preset');
     assert.deepEqual(migrated['preset:Legacy'], legacy);
 
-    step('abrir panel');
+    step('open panel');
     await send('toggle-panel');
     let s = await waitFor(async () => {
       const st = await panelState(page);
       return st && st.shown && st;
     }, 'panel visible');
     assert.equal(s.bands, 31);
-    assert.ok(s.presets.includes('Legacy'), 'el preset migrado aparece');
+    assert.ok(s.presets.includes('Legacy'), 'the migrated preset appears');
 
-    step('guardar 40 presets');
+    step('save 40 presets');
     // Curve with non-zero gains in all 31 bands, and long names: as a single list
     // (the old format) this went over the 8 KB per-item limit at about 20 presets.
     await page.evaluate(() => {
@@ -465,40 +465,40 @@ test('e2e: presets en chrome.storage.sync real (migración, 40 presets de 31 ban
       }, name);
       await clickButton(en.saveTitle.message); // OK
       const saved = en.presetSaved.message.replace('$NAME$', name);
-      await waitFor(async () => (await panelState(page)).status === saved, `guardado "${name}"`);
+      await waitFor(async () => (await panelState(page)).status === saved, `"${name}" saved`);
     }
     const all = await syncAll();
     assert.equal(presetKeys(all).length, names.length + 1);
     const oneItem = JSON.stringify(presetKeys(all).map((k) => all[k])).length;
-    assert.ok(oneItem > 8192, `en un solo item serían ${oneItem} bytes (límite: 8192)`);
+    assert.ok(oneItem > 8192, `a single item would take ${oneItem} bytes (limit: 8192)`);
     s = await panelState(page);
-    for (const n of names) assert.ok(s.presets.includes(n), `falta "${n}" en el panel`);
+    for (const n of names) assert.ok(s.presets.includes(n), `"${n}" missing from panel`);
 
-    step('recargar');
+    step('reload');
     const last = names.at(-1);
-    await waitFor(async () => (await syncAll()).presetName === `u:${last}`, 'preset seleccionado guardado');
+    await waitFor(async () => (await syncAll()).presetName === `u:${last}`, 'selected preset saved');
     await page.reload({ waitUntil: 'domcontentloaded' });
     s = await waitFor(async () => {
       const st = await panelState(page);
       return st && st.shown && st; // the panel remembers it was open
-    }, 'panel visible tras recargar');
-    for (const n of ['Legacy', ...names]) assert.ok(s.presets.includes(n), `"${n}" no sobrevivió la recarga`);
+    }, 'panel visible after reload');
+    for (const n of ['Legacy', ...names]) assert.ok(s.presets.includes(n), `"${n}" did not survive the reload`);
 
-    step('borrar');
+    step('delete');
     await clickButton(en.deleteTitle.message, 2); // "Delete" + confirm
     const deleted = en.presetDeleted.message.replace('$NAME$', last);
-    await waitFor(async () => (await panelState(page)).status === deleted, 'borrado');
+    await waitFor(async () => (await panelState(page)).status === deleted, 'preset deleted');
     const after = await syncAll();
     assert.equal(`preset:${last}` in after, false);
     assert.equal(presetKeys(after).length, names.length);
 
-    assert.deepEqual(errors, [], 'errores en consola');
+    assert.deepEqual(errors, [], 'console errors');
   } finally {
     await browser.close();
   }
 });
 
-test('e2e: exportar e importar presets con un archivo', { timeout: 60000 }, async () => {
+test('e2e: export and import presets with a file', { timeout: 60000 }, async () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const { browser, page, worker, send, errors } = await launch('en');
@@ -524,22 +524,22 @@ test('e2e: exportar e importar presets con un archivo', { timeout: 60000 }, asyn
     await waitFor(async () => {
       const st = await panelState(page);
       return st && st.shown && st.presets.includes('Voz');
-    }, 'panel con los presets');
+    }, 'panel showing presets');
 
-    step('exportar');
+    step('export');
     const cdp = await browser.target().createCDPSession();
     await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
     await clickButton(en.exportTitle.message);
     const exported = await waitFor(
       () => fs.readdirSync(dir).find((f) => /^youtube-eq-presets-\d{4}-\d\d-\d\d\.json$/.test(f)),
-      'archivo exportado',
+      'exported file',
     );
     assert.equal(await status(), en.presetsExported.message.replace('$COUNT$', '2'));
     const file = JSON.parse(fs.readFileSync(path.join(dir, exported), 'utf8'));
     assert.equal(file.format, 'youtube-eq-presets');
     assert.deepEqual(file.presets, [a, b]);
 
-    step('importar');
+    step('import');
     // Another computer: one preset changed and a new one.
     const changed = { name: 'Voz', points: [[2500, 5]], preampDb: -5 };
     const added = { name: 'Nuevo', points: [[60, 4]], preampDb: -4 };
@@ -548,7 +548,7 @@ test('e2e: exportar e importar presets con un archivo', { timeout: 60000 }, asyn
     await chooseFile(toImport);
     await waitFor(
       async () => (await status()) === en.presetsImported.message.replace('$COUNT$', '2'),
-      'importados',
+      'presets imported',
     );
     const all = await syncAll();
     assert.deepEqual(all['preset:Voz'], changed);
@@ -556,16 +556,16 @@ test('e2e: exportar e importar presets con un archivo', { timeout: 60000 }, asyn
     assert.deepEqual(all['preset:JBL 1000'], a);
     assert.ok((await panelState(page)).presets.includes('Nuevo'));
 
-    step('archivo que no es de presets');
+    step('invalid preset file');
     const junk = path.join(dir, 'junk.json');
     fs.writeFileSync(junk, 'not json at all');
     await chooseFile(junk);
-    await waitFor(async () => (await status()) === en.importInvalid.message, 'aviso de archivo inválido');
+    await waitFor(async () => (await status()) === en.importInvalid.message, 'invalid file warning');
 
     assert.deepEqual(
       errors.filter((e) => !/archivo de presets no válido/.test(e)),
       [],
-      'errores en consola',
+      'console errors',
     );
   } finally {
     await browser.close();

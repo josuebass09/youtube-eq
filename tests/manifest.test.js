@@ -16,13 +16,13 @@ function resolve(value, lang) {
   return value.replace(/__MSG_(\w+)__/g, (_, k) => get(k));
 }
 
-test('manifest: Manifest V3 y versión válida e igual a package.json', () => {
+test('manifest: uses Manifest V3 and a valid version matching package.json', () => {
   assert.equal(manifest.manifest_version, 3);
-  assert.match(manifest.version, /^\d+\.\d+\.\d+$/, 'la Web Store solo acepta 1 a 4 números separados por puntos');
-  assert.equal(manifest.version, pkg.version, 'usa `npm version` para cambiar ambas a la vez');
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/, 'the Web Store requires 1 to 4 dot-separated numbers');
+  assert.equal(manifest.version, pkg.version, 'use `npm version` to update both versions together');
 });
 
-test('manifest: todos los archivos referenciados existen', () => {
+test('manifest: all referenced files exist', () => {
   const refs = [
     manifest.background.service_worker,
     ...Object.values(manifest.icons),
@@ -30,20 +30,20 @@ test('manifest: todos los archivos referenciados existen', () => {
     ...manifest.content_scripts.flatMap((c) => [...(c.js || []), ...(c.css || [])]),
     ...manifest.web_accessible_resources.flatMap((w) => w.resources),
   ];
-  for (const r of refs) assert.ok(exists(r), `falta ${r}`);
+  for (const r of refs) assert.ok(exists(r), `missing ${r}`);
 });
 
-test('manifest: íconos de 16, 32, 48 y 128 px', () => {
+test('manifest: 16, 32, 48 and 128 px icons', () => {
   for (const size of ['16', '32', '48', '128']) {
     const file = manifest.icons[size];
-    assert.ok(file, `falta el ícono de ${size}px`);
+    assert.ok(file, `missing ${size}px icon`);
     const png = fs.readFileSync(path.join(ROOT, file));
-    assert.equal(png.readUInt32BE(16), Number(size), `${file}: ancho`);
-    assert.equal(png.readUInt32BE(20), Number(size), `${file}: alto`);
+    assert.equal(png.readUInt32BE(16), Number(size), `${file}: width`);
+    assert.equal(png.readUInt32BE(20), Number(size), `${file}: height`);
   }
 });
 
-test('manifest: permisos mínimos (cambiar esto requiere justificarlo en la Web Store)', () => {
+test('manifest: minimal permissions (changes require Web Store justification)', () => {
   assert.deepEqual(manifest.permissions, ['storage']);
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.optional_permissions, undefined);
@@ -52,29 +52,29 @@ test('manifest: permisos mínimos (cambiar esto requiere justificarlo en la Web 
   }
 });
 
-test('manifest: sin código remoto ni CSP relajada', () => {
-  assert.equal(manifest.content_security_policy, undefined, 'la CSP por defecto de MV3 es la más segura');
+test('manifest: no remote code or relaxed CSP', () => {
+  assert.equal(manifest.content_security_policy, undefined, 'keep the default MV3 CSP');
   assert.equal(manifest.externally_connectable, undefined);
 });
 
-test('manifest: textos traducidos y dentro de los límites de la Web Store', () => {
-  assert.ok(exists(`_locales/${manifest.default_locale}/messages.json`), 'default_locale sin messages.json');
+test('manifest: translated text meets Web Store limits', () => {
+  assert.ok(exists(`_locales/${manifest.default_locale}/messages.json`), 'default_locale is missing messages.json');
   for (const lang of locales()) {
     const name = resolve(manifest.name, lang);
     const short = resolve(manifest.short_name, lang);
     const desc = resolve(manifest.description, lang);
-    assert.ok(name && name.length <= 75, `[${lang}] name vacío o > 75: "${name}"`);
-    assert.ok(short && short.length <= 12, `[${lang}] short_name vacío o > 12: "${short}"`);
-    assert.ok(desc && desc.length <= 132, `[${lang}] description vacía o > 132 (${desc.length})`);
+    assert.ok(name && name.length <= 75, `[${lang}] name is empty or exceeds 75 characters: "${name}"`);
+    assert.ok(short && short.length <= 12, `[${lang}] short_name is empty or exceeds 12 characters: "${short}"`);
+    assert.ok(desc && desc.length <= 132, `[${lang}] description is empty or exceeds 132 characters (${desc.length})`);
     // Trademark policy: the name can't start with someone else's brand ("YouTube EQ" is rejected;
     // "... for YouTube™" is allowed).
-    assert.ok(!/^youtube/i.test(name), `[${lang}] el nombre no debe empezar con "YouTube"`);
+    assert.ok(!/^youtube/i.test(name), `[${lang}] the name must not start with "YouTube"`);
     for (const cmd of Object.values(manifest.commands)) assert.ok(resolve(cmd.description, lang));
     assert.ok(resolve(manifest.action.default_title, lang));
   }
 });
 
-test('código: sin innerHTML, eval ni scripts remotos (Trusted Types de YouTube y políticas MV3)', () => {
+test('code: no innerHTML, eval or remote scripts (YouTube Trusted Types and MV3 policies)', () => {
   const files = [
     'background.js',
     ...fs.readdirSync(path.join(ROOT, 'src')).map((f) => 'src/' + f),
@@ -82,11 +82,11 @@ test('código: sin innerHTML, eval ni scripts remotos (Trusted Types de YouTube 
   ];
   for (const f of files) {
     const code = readText(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    assert.doesNotMatch(code, /\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write/, `${f}: HTML como texto`);
+    assert.doesNotMatch(code, /\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write/, `${f}: HTML as text`);
     assert.doesNotMatch(code, /\beval\s*\(|new Function\s*\(/, `${f}: eval`);
     // The SVG namespace is an identifier for createElementNS, not something fetched.
     const noNs = code.replaceAll("'http://www.w3.org/2000/svg'", "'svg-namespace'");
-    assert.doesNotMatch(noNs, /https?:\/\//i, `${f}: URL externa (no se permite código ni datos remotos)`);
+    assert.doesNotMatch(noNs, /https?:\/\//i, `${f}: external URL (remote code and data are prohibited)`);
   }
 });
 
