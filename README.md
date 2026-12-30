@@ -33,7 +33,7 @@ Up to 31 bands, honest frequency-response curve, no tracking, no network request
 - **Pitch shift** in semitones (−12 to +12) without changing speed — a phase vocoder with peak phase locking running in an `AudioWorklet`. Great for practising an instrument in another key.
 - **A/B bypass** to compare with and without EQ, with click-free crossfades.
 - Works on **youtube.com** and **music.youtube.com**, in fullscreen, and across YouTube's in-page navigation.
-- **English and Spanish** UI (more languages welcome — [it's a great first contribution](CONTRIBUTING.md#translations)).
+- **English, Spanish, French and Brazilian Portuguese** UI (more languages welcome — [it's a great first contribution](CONTRIBUTING.md#translations)).
 
 <p align="center">
   <img src="docs/images/theme-holo.png" alt="The Holo 3D theme: a graphite console with raised keys, block fader caps and a spectrum of glass prisms in perspective" width="420">

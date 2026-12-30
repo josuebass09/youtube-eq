@@ -33,7 +33,7 @@ Hasta 31 bandas, curva de respuesta real, sin rastreo, sin peticiones de red, si
 - **Tono** en semitonos (−12 a +12) sin cambiar la velocidad: phase vocoder con phase locking en un `AudioWorklet`. Ideal para practicar un instrumento en otra tonalidad.
 - **Bypass A/B** para comparar con y sin EQ, con crossfade sin clicks.
 - Funciona en **youtube.com** y **music.youtube.com**, en pantalla completa y al navegar entre videos.
-- Interfaz en **español e inglés** (se aceptan más idiomas: [es una excelente primera contribución](CONTRIBUTING.md#translations)).
+- Interfaz en **español, inglés, francés y portugués de Brasil** (se aceptan más idiomas: [es una excelente primera contribución](CONTRIBUTING.md#translations)).
 
 <p align="center">
   <img src="docs/images/theme-holo.png" alt="El tema Holo 3D: una consola de grafito con teclas en relieve, faders de bloque y un espectro de prismas de cristal en perspectiva" width="420">

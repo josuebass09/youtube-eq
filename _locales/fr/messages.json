@@ -1,0 +1,420 @@
+{
+  "extName": {
+    "message": "Égaliseur pour YouTube™"
+  },
+  "extShortName": {
+    "message": "EQ"
+  },
+  "extDescription": {
+    "message": "Égaliseur 8/10/15/31 bandes pour YouTube et YouTube Music : préréglages, visualiseur, préampli, limiteur et tonalité."
+  },
+  "actionTitle": {
+    "message": "Égaliseur pour YouTube (Alt+Maj+E)"
+  },
+  "cmdTogglePanel": {
+    "message": "Afficher/masquer le panneau de l'égaliseur"
+  },
+  "cmdToggleBypass": {
+    "message": "Activer/désactiver l'égaliseur (comparaison A/B)"
+  },
+  "langCode": {
+    "message": "fr"
+  },
+  "toggleTitle": {
+    "message": "Activer/désactiver l'égaliseur pour comparer (Alt+Maj+B)"
+  },
+  "modeTitle": {
+    "message": "Nombre de bandes"
+  },
+  "modeOption": {
+    "message": "$COUNT$ bandes",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "presetsTitle": {
+    "message": "Préréglages"
+  },
+  "presetNamePlaceholder": {
+    "message": "Nom du préréglage"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "saveTitle": {
+    "message": "Enregistrer la courbe actuelle comme préréglage"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "delete": {
+    "message": "Supprimer"
+  },
+  "deleteTitle": {
+    "message": "Supprimer ce préréglage personnel"
+  },
+  "deleteConfirm": {
+    "message": "Sûr ?"
+  },
+  "exportTitle": {
+    "message": "Exporter vos préréglages dans un fichier (pour les charger dans Chrome sur un autre ordinateur)"
+  },
+  "importTitle": {
+    "message": "Importer des préréglages depuis un fichier exporté"
+  },
+  "exportNone": {
+    "message": "Vous n'avez pas encore de préréglages personnels à exporter"
+  },
+  "presetsExported": {
+    "message": "Préréglages exportés : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "presetsImported": {
+    "message": "Préréglages importés : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "importPartial": {
+    "message": "Préréglages importés : $COUNT$ ; non importés : $DROPPED$ (limite : $MAX$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "90"
+      },
+      "dropped": {
+        "content": "$2",
+        "example": "5"
+      },
+      "max": {
+        "content": "$3",
+        "example": "100"
+      }
+    }
+  },
+  "importInvalid": {
+    "message": "Ce fichier n'est pas un fichier de préréglages"
+  },
+  "importNone": {
+    "message": "Aucun préréglage valide dans ce fichier"
+  },
+  "closeTitle": {
+    "message": "Fermer (Alt+Maj+E)"
+  },
+  "preampTitle": {
+    "message": "Préampli (double-clic = 0 dB)"
+  },
+  "boostTitle": {
+    "message": "Gain : augmente le volume général quand le son de l'ordinateur est trop faible. À utiliser avec le limiteur activé (double-clic = 0 dB)"
+  },
+  "pitchUpTitle": {
+    "message": "Monter d'un demi-ton"
+  },
+  "pitchDownTitle": {
+    "message": "Descendre d'un demi-ton"
+  },
+  "labelPreamp": {
+    "message": "Pré"
+  },
+  "labelBoost": {
+    "message": "Gain"
+  },
+  "labelPitch": {
+    "message": "Ton"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "autoTitle": {
+    "message": "Baisser le préampli juste assez pour que la courbe reste sous 0 dB"
+  },
+  "limiter": {
+    "message": "Limiteur"
+  },
+  "limiterTitle": {
+    "message": "Limiteur : évite la distorsion sur les crêtes"
+  },
+  "flat": {
+    "message": "Plat"
+  },
+  "flatTitle": {
+    "message": "Toutes les bandes et le préampli à 0 dB"
+  },
+  "footer": {
+    "message": "Alt+Maj+E panneau · Alt+Maj+B comparer A/B · double-clic sur un curseur = 0 dB · Tonalité : ▲▼ un demi-ton à la fois, double-clic sur le nombre = origine"
+  },
+  "bandTitle": {
+    "message": "$FREQ$ (double-clic = 0 dB)",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "1 kHz"
+      }
+    }
+  },
+  "bandShelfTitle": {
+    "message": "$FREQ$ et tout ce qui est en dessous, jusqu'à 20 Hz (low-shelf) — double-clic = 0 dB",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "31.5 Hz"
+      }
+    }
+  },
+  "pitchValueTitle": {
+    "message": "$PITCH$. Change la tonalité sans changer la vitesse (double-clic = tonalité d'origine)",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "+3 semitones (1 and a half tones up)"
+      }
+    }
+  },
+  "presetCustom": {
+    "message": "— Personnalisé —"
+  },
+  "presetGroupBuiltin": {
+    "message": "Intégrés"
+  },
+  "presetGroupUser": {
+    "message": "Mes préréglages"
+  },
+  "presetFlat": {
+    "message": "Plat"
+  },
+  "presetSpeakers": {
+    "message": "Haut-parleurs"
+  },
+  "presetSubwoofer": {
+    "message": "Caisson de basses"
+  },
+  "presetBassBoost": {
+    "message": "Basses renforcées"
+  },
+  "presetVoice": {
+    "message": "Voix"
+  },
+  "presetLoudness": {
+    "message": "Loudness"
+  },
+  "presetTreble": {
+    "message": "Aigus"
+  },
+  "statusWaitingVideo": {
+    "message": "En attente d'une vidéo…"
+  },
+  "statusClickToActivate": {
+    "message": "Cliquez sur la page pour activer le son"
+  },
+  "statusBoostNoLimiter": {
+    "message": "Gain sans limiteur : risque de saturation"
+  },
+  "errAttach": {
+    "message": "Impossible d'accéder à l'audio : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "InvalidStateError"
+      }
+    }
+  },
+  "errPitch": {
+    "message": "Impossible de changer la tonalité : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "AbortError"
+      }
+    }
+  },
+  "errSave": {
+    "message": "Impossible d'enregistrer : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "errSyncFull": {
+    "message": "Le stockage de Chrome Sync est plein. Supprimez des préréglages et réessayez."
+  },
+  "presetLimit": {
+    "message": "Vous pouvez enregistrer jusqu'à $COUNT$ préréglages. Supprimez-en un pour en enregistrer un autre.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "presetSaved": {
+    "message": "Préréglage « $NAME$ » enregistré",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "presetDeleted": {
+    "message": "Préréglage « $NAME$ » supprimé",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "toastEqOn": {
+    "message": "EQ : ON"
+  },
+  "toastEqOff": {
+    "message": "EQ : OFF (bypass)"
+  },
+  "toastPitch": {
+    "message": "Tonalité : $PITCH$",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "-2 semitones (1 tone down)"
+      }
+    }
+  },
+  "pitchOriginal": {
+    "message": "Tonalité d'origine"
+  },
+  "pitchSemitone": {
+    "message": "$VALUE$ demi-ton",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "+1"
+      }
+    }
+  },
+  "pitchSemitones": {
+    "message": "$VALUE$ demi-tons",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "-3"
+      }
+    }
+  },
+  "pitchHalfTone": {
+    "message": "un demi-ton"
+  },
+  "pitchOneTone": {
+    "message": "1 ton"
+  },
+  "pitchOneToneHalf": {
+    "message": "1 ton et demi"
+  },
+  "pitchTones": {
+    "message": "$COUNT$ tons",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchTonesHalf": {
+    "message": "$COUNT$ tons et demi",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchOctave": {
+    "message": "1 octave"
+  },
+  "pitchUp": {
+    "message": "$SEMITONES$ ($INTERVAL$ plus haut)",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "+3 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 and a half tones"
+      }
+    }
+  },
+  "pitchDown": {
+    "message": "$SEMITONES$ ($INTERVAL$ plus bas)",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "-2 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 tone"
+      }
+    }
+  },
+  "compactTitle": {
+    "message": "Vue compacte : replier le panneau pour ne garder que le spectre"
+  },
+  "resizeLabel": {
+    "message": "Redimensionner le panneau"
+  },
+  "resizeTitle": {
+    "message": "Faites glisser un bord ou un coin pour redimensionner le panneau ; cette poignée répond aussi aux touches fléchées. Double-clic : taille d'origine."
+  },
+  "expandTitle": {
+    "message": "Déplier : afficher de nouveau les curseurs"
+  },
+  "preampName": {
+    "message": "Préampli"
+  },
+  "boostName": {
+    "message": "Gain de sortie"
+  },
+  "optionsTitle": {
+    "message": "Paramètres de l'égaliseur"
+  },
+  "themeHeading": {
+    "message": "Thème"
+  },
+  "themeConsole": {
+    "message": "Console de studio"
+  },
+  "themeConsoleDesc": {
+    "message": "Métal brossé, flancs en noyer et lumière néon froide."
+  },
+  "themeHolo": {
+    "message": "Holo 3D"
+  },
+  "themeHoloDesc": {
+    "message": "Une console en 3D : touches en relief, curseurs en forme de bloc et spectre de prismes de verre en perspective."
+  },
+  "themeDeck": {
+    "message": "Platine cassette"
+  },
+  "themeDeckDesc": {
+    "message": "Hi-fi des années 80 : noir mat, aluminium, afficheur fluorescent et barres de LED."
+  },
+  "themeSaved": {
+    "message": "Thème enregistré. Les onglets YouTube ouverts l'appliquent aussitôt."
+  },
+  "settingsTitle": {
+    "message": "Paramètres : thème"
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "extName": {
+    "message": "Equalizador para YouTube™"
+  },
+  "extShortName": {
+    "message": "EQ"
+  },
+  "extDescription": {
+    "message": "Equalizador de 8/10/15/31 bandas para YouTube e YouTube Music com presets, visualizador, pré-amp, limitador e mudança de tom."
+  },
+  "actionTitle": {
+    "message": "Equalizador para YouTube (Alt+Shift+E)"
+  },
+  "cmdTogglePanel": {
+    "message": "Mostrar/ocultar o painel do EQ"
+  },
+  "cmdToggleBypass": {
+    "message": "Ligar/desligar o EQ (comparação A/B)"
+  },
+  "langCode": {
+    "message": "pt-BR"
+  },
+  "toggleTitle": {
+    "message": "Ligar/desligar o EQ para comparar (Alt+Shift+B)"
+  },
+  "modeTitle": {
+    "message": "Número de bandas"
+  },
+  "modeOption": {
+    "message": "$COUNT$ bandas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "presetsTitle": {
+    "message": "Presets"
+  },
+  "presetNamePlaceholder": {
+    "message": "Nome do preset"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "saveTitle": {
+    "message": "Salvar a curva atual como preset"
+  },
+  "ok": {
+    "message": "OK"
+  },
+  "delete": {
+    "message": "Excluir"
+  },
+  "deleteTitle": {
+    "message": "Excluir este preset personalizado"
+  },
+  "deleteConfirm": {
+    "message": "Certeza?"
+  },
+  "exportTitle": {
+    "message": "Exportar seus presets para um arquivo (para carregá-los no Chrome em outro computador)"
+  },
+  "importTitle": {
+    "message": "Importar presets de um arquivo exportado"
+  },
+  "exportNone": {
+    "message": "Você ainda não tem presets próprios para exportar"
+  },
+  "presetsExported": {
+    "message": "Presets exportados: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "presetsImported": {
+    "message": "Presets importados: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "importPartial": {
+    "message": "Presets importados: $COUNT$; deixados de fora: $DROPPED$ (limite: $MAX$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "90"
+      },
+      "dropped": {
+        "content": "$2",
+        "example": "5"
+      },
+      "max": {
+        "content": "$3",
+        "example": "100"
+      }
+    }
+  },
+  "importInvalid": {
+    "message": "Esse arquivo não é um arquivo de presets"
+  },
+  "importNone": {
+    "message": "Nenhum preset válido nesse arquivo"
+  },
+  "closeTitle": {
+    "message": "Fechar (Alt+Shift+E)"
+  },
+  "preampTitle": {
+    "message": "Pré-amplificador (clique duplo = 0 dB)"
+  },
+  "boostTitle": {
+    "message": "Ganho: aumenta o volume geral quando o som do computador é baixo demais. Use com o limitador ligado (clique duplo = 0 dB)"
+  },
+  "pitchUpTitle": {
+    "message": "Subir um semitom"
+  },
+  "pitchDownTitle": {
+    "message": "Descer um semitom"
+  },
+  "labelPreamp": {
+    "message": "Pré"
+  },
+  "labelBoost": {
+    "message": "Ganho"
+  },
+  "labelPitch": {
+    "message": "Tom"
+  },
+  "auto": {
+    "message": "Auto"
+  },
+  "autoTitle": {
+    "message": "Baixar o pré-amplificador só o suficiente para a curva não passar de 0 dB"
+  },
+  "limiter": {
+    "message": "Limitador"
+  },
+  "limiterTitle": {
+    "message": "Limitador: evita distorção nos picos"
+  },
+  "flat": {
+    "message": "Flat"
+  },
+  "flatTitle": {
+    "message": "Todas as bandas e o pré-amplificador em 0 dB"
+  },
+  "footer": {
+    "message": "Alt+Shift+E painel · Alt+Shift+B comparar A/B · clique duplo em um fader = 0 dB · Tom: ▲▼ um semitom por vez, clique duplo no número = original"
+  },
+  "bandTitle": {
+    "message": "$FREQ$ (clique duplo = 0 dB)",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "1 kHz"
+      }
+    }
+  },
+  "bandShelfTitle": {
+    "message": "$FREQ$ e tudo abaixo, até 20 Hz (low-shelf) — clique duplo = 0 dB",
+    "placeholders": {
+      "freq": {
+        "content": "$1",
+        "example": "31.5 Hz"
+      }
+    }
+  },
+  "pitchValueTitle": {
+    "message": "$PITCH$. Muda o tom sem mudar a velocidade (clique duplo = tom original)",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "+3 semitones (1 and a half tones up)"
+      }
+    }
+  },
+  "presetCustom": {
+    "message": "— Personalizado —"
+  },
+  "presetGroupBuiltin": {
+    "message": "Incluídos"
+  },
+  "presetGroupUser": {
+    "message": "Meus presets"
+  },
+  "presetFlat": {
+    "message": "Flat"
+  },
+  "presetSpeakers": {
+    "message": "Alto-falantes"
+  },
+  "presetSubwoofer": {
+    "message": "Subwoofer"
+  },
+  "presetBassBoost": {
+    "message": "Reforço de graves"
+  },
+  "presetVoice": {
+    "message": "Voz"
+  },
+  "presetLoudness": {
+    "message": "Loudness"
+  },
+  "presetTreble": {
+    "message": "Agudos"
+  },
+  "statusWaitingVideo": {
+    "message": "Aguardando um vídeo…"
+  },
+  "statusClickToActivate": {
+    "message": "Clique na página para ativar o áudio"
+  },
+  "statusBoostNoLimiter": {
+    "message": "Ganho sem limitador: pode distorcer"
+  },
+  "errAttach": {
+    "message": "Não foi possível conectar ao áudio: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "InvalidStateError"
+      }
+    }
+  },
+  "errPitch": {
+    "message": "Não foi possível mudar o tom: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "AbortError"
+      }
+    }
+  },
+  "errSave": {
+    "message": "Não foi possível salvar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "errSyncFull": {
+    "message": "O armazenamento do Chrome Sync está cheio. Exclua alguns presets e tente novamente."
+  },
+  "presetLimit": {
+    "message": "Você pode salvar até $COUNT$ presets. Exclua um para salvar outro.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "presetSaved": {
+    "message": "Preset \"$NAME$\" salvo",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "presetDeleted": {
+    "message": "Preset \"$NAME$\" excluído",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My curve"
+      }
+    }
+  },
+  "toastEqOn": {
+    "message": "EQ: ON"
+  },
+  "toastEqOff": {
+    "message": "EQ: OFF (bypass)"
+  },
+  "toastPitch": {
+    "message": "Tom: $PITCH$",
+    "placeholders": {
+      "pitch": {
+        "content": "$1",
+        "example": "-2 semitones (1 tone down)"
+      }
+    }
+  },
+  "pitchOriginal": {
+    "message": "Tom original"
+  },
+  "pitchSemitone": {
+    "message": "$VALUE$ semitom",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "+1"
+      }
+    }
+  },
+  "pitchSemitones": {
+    "message": "$VALUE$ semitons",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "-3"
+      }
+    }
+  },
+  "pitchHalfTone": {
+    "message": "meio tom"
+  },
+  "pitchOneTone": {
+    "message": "1 tom"
+  },
+  "pitchOneToneHalf": {
+    "message": "1 tom e meio"
+  },
+  "pitchTones": {
+    "message": "$COUNT$ tons",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchTonesHalf": {
+    "message": "$COUNT$ tons e meio",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "pitchOctave": {
+    "message": "1 oitava"
+  },
+  "pitchUp": {
+    "message": "$SEMITONES$ ($INTERVAL$ acima)",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "+3 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 and a half tones"
+      }
+    }
+  },
+  "pitchDown": {
+    "message": "$SEMITONES$ ($INTERVAL$ abaixo)",
+    "placeholders": {
+      "semitones": {
+        "content": "$1",
+        "example": "-2 semitones"
+      },
+      "interval": {
+        "content": "$2",
+        "example": "1 tone"
+      }
+    }
+  },
+  "compactTitle": {
+    "message": "Visualização compacta: recolher o painel e deixar só o espectro"
+  },
+  "resizeLabel": {
+    "message": "Redimensionar o painel"
+  },
+  "resizeTitle": {
+    "message": "Arraste qualquer borda ou canto para redimensionar o painel; esta alça também responde às teclas de seta. Clique duplo: tamanho original."
+  },
+  "expandTitle": {
+    "message": "Expandir: mostrar os faders de novo"
+  },
+  "preampName": {
+    "message": "Pré-amplificador"
+  },
+  "boostName": {
+    "message": "Ganho de saída"
+  },
+  "optionsTitle": {
+    "message": "Configurações do equalizador"
+  },
+  "themeHeading": {
+    "message": "Tema"
+  },
+  "themeConsole": {
+    "message": "Console de estúdio"
+  },
+  "themeConsoleDesc": {
+    "message": "Metal escovado, laterais de nogueira e luz neon fria."
+  },
+  "themeHolo": {
+    "message": "Holo 3D"
+  },
+  "themeHoloDesc": {
+    "message": "Um console 3D: teclas em relevo, faders em bloco e um espectro de prismas de vidro em perspectiva."
+  },
+  "themeDeck": {
+    "message": "Tape deck"
+  },
+  "themeDeckDesc": {
+    "message": "Hi-fi dos anos 80: preto fosco, alumínio, display fluorescente e barras de LED."
+  },
+  "themeSaved": {
+    "message": "Tema salvo. As abas do YouTube abertas mudam na hora."
+  },
+  "settingsTitle": {
+    "message": "Configurações: tema"
+  }
+}
