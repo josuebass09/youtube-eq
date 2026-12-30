@@ -129,7 +129,7 @@
     try {
       all = (await chrome.storage.sync.get(null)) || {};
     } catch (e) {
-      console.warn('[YouTube EQ] no se pudo leer la configuración', e);
+      console.warn('[YouTube EQ] could not read the settings', e);
       return sanitize({});
     }
     const plan = migration(all);
@@ -141,7 +141,7 @@
         delete all[LEGACY_PRESETS_KEY];
       } catch (e) {
         // Presets are still read from the legacy format; retry migration on the next load.
-        console.warn('[YouTube EQ] no se pudieron migrar los presets', e);
+        console.warn('[YouTube EQ] could not migrate the presets', e);
       }
     }
     return fromStorage(all);
@@ -267,7 +267,7 @@
   }
 
   function report(e) {
-    console.warn('[YouTube EQ] no se pudo guardar', e);
+    console.warn('[YouTube EQ] could not save', e);
     if (api.onError) api.onError(e);
   }
 

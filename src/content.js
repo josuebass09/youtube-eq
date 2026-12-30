@@ -71,7 +71,7 @@
     try {
       engine.attach(video);
     } catch (e) {
-      console.warn(LOG, 'no se pudo enganchar el audio', e);
+      console.warn(LOG, 'could not hook up the audio', e);
       if (panel) panel.setStatus(t('errAttach', [e.message]), 'err');
       return;
     }
@@ -99,7 +99,7 @@
   };
 
   engine.onPitchError = (e) => {
-    console.warn(LOG, 'no se pudo cambiar el tono', e);
+    console.warn(LOG, 'could not change the pitch', e);
     if (!pitch) return;
     pitch = 0;
     engine.setPitch(0);
@@ -285,7 +285,7 @@
         if (file.size > S.IMPORT_MAX_BYTES) throw new Error('file too big');
         parsed = S.parseImport(await file.text());
       } catch (e) {
-        console.warn(LOG, 'archivo de presets no válido', e);
+        console.warn(LOG, 'invalid presets file', e);
         return flash(t('importInvalid'), 'err');
       }
       if (!parsed.presets.length) return flash(t('importNone'), 'err');
