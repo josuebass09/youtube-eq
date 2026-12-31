@@ -577,7 +577,7 @@ test('e2e: export and import presets with a file', { timeout: 60000 }, async () 
 });
 
 test('e2e: docked, the panel is one more element of the page; floating, it goes over it', { timeout: 90000 }, async () => {
-  const { browser, page, send, errors } = await launch('en');
+  const { browser, page, worker, send, errors } = await launch('en');
   const en = messages('en');
   /** Where the panel is, and which parts of the page it overlaps. */
   const place = () =>
@@ -671,8 +671,18 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
     await until('the floating panel after the reload', (p) => p.shown && p.in === 'body');
     await pressDock();
     await until('the docked panel', (p) => p.shown && p.in !== 'body');
+
+    step('closing it does not undo the mode chosen in another tab');
+    const saved = () => worker.evaluate(async () => (await chrome.storage.local.get('panel')).panel);
+    await waitFor(async () => (await saved()).dock === true, 'the saved docked mode');
+    await worker.evaluate(async () => {
+      const { panel } = await chrome.storage.local.get('panel');
+      await chrome.storage.local.set({ panel: { ...panel, dock: false } });
+    });
     await send('toggle-panel');
     await until('the closed panel', (p) => !p.shown);
+    await waitFor(async () => (await saved()).open === false, 'the saved closed panel');
+    assert.equal((await saved()).dock, false);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

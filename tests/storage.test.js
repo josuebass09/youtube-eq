@@ -366,3 +366,51 @@ test('import: savePresets writes once and other tabs see the changes', async () 
   fake.failNext.set = new Error('QUOTA_BYTES quota exceeded');
   await assert.rejects(S.savePresets([bigPreset(P, 99)]), (e) => S.isQuotaError(e));
 });
+
+/** In-memory chrome.storage.local on top of a fake chrome. */
+function withLocal(fake, initial = {}) {
+  const data = clone(initial);
+  const local = {
+    failGet: false,
+    async get(key) {
+      if (local.failGet) throw new Error('read failed');
+      return key in data ? { [key]: clone(data[key]) } : {};
+    },
+    async set(items) {
+      Object.assign(data, clone(items));
+    },
+  };
+  fake.chrome.storage.local = local;
+  return { local, data };
+}
+
+test('storage: savePanel keeps what another tab chose', async () => {
+  const fake = fakeChrome();
+  const { data } = withLocal(fake, { panel: { open: true, dock: false, x: 10, y: 20 } });
+  const a = tab(fake).storage;
+  const b = tab(fake).storage;
+  await a.savePanel({ dock: true });
+  await b.savePanel({ open: false });
+  await b.savePanel({ w: 700 });
+  assert.deepEqual(data.panel, { open: false, dock: true, x: 10, y: 20, w: 700 });
+});
+
+test('storage: savePanel applies quick changes in order, and records the default mode of a new install', async () => {
+  const fake = fakeChrome();
+  const { data } = withLocal(fake);
+  const S = tab(fake).storage;
+  await Promise.all([S.savePanel({ open: true }), S.savePanel({ x: 1, y: 2 }), S.savePanel({ x: 3, y: 4 })]);
+  assert.deepEqual(data.panel, { open: true, dock: true, x: 3, y: 4 });
+});
+
+test('storage: savePanel writes nothing over settings it could not read, and works again later', async () => {
+  const fake = fakeChrome();
+  const { local, data } = withLocal(fake, { panel: { open: true, dock: true, x: 10, y: 20 } });
+  const S = tab(fake).storage;
+  local.failGet = true;
+  await S.savePanel({ open: false });
+  assert.deepEqual(data.panel, { open: true, dock: true, x: 10, y: 20 });
+  local.failGet = false;
+  await S.savePanel({ open: false });
+  assert.deepEqual(data.panel, { open: false, dock: true, x: 10, y: 20 });
+});

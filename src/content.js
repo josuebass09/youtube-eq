@@ -399,7 +399,7 @@
     /** Position ({ x, y }) or layout ({ w, fh, dh, compact }) changed: remember it on this computer. */
     moved(patch) {
       panelLocal = Object.assign({}, panelLocal, patch);
-      S.saveLocal('panel', panelLocal);
+      S.savePanel(patch);
     },
 
     interact() {
@@ -471,7 +471,7 @@
     }
     if (viz) viz.setVisible(open && panel.seen);
     panelLocal = Object.assign({}, panelLocal, { open });
-    S.saveLocal('panel', panelLocal);
+    S.savePanel({ open });
     updateWant();
   }
 

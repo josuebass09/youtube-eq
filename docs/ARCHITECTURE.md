@@ -90,7 +90,7 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 | `state`: enabled, mode, gains, preamp, limiter, selected preset, theme | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
 | `state.userPresets` | `chrome.storage.sync`, one item per preset (`preset:<name>`) | `storage.sync` allows 8 KB per item and 100 KB in total, so a single list filled up at ~20 presets. Saved and deleted right away (no debounce); up to `MAX_PRESETS` (100). |
 | `device`: output gain | `chrome.storage.local` | Per computer, on purpose. |
-| `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view, docked or floating (`dock`) | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`; defaults in `storage.panelSettings`. |
+| `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view, docked or floating (`dock`) | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`; defaults in `storage.panelSettings`. `storage.savePanel` writes only what changed, so a tab with older settings doesn't undo a choice made in another one. |
 | `pitch` | not stored | Per tab; reset on reload. |
 
 - Everything read from storage goes through `storage.sanitize()` / `sanitizePreset()`: data may come from an older version or be corrupted.

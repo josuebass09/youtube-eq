@@ -381,13 +381,21 @@
     }
   }
 
-  function saveLocal(key, value) {
-    if (!alive()) return;
-    try {
-      chrome.storage.local.set({ [key]: value }).catch(() => {});
-    } catch {
-      /* extension context invalidated (extension reloaded): ignore */
-    }
+  let panelQueue = Promise.resolve();
+
+  /**
+   * Saves only the panel settings that changed, on top of what is stored now: each tab has its own
+   * copy of them, and an old one must not undo what was chosen in another tab.
+   */
+  function savePanel(patch) {
+    panelQueue = panelQueue
+      .then(async () => {
+        if (!alive()) return;
+        const r = await chrome.storage.local.get('panel');
+        await chrome.storage.local.set({ panel: Object.assign(panelSettings(r.panel), patch) });
+      })
+      .catch(() => {}); // could not read them, or the extension was reloaded: leave them as they are
+    return panelQueue;
   }
 
   const api = {
@@ -425,7 +433,7 @@
     sanitizeLayout,
     panelSettings,
     loadLocal,
-    saveLocal,
+    savePanel,
     onError: null,
   };
   YTEQ.storage = api;
