@@ -131,6 +131,7 @@
       this.dockable = true; // false = no dock key (YouTube Music)
       this.canDock = true; // false = no place for it on this page now: the dock key is dimmed
       this.cssReady = false;
+      this.revealSoon = false; // reveal() was asked for before the styles arrived
       this._presetKey = null;
       this._confirmDel = null;
       this._glideTimer = null;
@@ -160,6 +161,7 @@
         host.style.visibility = 'visible';
         this._place();
         this.clamp();
+        if (this.revealSoon) this.reveal();
         if (this.onTheme) this.onTheme(); // the canvas reads the theme's colours from the CSS
       };
       for (const l of sheets) {
@@ -269,7 +271,8 @@
 
     /** Scrolls the page just enough to show the docked panel. */
     reveal() {
-      if (!this.docked || this.parked) return;
+      this.revealSoon = !this.cssReady; // it takes no room until its styles arrive: nothing to scroll to yet
+      if (this.revealSoon || !this.docked || this.parked) return;
       this.host.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
 

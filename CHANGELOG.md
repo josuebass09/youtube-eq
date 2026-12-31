@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- With a live chat open beside the video, the docked panel goes under the video instead of on top of the chat, which it pushed almost off the screen on laptops. Closing the chat brings the panel back to the column.
+
+### Fixed
+
+- The first time you open the docked panel under the video, the page scrolls to show it.
+
 ## [1.1.2] - 2026-12-31
 
 ### Fixed

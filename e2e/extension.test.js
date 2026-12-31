@@ -650,6 +650,22 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
     );
     assert.deepEqual((await place()).over, []);
 
+    step('live chat: the panel leaves it the column while it is open');
+    const addChat = () =>
+      page.evaluate(() => {
+        const chat = document.createElement('ytd-live-chat-frame');
+        chat.id = 'chat';
+        chat.style.cssText = 'display:block;height:400px';
+        chat.dataset.page = '';
+        document.querySelector('#secondary-inner').prepend(chat);
+      });
+    await addChat();
+    const withChat = await until('the panel under the video, off the chat', (p) => p.shown && p.in === 'below');
+    assert.deepEqual(withChat.over, []);
+    await page.evaluate(() => document.querySelector('#chat').setAttribute('collapsed', ''));
+    await until('the panel back in the column', (p) => p.shown && p.in === 'secondary-inner');
+    await page.evaluate(() => document.querySelector('#chat').remove());
+
     step('narrow window: under the video');
     await page.setViewport({ width: 500, height: 700 });
     await page.evaluate(() => (document.querySelector('#secondary').style.display = 'none'));
@@ -705,6 +721,23 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
     await until('the closed panel', (p) => !p.shown);
     await waitFor(async () => (await saved()).open === false, 'the saved closed panel');
     assert.equal((await saved()).dock, false);
+
+    step('opened by hand under the video for the first time, the page scrolls to it');
+    await worker.evaluate(() => chrome.storage.local.set({ panel: { open: false, dock: true } }));
+    await page.setViewport({ width: 1366, height: 450 });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await build();
+    await addChat();
+    await send('toggle-panel');
+    await until('the panel under the video again', (p) => p.shown && p.in === 'below');
+    await waitFor(
+      () =>
+        page.evaluate(() => {
+          const { top, bottom } = document.querySelector('#yteq-host').getBoundingClientRect();
+          return scrollY > 0 && top >= 0 && bottom <= innerHeight + 1;
+        }),
+      'the whole panel on screen',
+    );
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

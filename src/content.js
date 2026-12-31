@@ -524,7 +524,8 @@
         if (findVideo() !== video) refreshAudio();
         placePanel(); // YouTube builds the page in steps: its slot may have just arrived (or gone)
       }, 500);
-    }).observe(document.documentElement, { childList: true, subtree: true });
+      // `collapsed`: the live chat was opened or closed.
+    }).observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['collapsed'] });
 
     document.addEventListener('fullscreenchange', placePanel);
     document.addEventListener('visibilitychange', () => viz && viz.update());

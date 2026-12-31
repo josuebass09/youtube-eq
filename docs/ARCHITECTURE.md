@@ -45,7 +45,7 @@ flowchart LR
 | `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts and the theme stylesheets, applies the theme (`data-theme`) and has the ⚙ theme menu, emits user actions | DOM |
 | `styles/panel.css`, `styles/theme-*.css` | The console's styles, then each theme's overrides (see [MASTER.md → Themes](../MASTER.md#themes)) | — |
 | `options/` | Options page: the theme choice, with miniature previews built from the panel's own stylesheets | Yes (E2E) |
-| `src/dock.js` | Finds the docked panel's slot in YouTube's page (`#secondary-inner`, else `#below`) and moves the panel there | DOM |
+| `src/dock.js` | Finds the docked panel's slot in YouTube's page (`#secondary-inner`; `#below` when that column is missing, too narrow or has a live chat open) and moves the panel there | DOM |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |
 
