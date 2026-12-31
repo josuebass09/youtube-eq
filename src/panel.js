@@ -129,6 +129,7 @@
       this.onSeen = null; // called when that changes
       this.onResize = null; // called when its width changes
       this.dockable = true; // false = no dock key (YouTube Music)
+      this.canDock = true; // false = no place for it on this page now: the dock key is dimmed
       this.cssReady = false;
       this._presetKey = null;
       this._confirmDel = null;
@@ -244,16 +245,25 @@
       this._renderDock();
     }
 
-    /** The dock key says what it will do. `dock` = the chosen mode, even while it can't be docked here. */
+    /** The dock key says what it will do. `dock` = the chosen mode. */
     setDockMode(dock) {
       this.dockMode = dock;
       if (this.host) this._renderDock();
     }
 
+    /** Without a place to dock on this page both modes float, so the dock key has nothing to switch. */
+    setCanDock(can) {
+      if (can === this.canDock) return;
+      this.canDock = can;
+      if (this.host) this._renderDock();
+    }
+
     _renderDock() {
       this.dockBtn.hidden = !this.dockable;
-      this.dockBtn.classList.toggle('on', !!this.dockMode);
-      this.dockBtn.title = t(this.dockMode ? 'floatTitle' : 'dockTitle');
+      this.dockBtn.classList.toggle('on', !!this.dockMode && this.canDock);
+      // Not `disabled`: pressing it says why it does nothing.
+      this.dockBtn.setAttribute('aria-disabled', String(!this.canDock));
+      this.dockBtn.title = t(!this.canDock ? 'dockNoVideo' : this.dockMode ? 'floatTitle' : 'dockTitle');
       this.dockBtn.setAttribute('aria-label', this.dockBtn.title);
     }
 

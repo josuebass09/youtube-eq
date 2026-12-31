@@ -293,17 +293,18 @@
     box-shadow var(--d-release) ease-out;
 }
 
-.key:hover:not(:disabled) {
+.key:hover:not(:disabled, [aria-disabled='true']) {
   filter: brightness(1.15);
 }
 
-.key:active:not(:disabled) {
+.key:active:not(:disabled, [aria-disabled='true']) {
   transform: translateY(1px);
   box-shadow: var(--sh-key-down);
   transition-duration: var(--d-hover), var(--d-press), var(--d-press);
 }
 
-.key:disabled {
+.key:disabled,
+.key[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }

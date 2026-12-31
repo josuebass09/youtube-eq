@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The key that docks or floats the panel did nothing visible on pages without a video (home, search, Shorts) and in full screen, where the panel always floats. There it is now dimmed, and it says that docking works on video pages.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

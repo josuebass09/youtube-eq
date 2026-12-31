@@ -378,6 +378,9 @@
   "floatTitle": {
     "message": "Flutuar sobre a página"
   },
+  "dockNoVideo": {
+    "message": "Só dá para fixar na página de um vídeo, fora da tela cheia"
+  },
   "resizeLabel": {
     "message": "Redimensionar o painel"
   },

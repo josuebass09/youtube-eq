@@ -386,10 +386,10 @@
 
     /** Docked to the page <-> floating over it. */
     dock() {
+      placePanel(); // the page may have just changed under it
+      if (!panel.canDock) return flash(t('dockNoVideo'));
       const next = !panelLocal.dock;
       actions.moved({ dock: next });
-      // Docking where there is no slot (home, Shorts…): it stays in view and docks on the next video.
-      peek = next && !dock.findSlot(document) ? { wasOpen: true } : null;
       panel.setDockMode(next);
       placePanel();
       panel.reveal();
@@ -416,8 +416,9 @@
   function placePanel() {
     if (!panel || !panel.open) return;
     const inPage = dockable && panelLocal.dock;
-    const slot = inPage ? dock.findSlot(document) : null;
-    if (slot) {
+    const slot = dockable ? dock.findSlot(document) : null;
+    panel.setCanDock(!!slot);
+    if (inPage && slot) {
       peek = null;
       panel.dockIn(slot);
     } else if (inPage && !peek) panel.park();
