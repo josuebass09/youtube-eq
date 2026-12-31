@@ -360,6 +360,18 @@
     };
   }
 
+  /**
+   * The saved panel settings with their defaults. A new install starts docked to the page; whoever
+   * already used the panel before docking existed (saved settings without `dock`) keeps it floating.
+   */
+  function panelSettings(saved) {
+    const r = saved || {};
+    return Object.assign({}, r, {
+      open: r.open === true,
+      dock: typeof r.dock === 'boolean' ? r.dock : !('open' in r),
+    });
+  }
+
   async function loadLocal(key, fallback) {
     try {
       const r = await chrome.storage.local.get(key);
@@ -411,6 +423,7 @@
     onDeviceChange,
     LAYOUT,
     sanitizeLayout,
+    panelSettings,
     loadLocal,
     saveLocal,
     onError: null,

@@ -451,6 +451,14 @@
     "message": "Compact view: fold the panel down to the spectrum",
     "description": "Tooltip of the ▲ key next to ×, while the faders are shown."
   },
+  "dockTitle": {
+    "message": "Dock to the page: beside or under the video, covering nothing",
+    "description": "Tooltip of the dock key in the bar, while the panel floats over the page."
+  },
+  "floatTitle": {
+    "message": "Float over the page",
+    "description": "Tooltip of the dock key in the bar, while the panel is docked to the page."
+  },
   "resizeLabel": {
     "message": "Resize the panel",
     "description": "Accessible name of the grip in the bottom-right corner."

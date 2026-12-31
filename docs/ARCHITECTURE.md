@@ -45,6 +45,7 @@ flowchart LR
 | `src/panel.js` | Builds the panel with `h()` inside a Shadow DOM (drawn faders over transparent range inputs), loads the bundled fonts and the theme stylesheets, applies the theme (`data-theme`) and has the ⚙ theme menu, emits user actions | DOM |
 | `styles/panel.css`, `styles/theme-*.css` | The console's styles, then each theme's overrides (see [MASTER.md → Themes](../MASTER.md#themes)) | — |
 | `options/` | Options page: the theme choice, with miniature previews built from the panel's own stylesheets | Yes (E2E) |
+| `src/dock.js` | Finds the docked panel's slot in YouTube's page (`#secondary-inner`, else `#below`) and moves the panel there | DOM |
 | `src/content.js` | Finds the video, owns the state, maps panel actions to engine + storage, handles SPA navigation and fullscreen | Yes |
 | `background.js` | Toolbar click / shortcuts → `chrome.tabs.sendMessage` | Yes |
 
@@ -89,7 +90,7 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 | `state`: enabled, mode, gains, preamp, limiter, selected preset, theme | `chrome.storage.sync` | Follows the user across computers. Writes are debounced (600 ms) because `storage.sync` limits writes per minute. |
 | `state.userPresets` | `chrome.storage.sync`, one item per preset (`preset:<name>`) | `storage.sync` allows 8 KB per item and 100 KB in total, so a single list filled up at ~20 presets. Saved and deleted right away (no debounce); up to `MAX_PRESETS` (100). |
 | `device`: output gain | `chrome.storage.local` | Per computer, on purpose. |
-| `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`. |
+| `panelLocal`: open, position, size (`w`, `fh`, `dh`), compact view, docked or floating (`dock`) | `chrome.storage.local` | Per computer. Size validated by `storage.sanitizeLayout`; defaults in `storage.panelSettings`. |
 | `pitch` | not stored | Per tab; reset on reload. |
 
 - Everything read from storage goes through `storage.sanitize()` / `sanitizePreset()`: data may come from an older version or be corrupted.
@@ -103,7 +104,8 @@ The node is inserted only when pitch ≠ 0 (it adds latency) and the module is l
 - Lives in a **Shadow DOM** attached to a host element with a huge `z-index`, so YouTube's CSS can't break it and its CSS can't leak.
 - **Trusted Types**: YouTube blocks string-to-HTML sinks, so everything is created with `document.createElement` through the `h(tag, props, children)` helper. Never use `innerHTML`.
 - Keyboard, mouse and wheel events are stopped at the host so YouTube's own shortcuts (e.g. arrows to seek) don't fire while you use the panel.
-- In fullscreen, the panel is moved inside `document.fullscreenElement` so it stays visible.
+- In fullscreen, a floating panel is moved inside `document.fullscreenElement` so it stays visible.
+- A docked panel sits in the page's normal flow (`position: relative`), so YouTube's layout makes room for it. `placePanel()` checks its slot again on SPA navigation, DOM changes, resizes and fullscreen; with no slot it is hidden (`parked`) unless opened by hand, and then it floats.
 
 ## YouTube integration
 

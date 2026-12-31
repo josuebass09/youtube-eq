@@ -84,6 +84,23 @@
     return svg;
   }
 
+  /** Docked/floating icon: a page with the panel as a strip of it, or as a window over it (CSS picks). */
+  function dockIcon() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    };
+    const svg = el('svg', { viewBox: '0 0 14 14', width: '14', height: '14', 'aria-hidden': 'true' });
+    svg.append(
+      el('rect', { x: '1', y: '2', width: '12', height: '10', rx: '1.5', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.3' }),
+      el('rect', { class: 'to-dock', x: '8.2', y: '3.6', width: '3.2', height: '6.8', rx: '0.5', fill: 'currentColor' }),
+      el('rect', { class: 'to-float', x: '3.6', y: '4.6', width: '5.4', height: '4', rx: '0.6', fill: 'currentColor' }),
+    );
+    return svg;
+  }
+
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GLIDE_MS = 260; // --d-glide (220 ms) plus a margin before the transition is switched off
   const CLOSE_MS = 120; // --d-close
@@ -92,7 +109,8 @@
     /**
      * handlers: gain(i, db), mode(n), preset(id), savePreset(name), deletePreset(id),
      * exportPresets(), importPresets(file), preamp(db), autoPreamp(), boost(db), limiter(on),
-     * enabled(on), pitch(st), reset(), theme(id), close(), moved(pos or layout), interact()
+     * enabled(on), pitch(st), reset(), theme(id), close(), dock(), moved(pos or layout),
+     * interact()
      */
     constructor(handlers) {
       this.on = handlers;
@@ -105,6 +123,12 @@
       this.count = 0;
       this.bandEls = [];
       this.saving = false;
+      this.docked = null; // the slot's name while docked to the page (see dock.js), null while floating
+      this.parked = false; // open, but out of sight: docked on a page that has no slot for it
+      this.seen = false; // any part of it is on screen
+      this.onSeen = null; // called when that changes
+      this.onResize = null; // called when its width changes
+      this.dockable = true; // false = no dock key (YouTube Music)
       this.cssReady = false;
       this._presetKey = null;
       this._confirmDel = null;
@@ -120,7 +144,7 @@
     mount(parent) {
       if (this.host) return;
       const host = (this.host = h('div', { id: 'yteq-host' }));
-      host.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483000;display:none;visibility:hidden;';
+      host.style.cssText = 'left:0;top:0;visibility:hidden;';
       for (const t of STOP_EVENTS) host.addEventListener(t, (e) => e.stopPropagation());
 
       this.root = host.attachShadow({ mode: 'open' });
@@ -133,6 +157,7 @@
         if (--pending) return;
         this.cssReady = true;
         host.style.visibility = 'visible';
+        this._place();
         this.clamp();
         if (this.onTheme) this.onTheme(); // the canvas reads the theme's colours from the CSS
       };
@@ -160,23 +185,89 @@
       this.root.append(...sheets, this._build());
       this._setLayout(this.layout || {});
       // A small window narrows the panel too (CSS max-width): the responsive steps follow.
-      new ResizeObserver(() => this._responsive()).observe(this.panelEl);
+      let width = 0;
+      new ResizeObserver(() => {
+        this._responsive();
+        const w = this.panelEl.offsetWidth;
+        if (w !== width && this.onResize) requestAnimationFrame(() => this.onResize());
+        width = w;
+      }).observe(this.panelEl);
+      new IntersectionObserver((entries) => {
+        this.seen = entries[entries.length - 1].isIntersecting;
+        if (this.onSeen) this.onSeen();
+      }).observe(this.panelEl);
+      this._place();
       (parent || document.body).append(host);
       loadFonts().then(() => this.onFonts && this.onFonts());
     }
 
-    reparent(parent) {
-      if (this.host && this.host.parentNode !== parent) {
-        parent.append(this.host);
-        this.clamp();
-      }
+    /** Docks the panel in a slot of the page (see dock.js), as one more element of its flow. */
+    dockIn(slot) {
+      YTEQ.dock.move(slot.el, this.host, true);
+      this._setPlace(slot.name, false);
+    }
+
+    /** Floats the panel over the page (or over the full-screen element). */
+    floatIn(parent) {
+      YTEQ.dock.move(parent, this.host, false);
+      this._setPlace(null, false);
+    }
+
+    /** Docked, but this page has no slot: the panel waits out of sight. */
+    park() {
+      this._setPlace(this.docked, true);
+    }
+
+    _setPlace(docked, parked) {
+      const changed = this.docked !== docked || this.parked !== parked;
+      this.docked = docked;
+      this.parked = parked;
+      if (changed) this._place();
+      this.clamp();
+    }
+
+    /** The host's styles for its place: in the page's flow when docked, fixed over it when floating. */
+    _place() {
+      const st = this.host.style;
+      const inPage = !!this.docked;
+      st.position = inPage ? 'relative' : 'fixed';
+      // Docked: level 0, under YouTube's own menus and bars.
+      st.zIndex = inPage ? '0' : '2147483000';
+      st.margin = this.docked === 'side' ? '0 0 16px' : inPage ? '12px 0' : '0';
+      st.scrollMarginTop = '72px'; // YouTube's fixed top bar
+      if (inPage) st.left = st.top = '0';
+      // Docked, it takes up room: not before its styles arrive.
+      if (this.open) st.display = this.parked || (inPage && !this.cssReady) ? 'none' : 'block';
+      else if (!this.panelEl.classList.contains('closing')) st.display = 'none';
+      this.panelEl.classList.toggle('docked', inPage);
+      this.panelEl.setAttribute('role', inPage ? 'region' : 'dialog');
+      this._renderDock();
+    }
+
+    /** The dock key says what it will do. `dock` = the chosen mode, even while it can't be docked here. */
+    setDockMode(dock) {
+      this.dockMode = dock;
+      if (this.host) this._renderDock();
+    }
+
+    _renderDock() {
+      this.dockBtn.hidden = !this.dockable;
+      this.dockBtn.classList.toggle('on', !!this.dockMode);
+      this.dockBtn.title = t(this.dockMode ? 'floatTitle' : 'dockTitle');
+      this.dockBtn.setAttribute('aria-label', this.dockBtn.title);
+    }
+
+    /** Scrolls the page just enough to show the docked panel. */
+    reveal() {
+      if (!this.docked || this.parked) return;
+      this.host.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
 
     show() {
       this.open = true;
       clearTimeout(this._hideTimer);
       this.panelEl.classList.remove('closing');
-      this.host.style.display = 'block';
+      this._place();
       this.clamp();
     }
 
@@ -188,7 +279,7 @@
       this._cancelSave();
       if (!this.host) return;
       clearTimeout(this._hideTimer);
-      if (!wasOpen || reducedMotion()) {
+      if (!wasOpen || this.parked || reducedMotion()) {
         this.host.style.display = 'none';
         return;
       }
@@ -251,12 +342,12 @@
 
     /**
      * Fits the panel to the window (see _fit) and keeps it inside; with no saved position it goes to
-     * the bottom right.
+     * the bottom right. Docked, the page's layout places it.
      */
     clamp() {
       if (!this.host) return;
       this._fit();
-      if (!this.open || !this.cssReady) return;
+      if (this.docked || !this.open || !this.cssReady) return;
       const w = this.host.offsetWidth;
       const ht = this.host.offsetHeight;
       const maxX = Math.max(0, window.innerWidth - w);
@@ -397,6 +488,8 @@
         [h('i', { class: 'ico', 'aria-hidden': 'true' })],
       );
 
+      this.dockBtn = h('button', { class: 'key dock', onclick: () => this.on.dock() }, [dockIcon()]);
+
       const header = h('div', { class: 'bar' }, [
         h('span', { class: 'title', text: 'EQ' }),
         this.enabledBtn,
@@ -411,6 +504,7 @@
         h('span', { class: 'spacer' }),
         this.statusEl,
         this.gearBtn,
+        this.dockBtn,
         this.compactBtn,
         h('button', { class: 'key close', title: t('closeTitle'), text: '×', onclick: () => this.on.close() }),
       ]);
@@ -500,7 +594,7 @@
         class: 'grip',
         title: t('resizeTitle'),
         'aria-label': t('resizeLabel'),
-        ondblclick: () => this._setLayout({ w: null, fh: S.LAYOUT.FH[1], dh: S.LAYOUT.DH[1] }, true),
+        ondblclick: () => this._resetSize(),
         onkeydown: (e) => this._resizeKey(e),
       });
       this._initResize(this.grip, 'se');
@@ -732,16 +826,18 @@
       const w = this.panelEl.offsetWidth;
       if (!w) return;
       this.panelEl.classList.toggle('narrow', w < 760); // the bar tightens
-      this.panelEl.classList.toggle('tiny', w < 600); // the bar wraps, the master section narrows
+      this.panelEl.classList.toggle('tiny', w < 730); // the bar wraps, the master section goes below
+      this.panelEl.classList.toggle('micro', w < 420); // YouTube's side column on a laptop: no dB scale
     }
 
     _applyVars(L) {
       const p = this.panelEl;
       p.style.setProperty('--fh', L.fh + 'px');
       p.style.setProperty('--display-h', L.dh + 'px');
-      if (L.w) p.style.width = L.w + 'px';
+      const w = this.docked ? null : L.w; // docked, it fills its slot
+      if (w) p.style.width = w + 'px';
       else p.style.removeProperty('width');
-      p.classList.toggle('sized', !!L.w);
+      p.classList.toggle('sized', !!w);
       p.classList.toggle('compact', L.compact);
     }
 
@@ -753,7 +849,7 @@
       const L = this.layout;
       if (!L || !this.panelEl) return;
       this._applyVars(L);
-      if (!this.open || !this.cssReady) return;
+      if (this.docked || !this.open || !this.cssReady) return;
       this._responsive(); // now, not at the next frame: the height below depends on it
       const over = this.host.offsetHeight - window.innerHeight;
       if (over > 0) this._applyVars(Object.assign({}, L, this._resized(L, null, 0, -over)));
@@ -784,7 +880,8 @@
         e.preventDefault();
         handle.setPointerCapture(e.pointerId);
         const from = Object.assign({}, this.layout);
-        const w0 = this.panelEl.offsetWidth;
+        const docked = !!this.docked; // the page sets the width; only the height changes
+        const w0 = docked ? null : this.panelEl.offsetWidth;
         const box = this.host.getBoundingClientRect();
         const px = e.clientX;
         const py = e.clientY;
@@ -796,7 +893,7 @@
           let dh = 0;
           if (dir.includes('e')) dw = Math.min(window.innerWidth - box.right, ev.clientX - px);
           if (left) dw = Math.min(box.left, px - ev.clientX);
-          if (dir.includes('s')) dh = Math.min(window.innerHeight - box.bottom, ev.clientY - py);
+          if (dir.includes('s')) dh = docked ? ev.clientY - py : Math.min(window.innerHeight - box.bottom, ev.clientY - py);
           if (top) dh = Math.min(box.top, py - ev.clientY);
           this._setLayout(this._resized(from, w0, dw, dh));
           if (left || top) {
@@ -820,11 +917,18 @@
       });
     }
 
+    /** The original size. Docked, the floating panel's width is left alone. */
+    _resetSize() {
+      const size = { fh: S.LAYOUT.FH[1], dh: S.LAYOUT.DH[1] };
+      this._setLayout(this.docked ? size : Object.assign(size, { w: null }), true);
+    }
+
     /** Arrow keys on the grip: 24 px wider/narrower, 12 px taller/shorter. Home: the original size. */
     _resizeKey(e) {
       const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
-      if (e.key === 'Home') this._setLayout({ w: null, fh: S.LAYOUT.FH[1], dh: S.LAYOUT.DH[1] }, true);
-      else if (step) this._setLayout(this._resized(this.layout, this.panelEl.offsetWidth, step[0], step[1]), true);
+      const w0 = this.docked ? null : this.panelEl.offsetWidth;
+      if (e.key === 'Home') this._resetSize();
+      else if (step) this._setLayout(this._resized(this.layout, w0, step[0], step[1]), true);
       else return;
       e.preventDefault();
     }
@@ -832,7 +936,7 @@
     /** Folds the panel down to the bar and the display, or opens it again. */
     _toggleCompact() {
       const before = this.host.offsetHeight;
-      const low = this.pos && this.pos.y + before / 2 > window.innerHeight / 2;
+      const low = !this.docked && this.pos && this.pos.y + before / 2 > window.innerHeight / 2;
       this._setLayout({ compact: !this.layout.compact }, true);
       if (low) {
         // In the lower half of the window the bottom edge stays put (the panel starts at the bottom right).
@@ -846,7 +950,7 @@
 
     _initDrag(handle) {
       handle.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || e.target.closest('button, select, input, label')) return;
+        if (this.docked || e.button !== 0 || e.target.closest('button, select, input, label')) return;
         e.preventDefault();
         handle.setPointerCapture(e.pointerId);
         const dx = e.clientX - this.pos.x;

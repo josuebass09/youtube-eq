@@ -5,7 +5,7 @@
   if (!YTEQ || YTEQ.started) return;
   YTEQ.started = true;
 
-  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, toast, t } = YTEQ;
+  const { bands: B, presets: P, storage: S, AudioEngine, Visualizer, Panel, dock, toast, t } = YTEQ;
   const LOG = '[YouTube EQ]';
   const engine = new AudioEngine({ pitchModuleUrl: chrome.runtime.getURL('src/pitch-worklet.js') });
 
@@ -13,7 +13,9 @@
   let device = { boostDb: 0 }; // settings for this computer
   let pitch = 0; // semitones. This tab only, not saved: reloading goes back to the original pitch
   let mode = null; // { count, freqs, q, types }
-  let panelLocal = { open: false };
+  let panelLocal = S.panelSettings(null);
+  const dockable = dock.supported(location.hostname);
+  let peek = null; // docked, but opened by hand where there is no slot, so it floats: { wasOpen }
   let panel = null;
   let viz = null;
   let video = null;
@@ -380,8 +382,18 @@
       renderUI();
     },
 
-    close() {
-      setPanelOpen(false);
+    close: closePanel,
+
+    /** Docked to the page <-> floating over it. */
+    dock() {
+      const next = !panelLocal.dock;
+      actions.moved({ dock: next });
+      // Docking where there is no slot (home, Shorts…): it stays in view and docks on the next video.
+      peek = next && !dock.findSlot(document) ? { wasOpen: true } : null;
+      panel.setDockMode(next);
+      placePanel();
+      panel.reveal();
+      panel.dockBtn.focus({ preventScroll: true }); // moving it in the page can drop the focus
     },
 
     /** Position ({ x, y }) or layout ({ w, fh, dh, compact }) changed: remember it on this computer. */
@@ -397,15 +409,56 @@
 
   // ---------- panel ----------
 
+  /**
+   * Puts the open panel where it belongs now. Docked: in its slot of the page, or out of sight where the
+   * page has none (home, Shorts, full screen), unless it was opened by hand there: then it floats.
+   */
+  function placePanel() {
+    if (!panel || !panel.open) return;
+    const inPage = dockable && panelLocal.dock;
+    const slot = inPage ? dock.findSlot(document) : null;
+    if (slot) {
+      peek = null;
+      panel.dockIn(slot);
+    } else if (inPage && !peek) panel.park();
+    else panel.floatIn(document.fullscreenElement || document.body);
+  }
+
+  /** The icon or the shortcut. */
+  function togglePanel() {
+    placePanel(); // the page may have just changed under it
+    if (panel && panel.open && panel.parked) {
+      peek = { wasOpen: true };
+      placePanel();
+    } else if (panel && panel.open) closePanel();
+    else {
+      if (dockable && panelLocal.dock && !dock.findSlot(document)) peek = { wasOpen: false };
+      setPanelOpen(true);
+      panel.reveal();
+    }
+  }
+
+  /** Closing a panel that was only floating for a moment leaves the docked one as it was. */
+  function closePanel() {
+    const back = peek && peek.wasOpen;
+    peek = null;
+    if (back) placePanel();
+    else setPanelOpen(false);
+  }
+
   function setPanelOpen(open) {
     if (open && !panel) {
       panel = new Panel(actions);
       if (panelLocal.x != null) panel.pos = { x: panelLocal.x, y: panelLocal.y };
       panel.layout = S.sanitizeLayout(panelLocal);
+      panel.dockable = dockable;
+      panel.setDockMode(panelLocal.dock);
       panel.mount(document.fullscreenElement || document.body);
       viz = new Visualizer(panel.canvas, model, {
         onPulse: (p) => panel.setPulse(p),
       });
+      panel.onSeen = () => viz.setVisible(panel.open && panel.seen); // scrolled away: no drawing
+      panel.onResize = placePanel; // e.g. the side column got too narrow for it
       panel.onFonts = () => viz.refreshText();
       panel.onTheme = () => viz.setPalette(YTEQ.readPalette(panel.panelEl));
     }
@@ -413,9 +466,10 @@
       if (open) {
         panel.render(state, mode, device, pitch);
         panel.show();
+        placePanel();
       } else panel.hide();
     }
-    if (viz) viz.setVisible(open);
+    if (viz) viz.setVisible(open && panel.seen);
     panelLocal = Object.assign({}, panelLocal, { open });
     S.saveLocal('panel', panelLocal);
     updateWant();
@@ -426,7 +480,7 @@
   async function init() {
     state = await S.load();
     device = await S.loadDevice();
-    panelLocal = await S.loadLocal('panel', { open: false });
+    panelLocal = S.panelSettings(await S.loadLocal('panel', {}));
     engine.setBoost(device.boostDb);
     applyAll(null);
 
@@ -446,7 +500,7 @@
 
     chrome.runtime.onMessage.addListener((msg) => {
       if (!msg) return;
-      if (msg.type === 'toggle-panel') setPanelOpen(!(panel && panel.open));
+      if (msg.type === 'toggle-panel') togglePanel();
       else if (msg.type === 'toggle-bypass') {
         actions.enabled(!state.enabled);
         toast(t(state.enabled ? 'toastEqOn' : 'toastEqOff'));
@@ -456,6 +510,7 @@
     // YouTube is a SPA: navigating can replace the <video>.
     document.addEventListener('yt-navigate-finish', () => {
       refreshAudio();
+      placePanel();
       // The pitch carries over between videos: remind the user so it isn't a surprise.
       if (pitch) toast(t('toastPitch', [B.describePitch(pitch, t)]));
     });
@@ -466,14 +521,13 @@
       setTimeout(() => {
         moPending = false;
         if (findVideo() !== video) refreshAudio();
+        placePanel(); // YouTube builds the page in steps: its slot may have just arrived (or gone)
       }, 500);
     }).observe(document.documentElement, { childList: true, subtree: true });
 
-    document.addEventListener('fullscreenchange', () => {
-      if (panel) panel.reparent(document.fullscreenElement || document.body);
-    });
+    document.addEventListener('fullscreenchange', placePanel);
     document.addEventListener('visibilitychange', () => viz && viz.update());
-    window.addEventListener('resize', () => panel && panel.clamp());
+    window.addEventListener('resize', placePanel);
     window.addEventListener('pagehide', () => S.flush());
 
     updateWant();

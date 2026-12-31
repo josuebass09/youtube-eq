@@ -262,6 +262,17 @@ test('storage: sanitizeLayout keeps valid sizes and falls back on broken or out-
   assert.deepEqual(junk, { w: null, fh: FH[1], dh: DH[1], compact: false });
 });
 
+test('storage: panelSettings docks new installs and leaves earlier users floating', () => {
+  const { storage: S } = tab(fakeChrome());
+  assert.deepEqual(plain(S.panelSettings({})), { open: false, dock: true }, 'nothing saved: new install');
+  assert.deepEqual(plain(S.panelSettings(null)), { open: false, dock: true });
+  const old = plain(S.panelSettings({ open: true, x: 10, y: 20, w: 700 }));
+  assert.deepEqual(old, { open: true, x: 10, y: 20, w: 700, dock: false }, 'saved before docking existed');
+  assert.equal(S.panelSettings({ open: false, dock: true }).dock, true, 'the choice is kept');
+  assert.equal(S.panelSettings({ open: true, dock: false }).dock, false);
+  assert.equal(S.panelSettings({ open: true, dock: 'yes' }).dock, false, 'broken value');
+});
+
 // ---------- export / import ----------
 
 test('export/import: versioned presets survive a round trip', () => {
