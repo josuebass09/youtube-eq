@@ -33,11 +33,12 @@
   }
 
   /**
-   * Moves el into parent, as its first child when `first`. moveBefore (Chrome 133+) keeps the focus and
+   * Moves el into parent, as its first child when `first`: YouTube puts the playlist back on top when its
+   * layout changes (window size, theater mode), so being in there already is not enough. moveBefore (Chrome 133+) keeps the focus and
    * the loaded styles; older versions reload them, which shows as a short flash.
    */
   function move(parent, el, first) {
-    if (el.parentNode === parent) return;
+    if (el.parentNode === parent && (!first || parent.firstChild === el)) return;
     const ref = first ? parent.firstChild : null;
     if (parent.moveBefore && el.isConnected && parent.isConnected) {
       try {
