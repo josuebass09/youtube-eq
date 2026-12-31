@@ -6,11 +6,16 @@ const { load } = require('./helpers');
 
 const { dock } = load(['dock.js']);
 
-/** A document with a watch page whose side column and below-the-video container measure these widths. */
-function page({ side, below, fullscreen = null, watch = true }) {
+/**
+ * A document with a watch page whose side column and below-the-video container measure these widths.
+ * chat = the live chat of the side column: { height, collapsed }.
+ */
+function page({ side, below, chat = null, fullscreen = null, watch = true }) {
   const els = { '#secondary-inner': side, '#below': below };
+  const chatEl = chat && { clientHeight: chat.height, hasAttribute: (name) => name === 'collapsed' && !!chat.collapsed };
+  const inside = (id) => (sel) => (id === '#secondary-inner' && sel === 'ytd-live-chat-frame' ? chatEl : null);
   const flexy = {
-    querySelector: (sel) => (els[sel] == null ? null : { id: sel, clientWidth: els[sel] }),
+    querySelector: (sel) => (els[sel] == null ? null : { id: sel, clientWidth: els[sel], querySelector: inside(sel) }),
   };
   return { fullscreenElement: fullscreen, querySelector: (sel) => (watch && sel === 'ytd-watch-flexy' ? flexy : null) };
 }
@@ -22,6 +27,14 @@ test('dock: beside the video when the column is wide enough, else under the vide
   assert.equal(where(page({ side: dock.SIDE_MIN - 1, below: 700 })), 'below');
   assert.equal(where(page({ side: 0, below: 468 })), 'below', 'one-column layout: the column measures 0');
   assert.equal(where(page({ below: 468 })), 'below', 'no side column at all');
+});
+
+test('dock: an open live chat keeps the side column to itself', () => {
+  assert.equal(where(page({ side: 376, below: 942, chat: { height: 596 } })), 'below');
+  assert.equal(where(page({ side: 376, below: 942, chat: { height: 0, collapsed: true } })), 'side', 'closed');
+  assert.equal(where(page({ side: 376, below: 942, chat: { height: 48, collapsed: true } })), 'side', 'folded to a button');
+  assert.equal(where(page({ side: 376, below: 942, chat: { height: 0 } })), 'side', 'in the page, but not shown');
+  assert.equal(where(page({ side: 376, chat: { height: 596 } })), 'side', 'nowhere else to go');
 });
 
 test('dock: no slot outside a visible video page or in full screen', () => {

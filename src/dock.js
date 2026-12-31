@@ -17,8 +17,8 @@
 
   /**
    * The slot for the panel right now: the top of the column beside the video or, if that column is
-   * missing or too narrow, right under the video. null where there is no video page (home, Shorts…)
-   * and in full screen.
+   * missing, too narrow or taken by an open live chat, right under the video. null where there is no
+   * video page (home, Shorts…) and in full screen.
    */
   function findSlot(doc) {
     if (doc.fullscreenElement) return null;
@@ -26,10 +26,20 @@
     if (!page) return null;
     // Hidden containers (YouTube keeps the watch page in the DOM when you leave it) measure 0.
     const side = page.querySelector('#secondary-inner');
-    if (side && side.clientWidth >= SIDE_MIN) return { el: side, name: 'side' };
     const below = page.querySelector('#below');
-    if (below && below.clientWidth > 0) return { el: below, name: 'below' };
-    return null;
+    const sideFits = !!side && side.clientWidth >= SIDE_MIN;
+    const belowFits = !!below && below.clientWidth > 0;
+    if (sideFits && !(belowFits && chatOpen(side))) return { el: side, name: 'side' };
+    return belowFits ? { el: below, name: 'below' } : null;
+  }
+
+  /**
+   * Is a live chat open in this column? Its new messages and its text box are at the bottom: a panel on
+   * top would push them off the screen. (In theater mode a wide window moves the chat out of the column.)
+   */
+  function chatOpen(side) {
+    const chat = side.querySelector('ytd-live-chat-frame');
+    return !!chat && chat.clientHeight > 0 && !chat.hasAttribute('collapsed');
   }
 
   /**
