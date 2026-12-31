@@ -598,6 +598,8 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
         over: over.map((e) => e.id),
         bandsScroll: bands.scrollWidth - bands.clientWidth,
         key: host.shadowRoot.querySelector('.key.dock').title,
+        off: host.shadowRoot.querySelector('.key.dock').getAttribute('aria-disabled') === 'true',
+        status: host.shadowRoot.querySelector('.status').textContent,
       };
     });
   const until = (what, ok) => waitFor(async () => {
@@ -654,12 +656,18 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
     await page.evaluate(() => (document.querySelector('#flexy').style.display = 'none'));
     await until('the panel out of sight', (p) => !p.shown);
     await send('toggle-panel');
-    await until('the panel over the page', (p) => p.shown && p.in === 'body');
+    const noVideo = await until('the panel over the page', (p) => p.shown && p.in === 'body');
+    assert.equal(noVideo.off, true, 'both modes float here: the dock key has nothing to switch');
+    assert.equal(noVideo.key, en.dockNoVideo.message);
+    await pressDock();
+    await until('the reason in the status line', (p) => p.status === en.dockNoVideo.message);
     await send('toggle-panel');
     await until('the panel out of sight again', (p) => !p.shown);
     await page.evaluate(() => (document.querySelector('#flexy').style.display = 'flex'));
     await page.evaluate(() => document.dispatchEvent(new Event('yt-navigate-finish')));
-    await until('the panel back under the video', (p) => p.shown && p.in === 'below');
+    const back = await until('the panel back under the video', (p) => p.shown && p.in === 'below');
+    assert.equal(back.off, false);
+    assert.equal(back.key, en.floatTitle.message, 'the key pressed without a video changed nothing');
 
     step('the dock key switches modes, and the choice survives a reload');
     await pressDock();

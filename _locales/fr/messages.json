@@ -378,6 +378,9 @@
   "floatTitle": {
     "message": "Flotter au-dessus de la page"
   },
+  "dockNoVideo": {
+    "message": "L'ancrage fonctionne sur la page d'une vidéo, hors plein écran"
+  },
   "resizeLabel": {
     "message": "Redimensionner le panneau"
   },

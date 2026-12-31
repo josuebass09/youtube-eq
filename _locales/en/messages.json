@@ -459,6 +459,10 @@
     "message": "Float over the page",
     "description": "Tooltip of the dock key in the bar, while the panel is docked to the page."
   },
+  "dockNoVideo": {
+    "message": "Docking works on video pages, outside full screen",
+    "description": "Tooltip of the dimmed dock key, and message when it is pressed, on pages without a video and in full screen."
+  },
   "resizeLabel": {
     "message": "Resize the panel",
     "description": "Accessible name of the grip in the bottom-right corner."
