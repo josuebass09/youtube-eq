@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-30
+
 ### Fixed
 
 - The key that docks or floats the panel did nothing visible on pages without a video (home, search, Shorts) and in full screen, where the panel always floats. There it is now dimmed, and it says that docking works on video pages.
@@ -133,7 +135,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/josuebass09/youtube-eq/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/josuebass09/youtube-eq/compare/v1.0.9...v1.1.0
 [1.0.9]: https://github.com/josuebass09/youtube-eq/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/josuebass09/youtube-eq/compare/v1.0.7...v1.0.8
