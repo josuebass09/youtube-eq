@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 
 - **Docked mode:** the panel can be one more element of YouTube's page, at the top of the column beside the video (or right under the video when that column is missing or too narrow), so it covers nothing. A new key in the bar switches between docked and floating, and the choice is remembered on each computer. New installs start docked; if you already used the panel, it stays floating until you press the key.
@@ -127,7 +129,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.0.9...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/josuebass09/youtube-eq/compare/v1.0.9...v1.1.0
 [1.0.9]: https://github.com/josuebass09/youtube-eq/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/josuebass09/youtube-eq/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/josuebass09/youtube-eq/compare/v1.0.6...v1.0.7
