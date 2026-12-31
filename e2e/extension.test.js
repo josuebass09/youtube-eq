@@ -636,6 +636,20 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
     assert.equal(side.bandsScroll, 0, 'the 10 bands fit');
     assert.equal(side.key, en.floatTitle.message);
 
+    step('YouTube puts the playlist on top of the column (resize, theater mode): the panel goes back above it');
+    await page.evaluate(() => {
+      const list = document.createElement('ytd-playlist-panel-renderer');
+      list.id = 'playlist';
+      list.style.cssText = 'display:block;height:120px';
+      list.dataset.page = '';
+      document.querySelector('#secondary-inner').prepend(list);
+    });
+    await waitFor(
+      () => page.evaluate(() => document.querySelector('#secondary-inner').firstElementChild.id === 'yteq-host'),
+      'the panel above the playlist',
+    );
+    assert.deepEqual((await place()).over, []);
+
     step('narrow window: under the video');
     await page.setViewport({ width: 500, height: 700 });
     await page.evaluate(() => (document.querySelector('#secondary').style.display = 'none'));

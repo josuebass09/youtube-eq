@@ -44,6 +44,7 @@ test('dock: move() inserts once, and falls back where moveBefore is missing or r
     insertBefore(el, ref) {
       this.calls.push(['insertBefore', ref]);
       el.parentNode = this;
+      if (ref) this.firstChild = el;
     },
     ...extra,
   });
@@ -52,6 +53,12 @@ test('dock: move() inserts once, and falls back where moveBefore is missing or r
   dock.move(old, el, true);
   dock.move(old, el, true); // already there: nothing to do
   assert.deepEqual(old.calls, [['insertBefore', 'first']]);
+  old.firstChild = 'playlist'; // YouTube put its playlist on top
+  dock.move(old, el, true);
+  assert.deepEqual(old.calls.slice(1), [['insertBefore', 'playlist']], 'back to the top');
+  old.firstChild = 'other';
+  dock.move(old, el, false); // floating: any place in the parent will do
+  assert.equal(old.calls.length, 2);
 
   const modern = parent({
     moveBefore(node, ref) {
