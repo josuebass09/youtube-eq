@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-31
+
 ### Changed
 
 - With a live chat open beside the video, the docked panel goes under the video instead of on top of the chat, which it pushed almost off the screen on laptops. Closing the chat brings the panel back to the column.
@@ -149,7 +151,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/josuebass09/youtube-eq/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/josuebass09/youtube-eq/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/josuebass09/youtube-eq/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/josuebass09/youtube-eq/compare/v1.0.9...v1.1.0
