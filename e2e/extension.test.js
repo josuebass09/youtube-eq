@@ -731,7 +731,11 @@ test('e2e: docked, the panel is one more element of the page; floating, it goes 
     await send('toggle-panel');
     await until('the panel under the video again', (p) => p.shown && p.in === 'below');
     await waitFor(
-      () => page.evaluate(() => scrollY > 0 && document.querySelector('#yteq-host').getBoundingClientRect().bottom <= innerHeight + 1),
+      () =>
+        page.evaluate(() => {
+          const { top, bottom } = document.querySelector('#yteq-host').getBoundingClientRect();
+          return scrollY > 0 && top >= 0 && bottom <= innerHeight + 1;
+        }),
       'the whole panel on screen',
     );
     assert.deepEqual(errors, []);
