@@ -372,6 +372,12 @@
   "compactTitle": {
     "message": "Vue compacte : replier le panneau pour ne garder que le spectre"
   },
+  "dockTitle": {
+    "message": "Ancrer à la page : à côté ou sous la vidéo, sans rien masquer"
+  },
+  "floatTitle": {
+    "message": "Flotter au-dessus de la page"
+  },
   "resizeLabel": {
     "message": "Redimensionner le panneau"
   },

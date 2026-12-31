@@ -262,6 +262,17 @@ test('storage: sanitizeLayout keeps valid sizes and falls back on broken or out-
   assert.deepEqual(junk, { w: null, fh: FH[1], dh: DH[1], compact: false });
 });
 
+test('storage: panelSettings docks new installs and leaves earlier users floating', () => {
+  const { storage: S } = tab(fakeChrome());
+  assert.deepEqual(plain(S.panelSettings({})), { open: false, dock: true }, 'nothing saved: new install');
+  assert.deepEqual(plain(S.panelSettings(null)), { open: false, dock: true });
+  const old = plain(S.panelSettings({ open: true, x: 10, y: 20, w: 700 }));
+  assert.deepEqual(old, { open: true, x: 10, y: 20, w: 700, dock: false }, 'saved before docking existed');
+  assert.equal(S.panelSettings({ open: false, dock: true }).dock, true, 'the choice is kept');
+  assert.equal(S.panelSettings({ open: true, dock: false }).dock, false);
+  assert.equal(S.panelSettings({ open: true, dock: 'yes' }).dock, false, 'broken value');
+});
+
 // ---------- export / import ----------
 
 test('export/import: versioned presets survive a round trip', () => {
@@ -354,4 +365,52 @@ test('import: savePresets writes once and other tabs see the changes', async () 
 
   fake.failNext.set = new Error('QUOTA_BYTES quota exceeded');
   await assert.rejects(S.savePresets([bigPreset(P, 99)]), (e) => S.isQuotaError(e));
+});
+
+/** In-memory chrome.storage.local on top of a fake chrome. */
+function withLocal(fake, initial = {}) {
+  const data = clone(initial);
+  const local = {
+    failGet: false,
+    async get(key) {
+      if (local.failGet) throw new Error('read failed');
+      return key in data ? { [key]: clone(data[key]) } : {};
+    },
+    async set(items) {
+      Object.assign(data, clone(items));
+    },
+  };
+  fake.chrome.storage.local = local;
+  return { local, data };
+}
+
+test('storage: savePanel keeps what another tab chose', async () => {
+  const fake = fakeChrome();
+  const { data } = withLocal(fake, { panel: { open: true, dock: false, x: 10, y: 20 } });
+  const a = tab(fake).storage;
+  const b = tab(fake).storage;
+  await a.savePanel({ dock: true });
+  await b.savePanel({ open: false });
+  await b.savePanel({ w: 700 });
+  assert.deepEqual(data.panel, { open: false, dock: true, x: 10, y: 20, w: 700 });
+});
+
+test('storage: savePanel applies quick changes in order, and records the default mode of a new install', async () => {
+  const fake = fakeChrome();
+  const { data } = withLocal(fake);
+  const S = tab(fake).storage;
+  await Promise.all([S.savePanel({ open: true }), S.savePanel({ x: 1, y: 2 }), S.savePanel({ x: 3, y: 4 })]);
+  assert.deepEqual(data.panel, { open: true, dock: true, x: 3, y: 4 });
+});
+
+test('storage: savePanel writes nothing over settings it could not read, and works again later', async () => {
+  const fake = fakeChrome();
+  const { local, data } = withLocal(fake, { panel: { open: true, dock: true, x: 10, y: 20 } });
+  const S = tab(fake).storage;
+  local.failGet = true;
+  await S.savePanel({ open: false });
+  assert.deepEqual(data.panel, { open: true, dock: true, x: 10, y: 20 });
+  local.failGet = false;
+  await S.savePanel({ open: false });
+  assert.deepEqual(data.panel, { open: false, dock: true, x: 10, y: 20 });
 });

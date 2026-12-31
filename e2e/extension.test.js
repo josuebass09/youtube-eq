@@ -433,6 +433,8 @@ test('e2e: real chrome.storage.sync presets (migration, 40 presets with 31 bands
     // What 1.0.0 stored: all presets in a single item ("userPresets").
     const legacy = { name: 'Legacy', points: [[60, 6], [1000, -3]], preampDb: -6 };
     await worker.evaluate((p) => chrome.storage.sync.set({ mode: 31, presetName: 'u:Legacy', userPresets: [p] }), legacy);
+    // This page has no slot to dock to, so a docked panel would wait out of sight after a reload.
+    await worker.evaluate(() => chrome.storage.local.set({ panel: { open: false, dock: false } }));
     await page.reload({ waitUntil: 'domcontentloaded' });
     const migrated = await waitFor(async () => {
       const all = await syncAll();
@@ -571,5 +573,118 @@ test('e2e: export and import presets with a file', { timeout: 60000 }, async () 
   } finally {
     await browser.close();
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('e2e: docked, the panel is one more element of the page; floating, it goes over it', { timeout: 90000 }, async () => {
+  const { browser, page, worker, send, errors } = await launch('en');
+  const en = messages('en');
+  /** Where the panel is, and which parts of the page it overlaps. */
+  const place = () =>
+    page.evaluate(() => {
+      const host = document.querySelector('#yteq-host');
+      if (!host) return null;
+      const r = host.getBoundingClientRect();
+      const over = [...document.querySelectorAll('[data-page]')].filter((e) => {
+        const q = e.getBoundingClientRect();
+        return Math.min(q.right, r.right) - Math.max(q.left, r.left) > 0 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 0;
+      });
+      const bands = host.shadowRoot.querySelector('.bands');
+      return {
+        in: host.parentElement.id || host.parentElement.localName,
+        shown: r.width > 0 && getComputedStyle(host).visibility === 'visible',
+        width: r.width,
+        height: r.height,
+        over: over.map((e) => e.id),
+        bandsScroll: bands.scrollWidth - bands.clientWidth,
+        key: host.shadowRoot.querySelector('.key.dock').title,
+      };
+    });
+  const until = (what, ok) => waitFor(async () => {
+    const p = await place();
+    return p && ok(p) ? p : null;
+  }, what);
+  const pressDock = () => page.evaluate(() => document.querySelector('#yteq-host').shadowRoot.querySelector('.key.dock').click());
+  try {
+    step('a watch page like YouTube\'s');
+    await page.setViewport({ width: 1366, height: 650 });
+    const build = () =>
+      page.evaluate(() => {
+        const add = (parent, tag, id, css, inPage) => {
+          const e = document.createElement(tag);
+          e.id = id;
+          e.style.cssText = css;
+          if (inPage) e.dataset.page = '';
+          parent.append(e);
+          return e;
+        };
+        const flexy = add(document.body, 'ytd-watch-flexy', 'flexy', 'display:flex;gap:24px;margin:0 16px');
+        const primary = add(flexy, 'div', 'primary', 'flex:1;min-width:0');
+        add(primary, 'div', 'player', 'height:300px', true);
+        const below = add(primary, 'div', 'below', '');
+        add(below, 'div', 'title', 'height:80px', true);
+        const side = add(add(flexy, 'div', 'secondary', 'width:376px'), 'div', 'secondary-inner', '');
+        add(side, 'div', 'related', 'height:900px', true);
+      });
+    await build();
+    await send('toggle-panel');
+    const side = await until('the panel in the side column', (p) => p.shown && p.in === 'secondary-inner');
+    assert.equal(side.width, 376, 'it fills the column');
+    assert.deepEqual(side.over, [], 'it covers nothing');
+    assert.equal(side.bandsScroll, 0, 'the 10 bands fit');
+    assert.equal(side.key, en.floatTitle.message);
+
+    step('narrow window: under the video');
+    await page.setViewport({ width: 500, height: 700 });
+    await page.evaluate(() => (document.querySelector('#secondary').style.display = 'none'));
+    const below = await until('the panel under the video', (p) => p.shown && p.in === 'below');
+    assert.equal(below.width, 468);
+    assert.deepEqual(below.over, []);
+    assert.equal(below.bandsScroll, 0);
+
+    step('the resize grip changes the height only');
+    await page.evaluate(() => {
+      const grip = document.querySelector('#yteq-host').shadowRoot.querySelector('.grip');
+      for (const key of ['ArrowDown', 'ArrowRight']) grip.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    });
+    const taller = await until('a taller panel', (p) => p.height > below.height);
+    assert.equal(taller.width, 468);
+
+    step('leaving the video: it waits out of sight, and floats if asked for');
+    await page.evaluate(() => (document.querySelector('#flexy').style.display = 'none'));
+    await until('the panel out of sight', (p) => !p.shown);
+    await send('toggle-panel');
+    await until('the panel over the page', (p) => p.shown && p.in === 'body');
+    await send('toggle-panel');
+    await until('the panel out of sight again', (p) => !p.shown);
+    await page.evaluate(() => (document.querySelector('#flexy').style.display = 'flex'));
+    await page.evaluate(() => document.dispatchEvent(new Event('yt-navigate-finish')));
+    await until('the panel back under the video', (p) => p.shown && p.in === 'below');
+
+    step('the dock key switches modes, and the choice survives a reload');
+    await pressDock();
+    const floating = await until('the floating panel', (p) => p.shown && p.in === 'body');
+    assert.equal(floating.key, en.dockTitle.message);
+    await sleep(500);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await build();
+    await until('the floating panel after the reload', (p) => p.shown && p.in === 'body');
+    await pressDock();
+    await until('the docked panel', (p) => p.shown && p.in !== 'body');
+
+    step('closing it does not undo the mode chosen in another tab');
+    const saved = () => worker.evaluate(async () => (await chrome.storage.local.get('panel')).panel);
+    await waitFor(async () => (await saved()).dock === true, 'the saved docked mode');
+    await worker.evaluate(async () => {
+      const { panel } = await chrome.storage.local.get('panel');
+      await chrome.storage.local.set({ panel: { ...panel, dock: false } });
+    });
+    await send('toggle-panel');
+    await until('the closed panel', (p) => !p.shown);
+    await waitFor(async () => (await saved()).open === false, 'the saved closed panel');
+    assert.equal((await saved()).dock, false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
   }
 });

@@ -66,7 +66,8 @@ La extensión solo pide el permiso `storage` y solo corre en YouTube. **No hace 
 | Poner una banda en 0 dB | Doble click en el slider |
 | Subir/bajar el tono | ▲/▼ en la columna "Tono" (medio tono por click) |
 | Volver al tono original | Doble click en el número del tono |
-| Mover el panel | Arrastrar desde la barra superior |
+| Adherir el panel a la página, o hacerlo flotar | El icono de página en la barra superior, junto a ⚙ |
+| Mover el panel (flotante) | Arrastrar desde la barra superior |
 
 Los atajos se cambian en `chrome://extensions/shortcuts`.
 

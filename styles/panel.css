@@ -150,6 +150,30 @@
   min-width: 0;
 }
 
+/* Docked: one more element of the page. It fills its slot, and only its height can be changed. */
+.panel.docked {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  border-radius: 12px; /* like YouTube's own cards */
+  box-shadow: none;
+}
+
+.docked .bar {
+  cursor: default;
+}
+
+.docked .grip {
+  cursor: ns-resize;
+}
+
+.docked .foot,
+.docked .edge:not(.s),
+.docked.tiny .cheek,
+.docked.tiny .screw {
+  display: none;
+}
+
 /* Compact view: only the bar and the meter bridge. */
 .panel.compact .body,
 .panel.compact .foot {
@@ -491,6 +515,20 @@
   transform: rotate(45deg);
 }
 
+/* The dock key shows where the panel would go: into the page, or out over it. */
+.dock {
+  padding: 0 6px;
+}
+
+.dock svg {
+  display: block;
+}
+
+.dock:not(.on) .to-float,
+.dock.on .to-dock {
+  display: none;
+}
+
 /* Narrow panel (resized, or a small window): the bar tightens so every key still fits. */
 .narrow .bar {
   gap: 6px;
@@ -500,7 +538,7 @@
   display: none;
 }
 
-.narrow .bar .key:not(.gear, .fold, .close, .io) {
+.narrow .bar .key:not(.gear, .dock, .fold, .close, .io) {
   padding: 0 7px;
 }
 
@@ -533,6 +571,7 @@
   margin-left: auto;
 }
 
+.tiny .dock,
 .tiny .fold {
   order: 1;
 }
@@ -555,7 +594,7 @@
   min-width: 0;
 }
 
-.tiny .bar .key:not(.toggle, .gear, .fold, .close) {
+.tiny .bar .key:not(.toggle, .gear, .dock, .fold, .close) {
   order: 4;
 }
 
@@ -568,12 +607,65 @@
   display: none;
 }
 
-.tiny {
-  --master-w: 236px;
+/* The preamp and gain strips line up with the bands; pitch and the switches go in a row below. */
+.tiny .body {
+  flex-wrap: wrap;
+  gap: var(--s-2) 6px;
 }
 
-.tiny .side-ctrls .key {
-  padding: 0 6px;
+.tiny .side {
+  display: contents;
+}
+
+.tiny .preamp,
+.tiny .boost {
+  flex: 0 0 36px;
+}
+
+.tiny .master {
+  flex: 1 0 100%;
+  height: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0;
+}
+
+.tiny .side-ctrls {
+  flex-wrap: nowrap;
+}
+
+/* Micro panel, docked in a laptop's side column: every pixel goes to the bands. */
+.micro {
+  --band-w: 22px;
+}
+
+.micro .dbscale {
+  display: none;
+}
+
+.micro .body {
+  padding: 0;
+  column-gap: 4px;
+}
+
+.micro .bands {
+  padding-left: 0;
+}
+
+.micro .preamp,
+.micro .boost {
+  flex-basis: 30px;
+}
+
+.micro .bar,
+.micro .bar .preset {
+  gap: 4px;
+}
+
+.micro .bar .key:not(.gear, .dock, .fold, .close, .toggle) {
+  padding: 0 5px;
+  letter-spacing: 0;
 }
 
 /* Lamps: light in 90 ms, cool down in 220 ms like a filament. */

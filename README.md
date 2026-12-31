@@ -66,7 +66,8 @@ The extension only asks for the `storage` permission and only runs on YouTube. I
 | Reset a band to 0 dB | Double-click its slider |
 | Shift the pitch | ▲ / ▼ under "Pitch" (one semitone per click) |
 | Back to the original pitch | Double-click the pitch number |
-| Move the panel | Drag the top bar |
+| Dock the panel to the page, or float it | The page icon in the top bar, next to ⚙ |
+| Move the panel (floating) | Drag the top bar |
 
 Shortcuts can be changed at `chrome://extensions/shortcuts`.
 

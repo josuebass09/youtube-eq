@@ -372,6 +372,12 @@
   "compactTitle": {
     "message": "Visualização compacta: recolher o painel e deixar só o espectro"
   },
+  "dockTitle": {
+    "message": "Fixar na página: ao lado ou abaixo do vídeo, sem cobrir nada"
+  },
+  "floatTitle": {
+    "message": "Flutuar sobre a página"
+  },
   "resizeLabel": {
     "message": "Redimensionar o painel"
   },

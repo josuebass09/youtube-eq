@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Docked mode:** the panel can be one more element of YouTube's page, at the top of the column beside the video (or right under the video when that column is missing or too narrow), so it covers nothing. A new key in the bar switches between docked and floating, and the choice is remembered on each computer. New installs start docked; if you already used the panel, it stays floating until you press the key.
+- Docked, on pages without a video (home, Shorts) and in full screen, the panel waits out of sight; the icon or the shortcut shows it floating there. On YouTube Music it always floats.
+
+### Changed
+
+- Narrow panels (under 730 px) no longer scroll sideways to reach the 10 bands: pitch, Auto, Limiter and Flat move to a row below the faders.
+- The spectrum stops drawing while the panel is scrolled out of view.
+
 ## [1.0.9] - 2026-12-30
 
 ### Added
