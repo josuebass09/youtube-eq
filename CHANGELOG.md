@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-31
+
 ### Fixed
 
 - The docked panel stays above the playlist ("Next: …"). After resizing the window or switching theater mode, YouTube put the playlist on top and the panel ended up below it.
@@ -139,7 +141,8 @@ First public release.
 
 - The extension is now named **Equalizer for YouTube™** / **Ecualizador para YouTube™** to comply with the Chrome Web Store trademark policy (previously "YouTube EQ").
 
-[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/josuebass09/youtube-eq/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/josuebass09/youtube-eq/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/josuebass09/youtube-eq/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/josuebass09/youtube-eq/compare/v1.0.9...v1.1.0
 [1.0.9]: https://github.com/josuebass09/youtube-eq/compare/v1.0.8...v1.0.9
